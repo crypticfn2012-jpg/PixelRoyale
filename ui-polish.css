@@ -214,3 +214,68 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,select:focu
 @media(prefers-reduced-motion:reduce){
   #dm{transition:none}
 }
+
+
+/* Menu navigation: keep every tile inside the menu card at every viewport size.
+   Four columns on wider screens and three on compact screens prevent the seven
+   navigation buttons from forcing the row beyond its panel. */
+#mn>.row{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  align-items:stretch;
+  justify-items:stretch;
+  width:min(520px,calc(100vw - 32px));
+  max-width:100%;
+  min-width:0;
+  gap:7px;
+  padding:7px;
+}
+#mn>.row .b.menu-nav{
+  display:flex;
+  flex:initial;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  min-height:66px;
+  padding:7px 4px;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  gap:5px;
+  overflow:hidden;
+}
+#mn>.row .b.menu-nav .menu-icon{
+  width:27px;
+  height:27px;
+  min-width:0;
+  max-width:100%;
+  flex:0 0 27px;
+}
+#mn>.row .b.menu-nav span{
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  font-size:clamp(7px,1.15vw,9px);
+  line-height:1.1;
+  white-space:nowrap;
+}
+#mn>.row .b.menu-nav::after{left:28%;right:28%}
+@media(max-width:700px){
+  #mn>.row{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    width:min(420px,calc(100vw - 24px));
+    gap:6px;
+    padding:6px;
+  }
+  #mn>.row .b.menu-nav{min-height:58px;padding:6px 3px}
+  #mn>.row .b.menu-nav .menu-icon{width:23px;height:23px;flex-basis:23px}
+  #mn>.row .b.menu-nav span{font-size:7px;letter-spacing:0}
+}
+@media(max-width:360px){
+  #mn>.row{gap:4px;padding:5px}
+  #mn>.row .b.menu-nav{min-height:54px}
+  #mn>.row .b.menu-nav .menu-icon{width:20px;height:20px;flex-basis:20px}
+}
+/* Hide transient match-only notices while the main menu is active. */
+body:has(#mn:not(.h)) #mpHudStatus,
+body:has(#mn:not(.h)) #rotateNotice{display:none!important}
