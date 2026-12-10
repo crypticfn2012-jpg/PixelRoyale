@@ -22,6 +22,7 @@
   };
   const defaults = {
     colorblindProfile:'normal',colorblindIntensity:100,
+    hudScale:1,hudOpacity:1,showKillFeed:true,showDamageNumbers:true,showDamageFlash:true,
     controller:{deadzone:0.16,sensitivity:1,invertX:false,invertY:false,vibration:true,vibrationIntensity:.55,buttonMap:{}},
     mobile:{buttonScale:1,buttonOpacity:.92,joystickScale:1}
   };
@@ -133,6 +134,19 @@
     persist();
   };
   window.resetPRController=()=>{S.settings.controller=Object.assign({},defaults.controller);persist();pn('settings')};
+  window.setPRHud=(name,value)=>{
+    if(!['hudScale','hudOpacity','showKillFeed','showDamageNumbers','showDamageFlash'].includes(name))return;
+    if(name==='hudScale')S.settings.hudScale=clamp(Number(value)||1,.7,1.25);
+    else if(name==='hudOpacity')S.settings.hudOpacity=clamp(Number(value)||0,.35,1);
+    else S.settings[name]=!!value;
+    persist();applyHudStyle();
+  };
+  function applyHudStyle(){
+    const q=S.settings,scale=clamp(Number(q.hudScale)||1,.7,1.25),opacity=clamp(Number(q.hudOpacity)||0,.35,1);
+    ['tl','zt','feed','mm','bars','wp','tip'].forEach(id=>{const el=$(id);if(!el)return;el.style.zoom=String(scale);el.style.opacity=String(opacity)});
+    const feed=$('feed');if(feed)feed.style.display=q.showKillFeed===false?'none':'';
+    const flash=$('dm');if(flash)flash.style.display=q.showDamageFlash===false?'none':'';
+  }
   window.setPRMobile=(name,value)=>{
     if(!(name in defaults.mobile))return;
     S.settings.mobile[name]=Number(value);persist();applyMobileStyle();
@@ -147,6 +161,12 @@
   settingsMarkup=function(){
     return baseSettingsMarkup()+
       '<div class="settings-section" id="pr-accessibility"><h3>Accessibility</h3><p class="settings-note">Colour vision profiles, intensity and a live palette preview.</p><div class="pr-settings-nav"><a href="#pr-colourblind">Colourblind</a><a href="#pr-controller">Controller</a><a href="#pr-mobile">Mobile controls</a></div></div>'+
+      '<div class="settings-section" id="pr-interface"><h3>Interface / HUD</h3>'+
+      '<label class="setting-line"><span>HUD scale</span><input type="range" min=".7" max="1.25" step=".05" value="'+S.settings.hudScale+'" oninput="setPRHud(\\'hudScale\\',this.value)"></label>'+
+      '<label class="setting-line"><span>HUD opacity</span><input type="range" min=".35" max="1" step=".05" value="'+S.settings.hudOpacity+'" oninput="setPRHud(\\'hudOpacity\\',this.value)"></label>'+
+      '<label class="setting-line"><span>Kill feed</span><input type="checkbox" '+(S.settings.showKillFeed?'checked':'')+' onchange="setPRHud(\\'showKillFeed\\',this.checked)"></label>'+
+      '<label class="setting-line"><span>Damage numbers</span><input type="checkbox" '+(S.settings.showDamageNumbers?'checked':'')+' onchange="setPRHud(\\'showDamageNumbers\\',this.checked)"></label>'+
+      '<label class="setting-line"><span>Damage flash</span><input type="checkbox" '+(S.settings.showDamageFlash?'checked':'')+' onchange="setPRHud(\\'showDamageFlash\\',this.checked)"></label></div>'+
       visionMarkup()+controllerMarkup()+
       '<div class="settings-section" id="pr-mobile"><h3>Mobile controls</h3><p class="settings-note">Adjust the on-screen action buttons. The current movement and aim sticks remain independently multitouch-capable.</p>'+
       '<label class="setting-line"><span>Button size</span><input type="range" min=".75" max="1.3" step=".05" value="'+S.settings.mobile.buttonScale+'" oninput="setPRMobile(\'buttonScale\',this.value)"></label>'+
@@ -241,6 +261,12 @@
   menu=function(){delete tc['pr-pad-move'];delete tc['pr-pad-aim'];touchFire=0;ms.b=0;originalMenu()};
   const originalPause=pz;
   pz=function(){delete tc['pr-pad-move'];delete tc['pr-pad-aim'];touchFire=0;ms.b=0;originalPause()};
-  applyVision();applyMobileStyle();
+  const originalDraw=draw;
+  draw=function(){
+    const fx=G&&G.fx;
+    if(fx&&S.settings.showDamageNumbers===false){const keep=G.fx;G.fx=keep.filter(f=>!(f&&((typeof f.t==='number'&&Number.isFinite(f.t))||(typeof f.t==='string'&&/^\\d+$/.test(f.t)))));try{originalDraw()}finally{G.fx=keep}}
+    else originalDraw();
+  };
+  applyVision();applyMobileStyle();applyHudStyle();
   requestAnimationFrame(padFrame);
 })();
