@@ -127,5 +127,7 @@ assert.match(worker, /room\.matchId = crypto\.randomUUID\(\)/, "the Worker must 
 assert.match(worker, /data\?\.type === "box_round_start"/, "the Worker must accept host round transitions");
 assert.match(worker, /nextRound !== \(room\.round \|\| 1\) \+ 1/, "the Worker must reject skipped or stale rounds");
 assert.match(worker, /peerData\.round = nextRound/, "the Worker must advance every party member together");
+assert.match(worker, /Math\.max\(playerScore, botScore\) !== 5/, "the Worker must reject a Box Fights result unless one side reaches five");
+assert.match(worker, /!Number\.isInteger\(playerScore\).*!Number\.isInteger\(botScore\)/s, "the Worker must reject non-integer final scores");
 
 console.log("Party 1v1 regression tests passed: stale remote recreation, mirrored spawns, host-only round advance, guest score perspective, swept build collision and Worker round validation.");
