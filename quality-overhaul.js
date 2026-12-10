@@ -134,6 +134,9 @@ function polishMap(){
 }
 const originalBuildMap=buildMap;
 buildMap=function(){originalBuildMap();polishMap()};
+/* The boot sequence creates MAP before this script is parsed. Polish that first
+   map too; later rebuilds pass through the wrapper above. */
+polishMap();
 
 /* Keep the renderer in sync when a portal resizes the iframe without a full window resize. */
 if(typeof onGameViewportResize==="function"){
