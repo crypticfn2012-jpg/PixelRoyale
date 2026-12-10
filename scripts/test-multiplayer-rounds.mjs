@@ -55,13 +55,13 @@ function remoteHarness(localX) {
   assert.equal(right.result.x, 1680 - 475, "the opponent must spawn opposite a right-side player");
 }
 
-function roundHarness(isHost, score = 0, botScore = 0, round = 1) {
+function roundHarness(isHost, score = 0, botScore = 0, round = 1, isPrivate = true) {
   const sent = [];
   let starts = 0;
   let finishes = 0;
   const context = {
     G: { box: { round, playerScore: score, botScore }, over: 0 },
-    mpOnline: true, mpPrivate: true, mpMatchId: "match-123", mpRoundId: round, mpLobbyHost: isHost,
+    mpOnline: true, mpPrivate: isPrivate, mpMatchId: "match-123", mpRoundId: round, mpLobbyHost: isHost,
     mpSend: packet => sent.push(packet),
     startBoxRound: () => { starts++; },
     finishBoxMatch: () => { finishes++; }
@@ -71,6 +71,11 @@ function roundHarness(isHost, score = 0, botScore = 0, round = 1) {
 }
 
 {
+  const publicGuest = roundHarness(false, 0, 0, 1, false);
+  assert.equal(publicGuest.G.box.round, 1, "public matchmaking guests must also wait for the host round event");
+  const publicHost = roundHarness(true, 0, 0, 1, false);
+  assert.equal(publicHost.G.box.round, 2, "public matchmaking hosts must advance shared rounds");
+
   const guest = roundHarness(false);
   assert.equal(guest.G.box.round, 1, "a guest must not independently advance a party round");
   assert.equal(guest.starts, 0);
@@ -111,7 +116,7 @@ function roundHarness(isHost, score = 0, botScore = 0, round = 1) {
   let finished = 0;
   const context = {
     G: { run: 1, mode: "box", box: { playerScore: 0, botScore: 0 } },
-    mpPrivate: true, mpLobbyHost: false, mpMatchId: "match-123", mpRoundId: 5,
+    mpOnline: true, mpPrivate: false, mpLobbyHost: false, mpMatchId: "match-123", mpRoundId: 5,
     finishBoxMatch: () => { finished++; }
   };
   vm.runInNewContext(applyResultSource + "\nthis.applied = mpApplyBoxMatchResult({matchId:'match-123',round:5,playerScore:5,botScore:2});", context);
@@ -126,7 +131,7 @@ function roundHarness(isHost, score = 0, botScore = 0, round = 1) {
   let starts = 0;
   const context = {
     G: { run: 1, mode: "box", box: { round: 1, playerScore: 0, botScore: 0 } },
-    mpPrivate: true, mpLobbyHost: false, mpMatchId: "match-123", mpRoundId: 1,
+    mpOnline: true, mpPrivate: false, mpLobbyHost: false, mpMatchId: "match-123", mpRoundId: 1,
     startBoxRound: () => { starts++; }
   };
   vm.runInNewContext(applyRoundSource + "\nthis.applied = mpApplyBoxRoundStart({matchId:'match-123',round:2,playerScore:1,botScore:0});", context);
@@ -149,6 +154,8 @@ function roundHarness(isHost, score = 0, botScore = 0, round = 1) {
 }
 
 assert.match(worker, /room\.matchId = crypto\.randomUUID\(\)/, "the Worker must issue a unique match ID");
+assert.match(worker, /const matchId = crypto\.randomUUID\(\)/, "public matchmaking must also receive a server-issued match ID");
+assert.match(worker, /host: true, matchId, round: 1/, "the public match creator must be the round host");
 assert.match(worker, /data\?\.type === "box_round_start"/, "the Worker must accept host round transitions");
 assert.match(worker, /nextRound !== \(room\.round \|\| 1\) \+ 1/, "the Worker must reject skipped or stale rounds");
 assert.match(worker, /nextRound > 9/, "the Worker must allow a deciding ninth round in first-to-five");
