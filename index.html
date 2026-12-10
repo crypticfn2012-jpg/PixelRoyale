@@ -1410,7 +1410,9 @@ if(b.th<=0){b.th=.25+R()*.2;let bt=0,bd=1e9;for(const p of G.P){if(p===b||!p.ali
    the nearest target every AI tick made bots snap between nearby opponents. */
 if(b.tg&&b.tg.alive){
  const currentDistance=Math.hypot(b.tg.x-b.x,b.tg.y-b.y);
- const currentRange=b.tg.bot?Math.min(650,GUNS[b.guns[b.cur].t].rg*.8):Math.min(1180,Math.max(540,GUNS[b.guns[b.cur].t].rg));
+ const currentWeaponRange=GUNS[b.guns[b.cur].t].rg;
+ const isBossTarget=(G.B||[]).includes(b.tg);
+ const currentRange=isBossTarget?Math.min(1180,Math.max(540,currentWeaponRange)):(b.guns[b.cur].t?Math.min(650,currentWeaponRange*.8):240);
  if(currentDistance<currentRange&&los(b,b.tg)&&(!bt||currentDistance<=bd*1.18)){bt=b.tg;bd=currentDistance}
 }
 if(bt&&!b.tg)b.rx=.3+R()*.45;
