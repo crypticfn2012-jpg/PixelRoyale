@@ -145,7 +145,7 @@
   function notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),1700)}
   let activePad=null,lastInput='keyboard',lastPadId='',previousButtons=[],lastRumble=0;
   const actionNames=['pickup','build','edit','reload','med','shield','chug','pause','next','previous','dash'];
-  const standardMap={pickup:2,build:1,edit:3,reload:0,med:4,shield:5,chug:6,pause:9,next:5,previous:4,dash:8};
+  const standardMap={pickup:2,build:1,edit:3,reload:0,med:4,shield:5,chug:10,pause:9,next:15,previous:14,dash:11};
   function gamepadButton(g,name){const idx=Number(S.settings.controller.buttonMap[name]??standardMap[name]);return !!(g.buttons[idx]&&g.buttons[idx].pressed)}
   function pressed(g,name){return gamepadButton(g,name)}
   function triggerRumble(g){
