@@ -226,8 +226,11 @@ export class MyDurableObject extends DurableObject {
       if (!a.host) { send(ws, { type: "error", message: "Only the party host can advance a round." }); return; }
       const room = await this.ctx.storage.get("room:" + a.roomCode);
       const nextRound = Number(data.round);
+      const hostScore = Number(data.playerScore), guestScore = Number(data.botScore);
       if (!room || room.mode !== "box" || room.status !== "playing" || data.matchId !== room.matchId ||
-          !Number.isInteger(nextRound) || nextRound !== (room.round || 1) + 1 || nextRound > 5) {
+          !Number.isInteger(nextRound) || nextRound !== (room.round || 1) + 1 || nextRound > 5 ||
+          !Number.isInteger(hostScore) || !Number.isInteger(guestScore) || hostScore < 0 || guestScore < 0 ||
+          hostScore >= 5 || guestScore >= 5 || hostScore + guestScore !== nextRound - 1) {
         send(ws, { type: "error", message: "That round transition is stale or invalid." });
         return;
       }
@@ -237,7 +240,7 @@ export class MyDurableObject extends DurableObject {
         const peerData = attachment(peer);
         peerData.round = nextRound;
         peer.serializeAttachment(peerData);
-        send(peer, { type: "box_round_start", matchId: room.matchId, round: nextRound });
+        send(peer, { type: "box_round_start", matchId: room.matchId, round: nextRound, playerScore: hostScore, botScore: guestScore });
       }
       return;
     }
