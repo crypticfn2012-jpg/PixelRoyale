@@ -38,7 +38,7 @@ Do not replace it with a placeholder or deploy a second, unrelated Worker for de
 
 - The room host controls lobby mode changes, kicks and match start.
 - Starting a private match creates a server-issued `matchId` and initial round number.
-- For Box Fights, only the current room host can advance the round. The Worker checks the match ID, requires the next sequential round, validates the cumulative score total and broadcasts the same round and score snapshot to the whole room. The guest converts the host-relative score to its own perspective.
+- For Box Fights, only the current room host can advance the round. The Worker checks the match ID, requires the next sequential round, validates the cumulative score total and broadcasts the same round and score snapshot to the whole room. First-to-five allows up to nine rounds (4–4 before the deciding round). The guest converts the host-relative score to its own perspective.
 - Match-end results are broadcast from the host to the guest.
 - State and shot packets carry match/round identity when sent by the current client, allowing stale packets from a previous round to be discarded.
 - Host disconnects promote a remaining member. An empty room releases its old host assignment so it can be claimed again. The active-match join lock is specific to private Box Fights; Battle Royale retains its existing room behaviour.
