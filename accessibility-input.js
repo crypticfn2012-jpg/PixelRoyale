@@ -22,7 +22,7 @@
   };
   const defaults = {
     colorblindProfile:'normal',colorblindIntensity:100,
-    hudScale:1,hudOpacity:1,showKillFeed:true,showDamageNumbers:true,showDamageFlash:true,
+    hudScale:1,hudOpacity:1,showKillFeed:true,showDamageNumbers:true,showDamageFlash:true,showCrosshair:true,showHitMarkers:true,crosshairSize:1,crosshairColor:'#ffffff',
     controller:{deadzone:0.16,sensitivity:1,invertX:false,invertY:false,vibration:true,vibrationIntensity:.55,buttonMap:{}},
     mobile:{buttonScale:1,buttonOpacity:.92,joystickScale:1,layoutPhone:null,layoutTablet:null,layoutDevice:null}
   };
@@ -144,11 +144,13 @@
     persist();
   };
   window.resetPRController=()=>{S.settings.controller=Object.assign({},defaults.controller);persist();pn('settings')};
-  window.resetPRHud=()=>{S.settings.hudScale=1;S.settings.hudOpacity=1;S.settings.showKillFeed=true;S.settings.showDamageNumbers=true;S.settings.showDamageFlash=true;persist();applyHudStyle();pn('settings')};
+  window.resetPRHud=()=>{S.settings.hudScale=1;S.settings.hudOpacity=1;S.settings.showKillFeed=true;S.settings.showDamageNumbers=true;S.settings.showDamageFlash=true;S.settings.showCrosshair=true;S.settings.showHitMarkers=true;S.settings.crosshairSize=1;S.settings.crosshairColor='#ffffff';persist();applyHudStyle();pn('settings')};
   window.setPRHud=(name,value)=>{
-    if(!['hudScale','hudOpacity','showKillFeed','showDamageNumbers','showDamageFlash'].includes(name))return;
+    if(!['hudScale','hudOpacity','showKillFeed','showDamageNumbers','showDamageFlash','showCrosshair','showHitMarkers','crosshairSize','crosshairColor'].includes(name))return;
     if(name==='hudScale')S.settings.hudScale=clamp(Number(value)||1,.7,1.25);
     else if(name==='hudOpacity')S.settings.hudOpacity=clamp(Number(value)||0,.35,1);
+    else if(name==='crosshairSize')S.settings.crosshairSize=clamp(Number(value)||1,.6,2);
+    else if(name==='crosshairColor')S.settings.crosshairColor=['#ffffff','#55d6c2','#ffb451','#ff5ab7','#a8f06a'].includes(value)?value:'#ffffff';
     else S.settings[name]=!!value;
     persist();applyHudStyle();
   };
@@ -265,7 +267,11 @@
       '<label class="setting-line"><span>HUD opacity</span><input type="range" min=".35" max="1" step=".05" value="'+S.settings.hudOpacity+'" oninput="setPRHud(\'hudOpacity\',this.value)"></label>'+
       '<label class="setting-line"><span>Kill feed</span><input type="checkbox" '+(S.settings.showKillFeed?'checked':'')+' onchange="setPRHud(\'showKillFeed\',this.checked)"></label>'+
       '<label class="setting-line"><span>Damage numbers</span><input type="checkbox" '+(S.settings.showDamageNumbers?'checked':'')+' onchange="setPRHud(\'showDamageNumbers\',this.checked)"></label>'+
-      '<label class="setting-line"><span>Damage flash</span><input type="checkbox" '+(S.settings.showDamageFlash?'checked':'')+' onchange="setPRHud(\'showDamageFlash\',this.checked)"></label></div>'+
+      '<label class="setting-line"><span>Damage flash</span><input type="checkbox" '+(S.settings.showDamageFlash?'checked':'')+' onchange="setPRHud(\'showDamageFlash\',this.checked)"></label>'+
+      '<label class="setting-line"><span>Crosshair</span><input type="checkbox" '+(S.settings.showCrosshair?'checked':'')+' onchange="setPRHud(\'showCrosshair\',this.checked)"></label>'+
+      '<label class="setting-line"><span>Hit markers</span><input type="checkbox" '+(S.settings.showHitMarkers?'checked':'')+' onchange="setPRHud(\'showHitMarkers\',this.checked)"></label>'+
+      '<label class="setting-line"><span>Crosshair size</span><input type="range" min=".6" max="2" step=".1" value="'+S.settings.crosshairSize+'" oninput="setPRHud(\'crosshairSize\',this.value)"></label>'+
+      '<label class="setting-line"><span>Crosshair colour</span><select class="graphics-select" onchange="setPRHud(\'crosshairColor\',this.value)">'+[['White','#ffffff'],['Mint','#55d6c2'],['Amber','#ffb451'],['Pink','#ff5ab7'],['Lime','#a8f06a']].map(([n,v])=>'<option value="'+v+'" '+(S.settings.crosshairColor===v?'selected':'')+'>'+n+'</option>').join('')+'</select></label></div>'+
       '<div class="settings-section"><button class="b g" onclick="resetPRHud()">Reset HUD settings</button></div>'+visionMarkup()+controllerMarkup()+
       '<div class="settings-section" id="pr-mobile"><h3>Mobile controls</h3><p class="settings-note">Adjust the on-screen action buttons. The movement and aim sticks remain independently multitouch-capable. Drag controls in the preview to save separate phone and tablet layouts.</p>'+
       '<div class="pr-layout-tools"><label>Preview size <select id="prLayoutDevice" class="graphics-select" onchange="selectPRLayoutDevice(this.value)"><option value="phone">Phone</option><option value="tablet">Tablet</option></select></label><button class="b g" onclick="resetPRHudLayout()">Reset layout</button></div>'+
