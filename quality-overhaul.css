@@ -229,3 +229,22 @@ canvas#g{
 @media(prefers-reduced-motion:reduce){
   #mn #modeSelect .mode-option{transition:none}
 }
+
+
+/* Final menu overlap guard: the top navigation tiles occupy roughly the first
+   134px of the lobby on desktop/tablet. Keep the expanded mode card below
+   that row and let its own contents scroll in the remaining viewport. */
+#mn #modeSelect{
+  box-sizing:border-box;
+  min-height:0;
+  max-height:calc(100dvh - 180px - var(--pr-safe-top,0px) - var(--pr-safe-bottom,0px));
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+}
+@media(max-height:520px){
+  #mn #modeSelect{
+    max-height:calc(100dvh - 166px - var(--pr-safe-top,0px) - var(--pr-safe-bottom,0px));
+  }
+}
