@@ -160,8 +160,14 @@
   }
   const baseSettingsMarkup=settingsMarkup;
   settingsMarkup=function(){
-    return baseSettingsMarkup()+
-      '<div class="settings-section" id="pr-accessibility"><h3>Accessibility</h3><p class="settings-note">Colour vision profiles, intensity and a live palette preview.</p><div class="pr-settings-nav"><a href="#pr-colourblind">Colourblind</a><a href="#pr-controller">Controller</a><a href="#pr-mobile">Mobile controls</a></div></div>'+
+    let base=baseSettingsMarkup();
+    base=base.replace('<h2>SETTINGS</h2>','<h2>SETTINGS</h2><nav class="pr-settings-nav" aria-label="Settings categories"><a href="#pr-graphics">Graphics</a><a href="#pr-display">Interface</a><a href="#pr-gameplay">Gameplay / Audio</a><a href="#pr-controls">Keyboard / Mouse</a><a href="#pr-interface">HUD</a><a href="#pr-accessibility">Accessibility</a><a href="#pr-colourblind">Colourblind</a><a href="#pr-controller">Controller</a><a href="#pr-mobile">Mobile</a></nav>');
+    base=base.replace('<div class="settings-section"><h3>Graphics</h3>','<div class="settings-section" id="pr-graphics"><h3>Graphics</h3>');
+    base=base.replace('<div class="settings-section"><h3>Display</h3>','<div class="settings-section" id="pr-display"><h3>Display</h3>');
+    base=base.replace('<div class="settings-section"><h3>Gameplay and audio</h3>','<div class="settings-section" id="pr-gameplay"><h3>Gameplay and audio</h3>');
+    base=base.replace('<div class="settings-section"><h3>Controls</h3>','<div class="settings-section" id="pr-controls"><h3>Controls</h3>');
+    return base+
+      '<div class="settings-section" id="pr-accessibility"><h3>Accessibility</h3><p class="settings-note">Colour vision profiles, intensity and a live palette preview.</p>'+
       '<div class="settings-section" id="pr-interface"><h3>Interface / HUD</h3>'+
       '<label class="setting-line"><span>HUD scale</span><input type="range" min=".7" max="1.25" step=".05" value="'+S.settings.hudScale+'" oninput="setPRHud(\'hudScale\',this.value)"></label>'+
       '<label class="setting-line"><span>HUD opacity</span><input type="range" min=".35" max="1" step=".05" value="'+S.settings.hudOpacity+'" oninput="setPRHud(\'hudOpacity\',this.value)"></label>'+
