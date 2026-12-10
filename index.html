@@ -1406,7 +1406,16 @@ if(b.shardType&&G.T>=(b.shardCooldownUntil||0)&&G.T>=(b.shardActiveUntil||0)){co
 b.th-=dt;b.bc-=dt;
 if(!b.use&&!b.tg&&G.T-b.lh>4){const nearby=G.P.some(p=>p!==b&&p.alive&&Math.hypot(p.x-b.x,p.y-b.y)<330);if(!nearby&&b.hp<b.mh*.4&&b.med>0&&G.T-(b.healAt??-999)>10){useI(b,'h');if(b.use)b.healAt=G.T}else if(!nearby&&b.sh<35&&b.shd>0&&G.T-(b.shieldAt??-999)>8){useI(b,'s');if(b.use)b.shieldAt=G.T}}if(b.use)return;
 if(G.T-b.lh<1&&b.hp<85&&b.bc<=0&&b.wc<=0){build(b,b.la);b.bc=3+R()*3}
-if(b.th<=0){b.th=.25+R()*.2;let bt=0,bd=1e9;for(const p of G.P){if(p===b||!p.alive)continue;const d=Math.hypot(p.x-b.x,p.y-b.y);if(G.T>15&&d<bd&&d<(b.guns[b.cur].t?Math.min(650,GUNS[b.guns[b.cur].t].rg*.8):240)&&los(b,p)){bd=d;bt=p}}if(G.B){let bossTarget=null,bossD=1e9;for(const boss of G.B){if(!boss.alive)continue;const d=Math.hypot(boss.x-b.x,boss.y-b.y),range=Math.min(1180,Math.max(540,GUNS[b.guns[b.cur].t].rg));if(d<bossD&&d<range){bossTarget=boss;bossD=d}}if(bossTarget&&(!bt||bossD<bd*1.12||bossD<560)){bt=bossTarget;bd=bossD}}if(bt&&!b.tg)b.rx=.3+R()*.45;b.tg=bt;b.td=bd;
+if(b.th<=0){b.th=.25+R()*.2;let bt=0,bd=1e9;for(const p of G.P){if(p===b||!p.alive)continue;const d=Math.hypot(p.x-b.x,p.y-b.y);if(G.T>15&&d<bd&&d<(b.guns[b.cur].t?Math.min(650,GUNS[b.guns[b.cur].t].rg*.8):240)&&los(b,p)){bd=d;bt=p}}if(G.B){let bossTarget=null,bossD=1e9;for(const boss of G.B){if(!boss.alive)continue;const d=Math.hypot(boss.x-b.x,boss.y-b.y),range=Math.min(1180,Math.max(540,GUNS[b.guns[b.cur].t].rg));if(d<bossD&&d<range){bossTarget=boss;bossD=d}}if(bossTarget&&(!bt||bossD<bd*1.12||bossD<560)){bt=bossTarget;bd=bossD}}/* Keep a valid target unless a new one is meaningfully better. Re-picking
+   the nearest target every AI tick made bots snap between nearby opponents. */
+if(b.tg&&b.tg.alive){
+ const currentDistance=Math.hypot(b.tg.x-b.x,b.tg.y-b.y);
+ const currentRange=b.tg.bot?Math.min(650,GUNS[b.guns[b.cur].t].rg*.8):Math.min(1180,Math.max(540,GUNS[b.guns[b.cur].t].rg));
+ if(currentDistance<currentRange&&los(b,b.tg)&&(!bt||currentDistance<=bd*1.18)){bt=b.tg;bd=currentDistance}
+}
+if(bt&&!b.tg)b.rx=.3+R()*.45;
+if(bt!==b.tg){b.rx=.3+R()*.45;b.bf=false;b.bt=.15}
+b.tg=bt;b.td=bd;
 let li=0,ld=1e9;const lim=b.botStyle==='looter'?650:b.guns.length<2?520:b.hp<60?500:260;for(const l of G.L){if(l.ok>G.T||(l.claimUntil>G.T&&l.claimant!==b))continue;const d=Math.hypot(l.x-b.x,l.y-b.y);if(d<ld&&d<lim&&want(b,l)){ld=d;li=l}}b.li=li;if(li){li.claimant=b;li.claimUntil=G.T+1.4}b.sx=0;b.sy=0;for(const p of G.P){if(p===b||!p.alive)continue;const dx=b.x-p.x,dy=b.y-p.y,d=Math.hypot(dx,dy);if(d<145&&d>1){b.sx+=dx/d*(145-d)/145;b.sy+=dy/d*(145-d)/145}}
 if(b.guns.length>1){let bi=0;b.guns.forEach((g,i)=>{if(GUNS[g.t].v>GUNS[b.guns[bi].t].v||g.a>0&&b.guns[bi].a<=0)bi=i});if(b.tg&&bi!=b.cur)swap(b,bi)}}
 let tx=0,ty=0,mvx=0,mvy=0;const safeX=Zn.shr||Zn.t<14?Zn.tx:Zn.x,safeY=Zn.shr||Zn.t<14?Zn.ty:Zn.y,safeR=Zn.shr||Zn.t<14?Zn.tr:Zn.r,out=Math.hypot(b.x-safeX,b.y-safeY)>safeR-70;
