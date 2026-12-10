@@ -25,6 +25,13 @@ if errorlevel 1 (
   exit /b 1
 )
 
+for /f %%i in ('git branch --show-current') do set CURRENT_BRANCH=%%i
+if not "%CURRENT_BRANCH%"=="main" (
+  echo Switch to the main branch before running this build script.
+  pause
+  exit /b 1
+)
+
 echo Updating source from main...
 git pull --ff-only origin main
 if errorlevel 1 (
