@@ -9,6 +9,7 @@ const files = [
   "pixelpass.js",
   "game-upgrade.js",
   "quality-overhaul.js",
+  "accessibility-input.js",
   "pulse-trailer.js",
   "multiplayer/src/index.js",
   "scripts/test-multiplayer-rounds.mjs",
