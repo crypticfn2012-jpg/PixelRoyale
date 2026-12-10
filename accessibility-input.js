@@ -98,6 +98,20 @@
     const opts=Object.entries(profiles).map(([k,v])=>'<option value="'+k+'" '+(S.settings.colorblindProfile===k?'selected':'')+'>'+v.label+'</option>').join('');
     return '<div class="settings-section" id="pr-colourblind"><h3>Colour vision accessibility</h3><p class="settings-note">Colour correction is applied to the game canvas and minimap, with a separate high-contrast interface palette. Use the preview to check important information before playing.</p><label class="setting-line"><span>Colour vision profile</span><select class="graphics-select" onchange="setPRVision(this.value)">'+opts+'</select></label><label class="setting-line"><span>Correction intensity<small>Adjust the strength of the selected profile.</small><output id="prVisionValue" class="setting-value">'+S.settings.colorblindIntensity+'%</output></span><input type="range" min="0" max="100" step="5" value="'+S.settings.colorblindIntensity+'" oninput="setPRVision(S.settings.colorblindProfile,this.value)"></label><div class="pr-preview" id="prVisionPreview">'+previewMarkup()+'</div><button class="b g" onclick="setPRVision(\'normal\',100)">Reset colourblind settings</button></div>';
   }
+  const buttonLabels=['A / Cross','B / Circle','X / Square','Y / Triangle','LB / L1','RB / R1','LT / L2','RT / R2','Back / Share','Start / Options','Left stick click','Right stick click','D-pad Up','D-pad Down','D-pad Left','D-pad Right'];
+  function controllerBindingsMarkup(){
+    return actionNames.map(name=>{
+      const selected=Number(S.settings.controller.buttonMap[name]??standardMap[name]);
+      return '<label class="setting-line"><span>'+name.charAt(0).toUpperCase()+name.slice(1)+'</span><select class="graphics-select" onchange="setPRControllerButton(\\''+name+'\\',this.value)">'+buttonLabels.map((label,i)=>'<option value="'+i+'" '+(selected===i?'selected':'')+'>'+label+'</option>').join('')+'</select></label>';
+    }).join('');
+  }
+  window.setPRControllerButton=(name,value)=>{
+    if(!actionNames.includes(name))return;
+    const index=Number(value),current=S.settings.controller.buttonMap||{};
+    const used=actionNames.find(other=>other!==name&&Number(current[other]??standardMap[other])===index);
+    if(used){notify('That button is already assigned to '+used);pn('settings');return}
+    current[name]=index;S.settings.controller.buttonMap=current;persist();pn('settings');
+  };
   function controllerMarkup(){
     const c=S.settings.controller;
     return '<div class="settings-section" id="pr-controller"><h3>Controller</h3><p class="settings-note">Standard-mapped gamepads are supported through the browser Gamepad API. Controller input works in matches as well as menus; native desktop support depends on the desktop wrapper exposing the browser Gamepad API.</p>'+
@@ -109,6 +123,7 @@
       '<label class="setting-line"><span>Aim smoothing</span><input type="range" min="0" max=".6" step=".02" value="'+c.aimSmoothing+'" oninput="setPRController(\'aimSmoothing\',this.value)"></label>'+
       '<label class="setting-line"><span>Controller vibration</span><input type="checkbox" '+(c.vibration?'checked':'')+' onchange="setPRController(\'vibration\',this.checked)"></label>'+
       '<label class="setting-line"><span>Vibration intensity</span><input type="range" min="0" max="1" step=".05" value="'+c.vibrationIntensity+'" oninput="setPRController(\'vibrationIntensity\',this.value)"></label>'+
+      '<div class="settings-section"><h3>Button mapping</h3><p class="settings-note">Choose a standard gamepad button for each action. Conflicting assignments are rejected.</p>'+controllerBindingsMarkup()+'</div>'+
       '<p class="settings-note" id="prGamepadStatus">Searching for a controller…</p><button class="b g" onclick="resetPRController()">Reset controller settings</button></div>';
   }
   window.setPRController=(name,value)=>{
@@ -188,7 +203,6 @@
     const rt=!!(g.buttons[7]&&g.buttons[7].pressed),lt=!!(g.buttons[6]&&g.buttons[6].pressed);
     touchFire=rt?1:0;ms.b=lt?2:0;
     for(const name of actionNames){const down=pressed(g,name),was=!!previousButtons[name];if(down&&!was)runAction(name);previousButtons[name]=down}
-    if(G&&G.u&&G.run&&G.u.hp<100&&g.buttons[0]&&g.buttons[0].pressed)runAction('med');
     if(rt&&!previousButtons.fire){triggerRumble(g)}previousButtons.fire=rt;
   }
   function padFrame(){sampleGamepad();requestAnimationFrame(padFrame)}
