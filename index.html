@@ -1252,6 +1252,7 @@ b.boxStrafeTimer=(b.boxStrafeTimer||0)-dt;if(b.boxStrafeTimer<=0){b.botStrafe*=-
 const approach=d>300?.72:d<105?-.45:0,strafe=d<420?.62:.34;let vx=dx/d*approach-dy/d*strafe*b.botStrafe,vy=dy/d*approach+dx/d*strafe*b.botStrafe;const m=Math.hypot(vx,vy)||1;mv(b,vx/m*b.sp*dt,vy/m*b.sp*dt);
 const g=b.guns[b.cur],w=GUNS[g.t];if(g.a<=0&&b.rl<=0)rld(b);if(d<w.rg*.82&&los(b,p)&&Math.abs(Math.atan2(Math.sin(aim-b.ang),Math.cos(aim-b.ang)))<(b.cur===1?.22:.14))fire(b);}
 function advanceBoxRound(){if(!G||!G.box||G.over)return;const bx=G.box;const partyMatch=mpOnline&&mpPrivate&&!!mpMatchId;if(bx.playerScore>=5||bx.botScore>=5){if(partyMatch&&!mpLobbyHost)return;if(partyMatch)mpSend({type:"box_match_end",matchId:mpMatchId,round:mpRoundId,playerScore:bx.playerScore,botScore:bx.botScore});finishBoxMatch();return}if(partyMatch&&!mpLobbyHost)return;bx.round++;startBoxRound();if(partyMatch){mpRoundId=bx.round;mpSend({type:"box_round_start",matchId:mpMatchId,round:mpRoundId});}}
+function mpApplyBoxMatchResult(packet){if(!G||!G.run||G.mode!=="box"||!mpPrivate||mpLobbyHost||!packet||packet.matchId!==mpMatchId||packet.round!==mpRoundId)return false;/* Scores are host-relative on the wire; invert them for the guest client. */G.box.playerScore=Math.max(0,Math.min(5,Number(packet.botScore)||0));G.box.botScore=Math.max(0,Math.min(5,Number(packet.playerScore)||0));finishBoxMatch();return true;}
 function finishBoxMatch(){if(!G||!G.box||G.over)return;const bx=G.box,win=bx.playerScore>=5;G.over=1;G.run=0;gp(0);const c=bx.playerScore*35+(win?120:20);G.c=c;S.games++;S.kills+=bx.totalKills;if(win)S.wins++;S.coins+=c;recordMatchResult(win);if(window.PixelProgress)window.PixelProgress.finishMatch({mode:'box',win:win,kills:bx.totalKills,duration:G.T});$('et').textContent=win?'BOX FIGHTS VICTORY':'BOX FIGHTS DEFEAT';$('et').style.color=win?'#ffd447':'#ff777d';$('ec').innerHTML='<div style="font-size:32px;color:#ffbd67">'+bx.playerScore+' — '+bx.botScore+'</div>Rounds won · first to 5<br>Opponent: '+bx.botName+'<br><span style="color:#ffd447">+'+c+' <i class="co"></i></span>';$('x2').classList.remove('d');$('lg2').style.display=user||!(sdkReady&&CG&&CG.user&&CG.user.isUserAccountAvailable)?'none':'';$('en').classList.remove('h');$('hud').classList.add('h');if(win)try{CG.game.happytime()}catch(e){}}
 function toggleModePicker(){$('modePicker').classList.toggle('h')}
 function selectMode(mode){
@@ -1914,11 +1915,7 @@ function mpConnect(params) {
         startBoxRound();
       }
     } else if (packet.type === "box_match_end") {
-      if (G && G.run && G.mode === "box" && mpPrivate && !mpLobbyHost && packet.matchId === mpMatchId && packet.round === mpRoundId) {
-        G.box.playerScore = Math.max(0, Math.min(5, Number(packet.playerScore) || 0));
-        G.box.botScore = Math.max(0, Math.min(5, Number(packet.botScore) || 0));
-        finishBoxMatch();
-      }
+      mpApplyBoxMatchResult(packet);
     } else if (packet.type === "player_left") {
       if (mpRemote && packet.playerId === mpRemote.mpId) {
         mpRemote.bot = 1;
