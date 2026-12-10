@@ -156,7 +156,9 @@ function roundHarness(isHost, score = 0, botScore = 0, round = 1, isPrivate = tr
 assert.match(worker, /room\.matchId = crypto\.randomUUID\(\)/, "the Worker must issue a unique match ID");
 assert.match(worker, /const matchId = crypto\.randomUUID\(\)/, "public matchmaking must also receive a server-issued match ID");
 assert.match(worker, /host: true, matchId, round: 1/, "the public match creator must be the round host");
-assert.match(html, /if \(!mpPrivate && G && G\.run && G\.mode === "box" && G\.box\) \{[\\s\\S]*?startBoxRound\(\);/, "public Box Fights must reset to the server-issued first round when paired");
+const publicResetAt = html.indexOf('if (!mpPrivate && G && G.run && G.mode === "box" && G.box) {');
+assert.ok(publicResetAt >= 0 && html.indexOf("startBoxRound();", publicResetAt) > publicResetAt, "public Box Fights must reset to the server-issued first round when paired");
+assert.match(html, /if \(mpLobbyHost && G && G\.mode === "box" && G\.box && G\.box\.roundEndedAt != null\) G\.box\.transitioning = false/, "a promoted host must resume a pending round transition");
 assert.match(worker, /data\?\.type === "box_round_start"/, "the Worker must accept host round transitions");
 assert.match(worker, /nextRound !== \(room\.round \|\| 1\) \+ 1/, "the Worker must reject skipped or stale rounds");
 assert.match(worker, /nextRound > 9/, "the Worker must allow a deciding ninth round in first-to-five");
