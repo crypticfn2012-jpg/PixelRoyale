@@ -1878,6 +1878,16 @@ function mpConnect(params) {
       mpMatchId = typeof packet.matchId === "string" ? packet.matchId : "";
       mpRoundId = Number.isInteger(packet.round) && packet.round > 0 ? packet.round : 1;
       mpLobbyHost = !!packet.isHost;
+      // Queue games start locally while matchmaking runs; reset Box Fights to the
+      // server-issued first round when the real opponent is assigned.
+      if (!mpPrivate && G && G.run && G.mode === "box" && G.box) {
+        G.box.round = mpRoundId;
+        G.box.playerScore = 0;
+        G.box.botScore = 0;
+        G.box.roundEndedAt = null;
+        G.box.transitioning = false;
+        startBoxRound();
+      }
       mpEnsureRemote(packet.opponentId, "Player");
       mpSetStatus("Opponent found · live multiplayer connected.");
     } else if (packet.type === "room_joined") {
