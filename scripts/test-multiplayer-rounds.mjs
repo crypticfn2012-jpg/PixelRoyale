@@ -60,7 +60,7 @@ function roundHarness(isHost, score = 0, botScore = 0, round = 1, isPrivate = tr
   let starts = 0;
   let finishes = 0;
   const context = {
-    G: { box: { round, playerScore: score, botScore }, over: 0 },
+    G: { mode: "box", box: { round, playerScore: score, botScore }, over: 0 },
     mpOnline: true, mpPrivate: isPrivate, mpMatchId: "match-123", mpRoundId: round, mpLobbyHost: isHost,
     mpSend: packet => sent.push(packet),
     startBoxRound: () => { starts++; },
