@@ -1913,6 +1913,7 @@ function mpConnect(params) {
       mpSetLobbyStatus(mpLobbyPlayers.length ? "Your friend is here. Ready when you are." : "Waiting for your friend…");
     } else if (packet.type === "host_changed") {
       mpLobbyHost = packet.playerId === mpClientId;
+      if (mpLobbyHost && G && G.mode === "box" && G.box && G.box.roundEndedAt != null) G.box.transitioning = false;
       mpShowLobby(mpLobbyHost);
       mpSetLobbyStatus(mpLobbyHost ? "The previous host left. You're now the host." : "The host changed.");
     } else if (packet.type === "lobby_mode") {
