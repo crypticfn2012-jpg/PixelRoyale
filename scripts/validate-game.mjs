@@ -15,7 +15,7 @@ const files = [
   "desktop/main.js",
   "desktop/preload.js",
   "desktop/prepare-game.js",
-  "desktop/make-icon.js"
+  "desktop/make-icon.js",\n  "scripts/prepare-tauri-game.mjs"
 ];
 let checked = 0;
 try {
