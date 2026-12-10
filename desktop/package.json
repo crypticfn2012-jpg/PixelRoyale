@@ -1,18 +1,20 @@
 {
   "name": "pixelroyale-desktop",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "PixelRoyale portable Windows desktop client",
   "main": "main.js",
   "private": true,
   "scripts": {
     "start": "node make-icon.js && node prepare-game.js && electron .",
-    "build:portable": "node make-icon.js && node prepare-game.js && electron-builder --win portable --x64"
+    "build:portable": "node make-icon.js && node prepare-game.js && electron-builder --win portable --x64",
+    "build:rust": "node ../scripts/prepare-tauri-game.mjs && tauri build"
   },
   "devDependencies": {
     "electron": "^35.0.0",
     "electron-builder": "^26.0.12",
     "sharp": "^0.34.5",
-    "png-to-ico": "^2.1.8"
+    "png-to-ico": "^2.1.8",
+    "@tauri-apps/cli": "^2.9.5"
   },
   "build": {
     "appId": "com.pixelroyale.desktop",
