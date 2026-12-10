@@ -29,6 +29,52 @@ function attachment(ws) {
   try { return ws.deserializeAttachment() || {}; } catch (_) { return {}; }
 }
 
+const bounded = (value, min, max, fallback = min) =>
+  Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
+
+function sanitizePlayerState(value) {
+  if (!value || typeof value !== "object" || !Number.isFinite(value.x) || !Number.isFinite(value.y)) return null;
+  const guns = Array.isArray(value.guns)
+    ? value.guns.slice(0, 3).filter((g) => g && Number.isInteger(g.t) && g.t >= 0 && g.t < 32)
+      .map((g) => ({ t: g.t, a: bounded(g.a, 0, 1000), r: bounded(g.r, 0, 4) }))
+    : [];
+  const walls = Array.isArray(value.walls)
+    ? value.walls.slice(0, 8).filter((w) => w && [w.x, w.y, w.w, w.h].every(Number.isFinite) && w.w > 0 && w.h > 0)
+      .map((w) => ({
+        x: bounded(w.x, -128, 3488), y: bounded(w.y, -128, 3488),
+        w: bounded(w.w, 1, 250), h: bounded(w.h, 1, 250),
+        hp: bounded(w.hp, 0, 250), ang: bounded(w.ang, -Math.PI * 2, Math.PI * 2)
+      }))
+    : [];
+  return {
+    x: bounded(value.x, -128, 3488), y: bounded(value.y, -128, 3488),
+    ang: bounded(value.ang, -Math.PI * 2, Math.PI * 2),
+    hp: bounded(value.hp, 0, 200), mh: bounded(value.mh, 1, 200, 100),
+    sh: bounded(value.sh, 0, 100), alive: value.alive ? 1 : 0,
+    c: typeof value.c === "string" ? value.c.slice(0, 24) : "#ffffff",
+    hat: bounded(value.hat, 0, 31), k: bounded(value.k, 0, 999),
+    sp: bounded(value.sp, 80, 240, 150), med: bounded(value.med, 0, 5),
+    shd: bounded(value.shd, 0, 5), chug: bounded(value.chug, 0, 2),
+    cur: bounded(value.cur, 0, Math.max(0, guns.length - 1)),
+    guns, walls
+  };
+}
+
+function sanitizeShots(value) {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, 12).filter((shot) =>
+    shot && [shot.x, shot.y, shot.vx, shot.vy].every(Number.isFinite)
+  ).map((shot) => ({
+    x: bounded(shot.x, -128, 3488), y: bounded(shot.y, -128, 3488),
+    vx: bounded(shot.vx, -2500, 2500), vy: bounded(shot.vy, -2500, 2500),
+    l: bounded(shot.l, 0.01, 3, 0.5), d: bounded(shot.d, 0, 150),
+    c: typeof shot.c === "string" ? shot.c.slice(0, 24) : "#ffffff",
+    knock: bounded(shot.knock, 0, 150),
+    perk: typeof shot.perk === "string" ? shot.perk.slice(0, 24) : "",
+    weapon: bounded(shot.weapon, 0, 31)
+  }));
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -269,10 +315,21 @@ export class MyDurableObject extends DurableObject {
     if (a.matchId && data.matchId && data.matchId !== a.matchId) return;
     if (a.matchId && data.round != null && Number(data.round) !== (a.round || 1)) return;
     if (data.type === "state") {
+      const safeState = sanitizePlayerState(data.state);
+      if (!safeState) return;
+      data = { ...data, state: safeState };
       const now = Date.now();
       if (now - (a.lastStateAt || 0) < 65) return;
       a.lastStateAt = now;
       ws.serializeAttachment(a);
+    } else if (data.type === "shots") {
+      const safeShots = sanitizeShots(data.shots);
+      if (!safeShots.length) return;
+      data = { ...data, shots: safeShots };
+    } else if (data.type === "build") {
+      // Build geometry is currently synchronised in the bounded player-state wall list.
+      // Keep the legacy packet type harmless until a dedicated build-action schema exists.
+      return;
     }
     const packet = { ...data, from: a.clientId };
     for (const peer of this.roomSockets(a.roomCode)) {
