@@ -1,38 +1,35 @@
-# PixelRoyale Portable Windows build
+# PixelRoyale desktop builds
 
-This desktop build packages a **local copy of the complete game** inside the EXE. It no longer opens the live GitHub Pages website, so website outages or web cache issues do not replace the files inside an already-built desktop release.
+## Rust + Tauri Windows installer
 
-## Build on Windows
+The Rust desktop version uses Tauri as its Windows application shell. The game itself remains the existing HTML/CSS/JavaScript project, so browser and desktop builds use the same checked-out game source.
 
-1. Download/extract the latest complete PixelRoyale repository from GitHub (do not download only the `desktop` folder).
-2. Install **Node.js LTS**.
-3. Open PowerShell in the `desktop` folder.
-4. Run:
+### Build on Windows
 
-   ```powershell
-   npm install
-   npm run build:portable
-   ```
+1. Install Git for Windows, Node.js LTS, Rust from https://rustup.rs/, and Microsoft C++ Build Tools (Desktop development with C++).
+2. Clone the complete repository and switch to the `main` branch.
+3. Double-click `build-windows-rust.bat` in the repository root.
 
-The build first copies the website, scripts, styles, images, and OG mode into `desktop/game`, then packages that local copy into Electron. The app serves those files from a local HTTP address rather than opening them with `file://`, so browser origin, storage, and embedded-page behaviour work normally.
+The script updates the clean checkout from `origin/main`, installs desktop dependencies, stages the current game files, and builds the Rust/Tauri installer.
 
-**Output:** `desktop\dist\PixelRoyale-Portable-1.0.5.exe`
+**Output:** `desktop\src-tauri\target\release\bundle\nsis\`
 
-## Desktop features
+You can also build manually from `desktop`:
 
-- Local bundled game files; no GitHub Pages request is needed to launch.
-- Responsive layout layer shared with the CrazyGames browser build.
-- Cross-play uses the same multiplayer Worker and private-room codes as browser players.
-- Windows 11 exclusive skin.
-- Persistent desktop save profile.
-- Fullscreen toggle with F11.
-- Window sizes: 1280×720, 1440×900, and 1920×1080.
-- Zoom controls, always-on-top, reload, and developer tools.
+```powershell
+npm install
+npm run build:rust
+```
 
-## Network-dependent features
+The Rust output is an NSIS installer `.exe`, not a single-file portable executable. It includes a local copy of the game; multiplayer still requires an internet connection and the existing PixelRoyale multiplayer Worker. The existing Electron portable build remains available with `npm run build:portable`.
 
-- Multiplayer still requires the PixelRoyale multiplayer Worker and an internet connection.
-- CrazyGames login and platform-only APIs are unavailable in the itch.io desktop build. Desktop progress saves locally.
-- Windows may show an unknown-publisher SmartScreen warning because the EXE is not code-signed.
+## Existing Electron portable build
 
-Upload only `PixelRoyale-Portable-1.0.5.exe` to itch.io. Do not upload `node_modules` or the temporary `game` staging folder.
+From the `desktop` folder, run:
+
+```powershell
+npm install
+npm run build:portable
+```
+
+This packages the local game files into the existing Electron portable client.
