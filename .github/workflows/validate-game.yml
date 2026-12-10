@@ -2,7 +2,7 @@ name: PixelRoyale validation
 
 on:
   push:
-    branches: [main, quality-overhaul-2026-11, stability-fixes-2026-12]
+    branches: [main, quality-overhaul-2026-11, stability-fixes-2026-12, accessibility-input-overhaul]
   pull_request:
     branches: [main]
 
