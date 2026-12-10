@@ -189,3 +189,43 @@ canvas#g{
   #mn{padding-top:calc(62px + var(--pr-safe-top))}
   #pf,#top{max-width:min(190px,calc(50vw - 18px))}
 }
+
+
+/* Expanded mode picker: reserve the top navigation area and scroll the panel
+   internally instead of allowing its option cards to cover the menu buttons. */
+#mn #modeSelect{
+  box-sizing:border-box;
+  max-height:calc(100dvh - 132px - var(--pr-safe-top,0px) - var(--pr-safe-bottom,0px));
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(255,190,104,.48) rgba(7,14,25,.24);
+  scroll-padding-block:10px;
+}
+#mn #modeSelect::-webkit-scrollbar{width:6px}
+#mn #modeSelect::-webkit-scrollbar-track{background:rgba(7,14,25,.22);border-radius:8px}
+#mn #modeSelect::-webkit-scrollbar-thumb{background:rgba(255,190,104,.48);border-radius:8px}
+#mn #modeSelect .mode-picker,
+#mn #modeSelect .mode-option{min-width:0}
+#mn #modeSelect .mode-option{transform:none}
+#mn #modeSelect .mode-option:hover{transform:translateY(-1px)}
+#mn #modeSelect .mode-option img{max-width:100%;object-fit:cover}
+#mn #modeSelect .mode-play{flex:0 0 auto}
+@media(max-width:700px){
+  #mn #modeSelect{
+    max-height:calc(100dvh - 142px - var(--pr-safe-top,0px) - var(--pr-safe-bottom,0px));
+  }
+}
+@media(max-height:520px){
+  #mn #modeSelect{
+    max-height:calc(100dvh - 112px - var(--pr-safe-top,0px) - var(--pr-safe-bottom,0px));
+    padding:8px;
+    gap:6px;
+  }
+  #mn #modeSelect .mode-option img{height:clamp(30px,7vh,48px)}
+  #mn #modeSelect .mode-play{min-height:38px;padding:7px 11px}
+}
+@media(prefers-reduced-motion:reduce){
+  #mn #modeSelect .mode-option{transition:none}
+}
