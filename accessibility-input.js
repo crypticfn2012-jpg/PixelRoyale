@@ -23,7 +23,7 @@
   const defaults = {
     colorblindProfile:'normal',colorblindIntensity:100,
     hudScale:1,hudOpacity:1,showKillFeed:true,showDamageNumbers:true,showDamageFlash:true,showCrosshair:true,showHitMarkers:true,crosshairSize:1,crosshairColor:'#ffffff',
-    controller:{deadzone:0.16,sensitivity:1,invertX:false,invertY:false,vibration:true,vibrationIntensity:.55,buttonMap:{}},
+    controller:{deadzone:0.16,sensitivity:1,invertX:false,invertY:false,vibration:true,vibrationIntensity:.55,preset:'standard',buttonMap:{}},
     mobile:{buttonScale:1,buttonOpacity:.92,joystickScale:1,layoutPhone:null,layoutTablet:null,layoutDevice:null}
   };
   Object.assign(DEFAULT_GAME_SETTINGS, defaults);
@@ -115,13 +115,22 @@
       return '<label class="setting-line"><span>'+name.charAt(0).toUpperCase()+name.slice(1)+'</span><select class="graphics-select" onchange="setPRControllerButton(\''+name+'\',this.value)">'+buttonLabels.map((label,i)=>'<option value="'+i+'" '+(selected===i?'selected':'')+' '+([6,7].includes(i)?'disabled':'')+'>'+label+'</option>').join('')+'</select></label>';
     }).join('');
   }
+  const controllerPresets={
+    standard:{pickup:2,build:1,edit:3,reload:0,med:4,shield:5,chug:10,pause:9,next:15,previous:14,dash:11},
+    alternate:{pickup:0,build:2,edit:1,reload:3,med:5,shield:4,chug:10,pause:9,next:14,previous:15,dash:11}
+  };
+  window.setPRControllerPreset=preset=>{
+    if(preset==='custom'){S.settings.controller.preset='custom';persist();pn('settings');return}
+    const map=controllerPresets[preset];if(!map)return;
+    S.settings.controller.buttonMap=Object.assign({},map);S.settings.controller.preset=preset;persist();pn('settings');
+  };
   window.setPRControllerButton=(name,value)=>{
     if(!actionNames.includes(name))return;
     const index=Number(value),current=S.settings.controller.buttonMap||{};
     if(index===6||index===7){notify('LT and RT are reserved for fire controls');pn('settings');return}
     const used=actionNames.find(other=>other!==name&&Number(current[other]??standardMap[other])===index);
     if(used){notify('That button is already assigned to '+used);pn('settings');return}
-    current[name]=index;S.settings.controller.buttonMap=current;persist();pn('settings');
+    current[name]=index;S.settings.controller.buttonMap=current;S.settings.controller.preset='custom';persist();pn('settings');
   };
   function controllerMarkup(){
     const c=S.settings.controller;
@@ -134,7 +143,7 @@
       '<label class="setting-line"><span>Aim smoothing</span><input type="range" min="0" max=".6" step=".02" value="'+c.aimSmoothing+'" oninput="setPRController(\'aimSmoothing\',this.value)"></label>'+
       '<label class="setting-line"><span>Controller vibration</span><input type="checkbox" '+(c.vibration?'checked':'')+' onchange="setPRController(\'vibration\',this.checked)"></label>'+
       '<label class="setting-line"><span>Vibration intensity</span><input type="range" min="0" max="1" step=".05" value="'+c.vibrationIntensity+'" oninput="setPRController(\'vibrationIntensity\',this.value)"></label>'+
-      '<div class="settings-section"><h3>Button mapping</h3><p class="settings-note">Choose a standard gamepad button for each action. Conflicting assignments are rejected.</p>'+controllerBindingsMarkup()+'</div>'+
+      '<div class="settings-section"><h3>Button mapping</h3><p class="settings-note">Choose a preset or assign a standard gamepad button to each action. Conflicting assignments and fire-trigger conflicts are rejected.</p><label class="setting-line"><span>Controller preset</span><select class="graphics-select" onchange="setPRControllerPreset(this.value)"><option value="standard" '+(c.preset==='standard'?'selected':'')+'>Standard</option><option value="alternate" '+(c.preset==='alternate'?'selected':'')+'>Alternate</option><option value="custom" '+(c.preset==='custom'?'selected':'')+'>Custom</option></select></label>'+controllerBindingsMarkup()+'</div>'+
       '<p class="settings-note" id="prGamepadStatus">Searching for a controller…</p><button class="b g" onclick="resetPRController()">Reset controller settings</button></div>';
   }
   window.setPRController=(name,value)=>{
