@@ -103,12 +103,13 @@
   function controllerBindingsMarkup(){
     return actionNames.map(name=>{
       const selected=Number(S.settings.controller.buttonMap[name]??standardMap[name]);
-      return '<label class="setting-line"><span>'+name.charAt(0).toUpperCase()+name.slice(1)+'</span><select class="graphics-select" onchange="setPRControllerButton(\''+name+'\',this.value)">'+buttonLabels.map((label,i)=>'<option value="'+i+'" '+(selected===i?'selected':'')+'>'+label+'</option>').join('')+'</select></label>';
+      return '<label class="setting-line"><span>'+name.charAt(0).toUpperCase()+name.slice(1)+'</span><select class="graphics-select" onchange="setPRControllerButton(\''+name+'\',this.value)">'+buttonLabels.map((label,i)=>'<option value="'+i+'" '+(selected===i?'selected':'')+' '+([6,7].includes(i)?'disabled':'')+'>'+label+'</option>').join('')+'</select></label>';
     }).join('');
   }
   window.setPRControllerButton=(name,value)=>{
     if(!actionNames.includes(name))return;
     const index=Number(value),current=S.settings.controller.buttonMap||{};
+    if(index===6||index===7){notify('LT and RT are reserved for fire controls');pn('settings');return}
     const used=actionNames.find(other=>other!==name&&Number(current[other]??standardMap[other])===index);
     if(used){notify('That button is already assigned to '+used);pn('settings');return}
     current[name]=index;S.settings.controller.buttonMap=current;persist();pn('settings');
