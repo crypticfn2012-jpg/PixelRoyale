@@ -1833,6 +1833,15 @@ function mpStartGameFromLobby(serverMode, matchId, round) {
   mpSetStatus("Party match started · " + (chosenMode === "box" ? "Box Fights" : "Battle Royale") + ".");
   play(chosenMode);
 }
+function mpApplyPartyBoxResult(packet) {
+  if (!packet || !G || !G.run || G.mode !== "box" || !mpPrivate || mpLobbyHost ||
+      packet.matchId !== mpMatchId || packet.round !== mpRoundId) return false;
+  // The Worker relays the host's score perspective; reverse it for the guest.
+  G.box.playerScore = Math.max(0, Math.min(5, Number(packet.botScore) || 0));
+  G.box.botScore = Math.max(0, Math.min(5, Number(packet.playerScore) || 0));
+  finishBoxMatch();
+  return true;
+}
 function mpLeaveLobby() {
   mpDisconnect();
   mpPrivate = false;
@@ -1914,13 +1923,7 @@ function mpConnect(params) {
         startBoxRound();
       }
     } else if (packet.type === "box_match_end") {
-      if (G && G.run && G.mode === "box" && mpPrivate && !mpLobbyHost && packet.matchId === mpMatchId && packet.round === mpRoundId) {
-        // The server relays the host's score perspective. Reverse it for the
-        // joining player so both clients see their own score on the left.
-        G.box.playerScore = Math.max(0, Math.min(5, Number(packet.botScore) || 0));
-        G.box.botScore = Math.max(0, Math.min(5, Number(packet.playerScore) || 0));
-        finishBoxMatch();
-      }
+      mpApplyPartyBoxResult(packet);
     } else if (packet.type === "player_left") {
       if (mpRemote && packet.playerId === mpRemote.mpId) {
         mpRemote.bot = 1;
