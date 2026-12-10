@@ -102,7 +102,7 @@
   function controllerBindingsMarkup(){
     return actionNames.map(name=>{
       const selected=Number(S.settings.controller.buttonMap[name]??standardMap[name]);
-      return '<label class="setting-line"><span>'+name.charAt(0).toUpperCase()+name.slice(1)+'</span><select class="graphics-select" onchange="setPRControllerButton(\\''+name+'\\',this.value)">'+buttonLabels.map((label,i)=>'<option value="'+i+'" '+(selected===i?'selected':'')+'>'+label+'</option>').join('')+'</select></label>';
+      return '<label class="setting-line"><span>'+name.charAt(0).toUpperCase()+name.slice(1)+'</span><select class="graphics-select" onchange="setPRControllerButton(\''+name+'\',this.value)">'+buttonLabels.map((label,i)=>'<option value="'+i+'" '+(selected===i?'selected':'')+'>'+label+'</option>').join('')+'</select></label>';
     }).join('');
   }
   window.setPRControllerButton=(name,value)=>{
