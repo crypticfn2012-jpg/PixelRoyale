@@ -242,11 +242,11 @@
   function updateLayoutTools(layout){
     const p=layout[selectedLayoutItem]||layoutBase[selectedLayoutItem],size=$('prLayoutSize'),out=$('prLayoutSizeValue'),hide=$('prLayoutHide');
     if(size)size.value=Math.round(p.w*10);if(out)out.textContent=Math.round(p.w*10)+'%';
-    if(hide){hide.checked=!!p.hidden;hide.disabled=!!p.pad||selectedLayoutItem==='bf'}
+    if(hide){hide.checked=!!p.hidden;hide.disabled=!['bprev','bnext','bpause','bpd'].includes(selectedLayoutItem)}
   }
   window.selectPRLayoutItem=id=>{if(!layoutBase[id])return;selectedLayoutItem=id;renderHudLayoutEditor()};
   window.setPRLayoutSize=value=>{const l=currentLayout(),p=l[selectedLayoutItem];if(!p)return;const w=clamp(Number(value)/10,4,20),ratio=p.h/(p.w||1);p.w=w;p.h=clamp(w*ratio,5,16);saveCurrentLayout(l);renderHudLayoutEditor()};
-  window.setPRLayoutHidden=value=>{const l=currentLayout(),p=l[selectedLayoutItem];if(!p||p.pad||selectedLayoutItem==='bf')return;p.hidden=!!value;saveCurrentLayout(l);renderHudLayoutEditor()};
+  window.setPRLayoutHidden=value=>{const l=currentLayout(),p=l[selectedLayoutItem];if(!p||!['bprev','bnext','bpause','bpd'].includes(selectedLayoutItem))return;p.hidden=!!value;saveCurrentLayout(l);renderHudLayoutEditor()};
   window.resetPRHudLayout=()=>{S.settings.mobile[layoutKey()]=null;persist();applyMobileStyle();renderHudLayoutEditor()};
   window.selectPRLayoutDevice=value=>{S.settings.mobile.layoutDevice=value;selectedLayoutItem='bf';persist();applyMobileStyle();renderHudLayoutEditor()};
   window.resetPRMobile=()=>{S.settings.mobile=Object.assign({},defaults.mobile);persist();applyMobileStyle();pn('settings')};
