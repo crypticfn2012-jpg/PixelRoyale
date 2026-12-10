@@ -1744,6 +1744,7 @@ async function joinPrivateRoom() {
     const response = await fetch(new URL("/api/rooms/" + roomCode, MP_WORKER_URL));
     const room = await response.json();
     if (!response.ok) throw new Error(room.error || "Room not found.");
+    if (room.status === "playing") throw new Error("This room is already in a match.");
     mpDisconnect();
     mpPrivate = true;
     mpOnline = true;
