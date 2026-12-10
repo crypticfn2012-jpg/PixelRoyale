@@ -261,8 +261,8 @@ canvas#g{
 }
 @media(max-height:520px){
   #mn #modeSelect{
-    top:calc(138px + var(--pr-safe-top,0px));
+    top:calc(146px + var(--pr-safe-top,0px));
     bottom:calc(10px + var(--pr-safe-bottom,0px));
-    max-height:calc(100dvh - 158px - var(--pr-safe-top,0px) - var(--pr-safe-bottom,0px));
+    max-height:calc(100dvh - 156px - var(--pr-safe-top,0px) - var(--pr-safe-bottom,0px));
   }
 }
