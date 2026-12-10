@@ -205,6 +205,7 @@ export class MyDurableObject extends DurableObject {
       if (peers.length < 2) { send(ws, { type: "error", message: "At least two players are required to start." }); return; }
       const room = await this.ctx.storage.get("room:" + a.roomCode);
       if (!room || !MODES.has(room.mode)) { send(ws, { type: "error", message: "Could not start the match." }); return; }
+      if (room.status === "playing") { send(ws, { type: "error", message: "This room already has an active match." }); return; }
       room.matchId = crypto.randomUUID();
       room.round = 1;
       room.status = "playing";
