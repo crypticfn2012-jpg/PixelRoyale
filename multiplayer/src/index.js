@@ -141,6 +141,7 @@ export class MyDurableObject extends DurableObject {
   async joinRoom(roomCode) {
     const room = await this.ctx.storage.get("room:" + roomCode);
     if (!room) return json({ error: "Room not found. Check the code." }, 404);
+    if (room.status === "playing") return json({ error: "This room is already in a match." }, 409);
     const sockets = this.roomSockets(roomCode);
     if (sockets.length >= MAX_ROOM_PLAYERS) return json({ error: "This room is full." }, 409);
     const clientId = crypto.randomUUID();
@@ -177,6 +178,7 @@ export class MyDurableObject extends DurableObject {
       if (!MODES.has(data.mode)) { send(ws, { type: "error", message: "Invalid gamemode." }); return; }
       const room = await this.ctx.storage.get("room:" + a.roomCode);
       if (!room) { send(ws, { type: "error", message: "Room no longer exists." }); return; }
+      if (room.status === "playing") { send(ws, { type: "error", message: "The game mode cannot change during a match." }); return; }
       room.mode = data.mode;
       await this.ctx.storage.put("room:" + a.roomCode, room);
       for (const peer of this.roomSockets(a.roomCode)) {
@@ -278,17 +280,27 @@ export class MyDurableObject extends DurableObject {
     const roomCode = a.roomCode;
     const remaining = this.roomSockets(roomCode).filter((peer) => peer !== ws);
     for (const peer of remaining) send(peer, { type: "player_left", playerId: a.clientId });
-    if (a.host && remaining.length) {
-      const next = remaining[0];
-      const nextData = attachment(next);
-      nextData.host = true;
-      next.serializeAttachment(nextData);
+    if (a.host) {
       const saved = await this.ctx.storage.get("room:" + roomCode);
-      if (saved) {
-        saved.hostClientId = nextData.clientId;
+      if (remaining.length) {
+        const next = remaining[0];
+        const nextData = attachment(next);
+        nextData.host = true;
+        next.serializeAttachment(nextData);
+        if (saved) {
+          saved.hostClientId = nextData.clientId;
+          await this.ctx.storage.put("room:" + roomCode, saved);
+        }
+        send(next, { type: "host_changed", playerId: nextData.clientId });
+      } else if (saved) {
+        // An empty room must be claimable again; otherwise a disconnected host
+        // leaves a permanent hostClientId and nobody can start the next party.
+        saved.hostClientId = null;
+        saved.status = "lobby";
+        saved.matchId = null;
+        saved.round = 0;
         await this.ctx.storage.put("room:" + roomCode, saved);
       }
-      send(next, { type: "host_changed", playerId: nextData.clientId });
     }
     const players = remaining.map((peer) => ({ playerId: attachment(peer).clientId }));
     for (const peer of remaining) send(peer, { type: "lobby_update", players });
