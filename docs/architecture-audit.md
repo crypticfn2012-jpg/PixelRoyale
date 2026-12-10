@@ -71,7 +71,7 @@ The main game and OG page initialise the SDK independently when hosted on CrazyG
 ## Next engineering sequence
 
 1. Finish automated checks and Windows packaging on the current branch.
-2. Deploy the updated Worker and run real two-client tests, especially five consecutive party 1v1 rounds and reconnect/host-leave cases.
+2. Deploy the updated Worker and run real two-client tests, especially a full first-to-five match, including a 4–4 ninth-round decider and reconnect/host-leave cases.
 3. Add focused simulation tests for bot wall collision, knockback, path recovery and target switching.
 4. Profile the browser game on a lower-end machine and fix measured frame-time/memory bottlenecks.
 5. Replace the settings UI gaps only as their underlying features are implemented.
