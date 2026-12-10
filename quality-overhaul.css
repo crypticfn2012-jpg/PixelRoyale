@@ -341,3 +341,76 @@ canvas#g{
     max-height:calc(100dvh - 116px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
   }
 }
+
+
+/* Lobby header reflow: put the currency display beside the navigation row,
+   lift the navigation to the top edge, and give the expanded mode panel its
+   vertical space back. */
+@media(min-width:761px){
+  #mn>.row{
+    top:calc(14px + env(safe-area-inset-top,0px));
+    right:calc(18px + env(safe-area-inset-right,0px));
+  }
+  #mn>.row .b{height:58px;width:68px;min-width:68px;padding:5px 4px}
+  #mn #top{
+    top:calc(17px + env(safe-area-inset-top,0px));
+    right:calc(18px + 7 * 68px + 6 * 5px + 10px + env(safe-area-inset-right,0px));
+    left:auto;
+  }
+  #mn #cn{padding:8px 11px;font-size:13px}
+  #mn #modeSelect.expanded{
+    max-height:calc(100dvh - 145px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  }
+}
+@media(max-width:760px){
+  /* Compact, single-line header: coins sit immediately left of the buttons. */
+  #mn>.row{
+    top:calc(9px + env(safe-area-inset-top,0px));
+    right:calc(8px + env(safe-area-inset-right,0px));
+    left:auto;
+    gap:3px;
+  }
+  #mn>.row .b{
+    width:clamp(32px,8.6vw,38px);
+    min-width:clamp(32px,8.6vw,38px);
+    height:43px;
+    padding:3px 1px;
+    gap:2px;
+  }
+  #mn>.row .b.menu-nav .menu-icon{width:19px;height:19px}
+  #mn>.row .b.menu-nav span{font-size:5px;letter-spacing:0}
+  #mn #top{
+    top:calc(9px + env(safe-area-inset-top,0px));
+    right:calc(8px + 7 * clamp(32px,8.6vw,38px) + 6 * 3px + 6px + env(safe-area-inset-right,0px));
+    left:auto;
+    gap:0;
+  }
+  #mn #cn{
+    padding:6px 7px;
+    font-size:10px;
+    border-radius:9px;
+  }
+  #mn #pf{
+    top:calc(62px + env(safe-area-inset-top,0px));
+    max-width:54vw;
+  }
+  #mn #gameLogo{
+    top:calc(116px + env(safe-area-inset-top,0px));
+    width:min(200px,42vw);
+    height:clamp(48px,8vh,68px);
+  }
+  #mn #modeSelect.expanded{
+    width:min(420px,56vw);
+    max-height:calc(100dvh - 112px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+    padding:10px;
+    gap:8px;
+  }
+}
+@media(max-width:380px){
+  #mn>.row{gap:2px}
+  #mn>.row .b{width:32px;min-width:32px}
+  #mn #top{
+    right:calc(8px + 7 * 32px + 6 * 2px + 5px + env(safe-area-inset-right,0px));
+  }
+  #mn #cn{padding:5px 6px;font-size:9px}
+}
