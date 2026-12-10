@@ -1915,8 +1915,10 @@ function mpConnect(params) {
       }
     } else if (packet.type === "box_match_end") {
       if (G && G.run && G.mode === "box" && mpPrivate && !mpLobbyHost && packet.matchId === mpMatchId && packet.round === mpRoundId) {
-        G.box.playerScore = Math.max(0, Math.min(5, Number(packet.playerScore) || 0));
-        G.box.botScore = Math.max(0, Math.min(5, Number(packet.botScore) || 0));
+        // The server relays the host's score perspective. Reverse it for the
+        // joining player so both clients see their own score on the left.
+        G.box.playerScore = Math.max(0, Math.min(5, Number(packet.botScore) || 0));
+        G.box.botScore = Math.max(0, Math.min(5, Number(packet.playerScore) || 0));
         finishBoxMatch();
       }
     } else if (packet.type === "player_left") {
@@ -1971,7 +1973,7 @@ function mpEnsureRemote(id, name) {
   remote.mh = remote.hp = 100;
   remote.sh = 0;
   remote.sp = 150;
-  remote.ang = Math.PI;
+  remote.ang = G.mode === "box" ? (G.u.x < C ? 0 : Math.PI) : Math.PI;
   remote.guns = [{ t: 0, a: 12, r: 0 }];
   remote.cur = 0;
   remote.k = 0;
@@ -1983,6 +1985,9 @@ function mpEnsureRemote(id, name) {
 }
 function mpApplyRemoteState(id, state) {
   if (!state || !G || !G.run) return;
+  // Defence in depth: ignore delayed state packets from a previous match or round.
+  if (state.matchId && state.matchId !== mpMatchId) return;
+  if (state.round != null && Number(state.round) !== mpRoundId) return;
   const remote = mpEnsureRemote(id, "Player");
   if (!remote) return;
   if (state.alive === 0 || state.alive === false) {
