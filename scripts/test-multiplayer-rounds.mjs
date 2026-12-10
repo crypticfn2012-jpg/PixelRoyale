@@ -52,9 +52,11 @@ function remoteHarness(localX) {
   assert.ok(left.G.P.includes(left.result), "the recreated opponent must be in the active player list");
   assert.ok(!left.G.P.includes(left.bot), "the temporary local bot must be removed");
   assert.equal(left.result.x, 1680 + 475, "the opponent must spawn opposite a left-side player");
+  assert.equal(left.result.ang, Math.PI, "the right-side opponent must face left toward the host");
 
   const right = remoteHarness(1680 + 475);
   assert.equal(right.result.x, 1680 - 475, "the opponent must spawn opposite a right-side player");
+  assert.equal(right.result.ang, 0, "the left-side opponent must face right toward the guest");
 }
 
 function roundHarness(isHost, score = 0) {
