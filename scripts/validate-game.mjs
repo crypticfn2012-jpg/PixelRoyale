@@ -23,6 +23,15 @@ try {
     execFileSync(process.execPath, ["--check", join(root, file)], { stdio: "inherit" });
     checked++;
   }
+  const mainHtml = readFileSync(join(root, "index.html"), "utf8");
+  const upgrade = readFileSync(join(root, "game-upgrade.js"), "utf8");
+  const desktopPackage = JSON.parse(readFileSync(join(root, "desktop/package.json"), "utf8"));
+  if (!/enabled:false,bossesPerMatch:0/.test(mainHtml)) throw new Error("Pulse bosses must remain disabled.");
+  if (!/G\.B=\[\];G\.eb=\[\]/.test(mainHtml)) throw new Error("Boss and boss-projectile state must start empty.");
+  if (!/Collision-aware stuck recovery/.test(upgrade) || !/b\.stuckRecoverAt/.test(upgrade)) throw new Error("Bot stuck recovery is missing.");
+  if (!/b\.tg= null/.test(mainHtml) && !/b\.tg=null/.test(mainHtml)) throw new Error("Bot target reset guard is missing.");
+  if (!/\$\('hud'\)\.classList\.add\('h'\)/.test(mainHtml)) throw new Error("Menu must hide the gameplay HUD.");
+  if (desktopPackage.version !== "1.0.6") throw new Error("Desktop version and portable artifact must be bumped together.");
   for (const page of ["index.html", "og/index.html"]) {
     const html = readFileSync(join(root, page), "utf8");
     const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)]
