@@ -1,0 +1,92 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+
+const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const worker = readFileSync(new URL("../multiplayer/src/index.js", import.meta.url), "utf8");
+
+function extractFunction(source, name) {
+  const start = source.indexOf("function " + name + "(");
+  assert.notEqual(start, -1, "Missing function " + name);
+  const open = source.indexOf("{", start);
+  let depth = 0;
+  for (let i = open; i < source.length; i++) {
+    if (source[i] === "{") depth++;
+    else if (source[i] === "}") {
+      depth--;
+      if (depth === 0) return source.slice(start, i + 1);
+    }
+  }
+  throw new Error("Could not extract function " + name);
+}
+
+const ensureRemoteSource = extractFunction(html, "mpEnsureRemote");
+const advanceRoundSource = extractFunction(html, "advanceBoxRound");
+
+function remoteHarness(localX) {
+  const user = { x: localX, y: 1680, alive: 1 };
+  const staleRemote = { mpId: "friend", alive: 1, bot: 0 };
+  const bot = { bot: 1, alive: 1 };
+  const context = {
+    G: { mode: "box", P: [user, bot], u: user },
+    mpRemote: staleRemote,
+    mpClientId: "local",
+    C: 1680,
+    PC: ["", "", "#fff"],
+    R: () => 0.25,
+    mk: (name, botFlag, x, y, color) => ({ n: name, bot: botFlag, x, y, c: color, alive: 1 })
+  };
+  vm.runInNewContext(ensureRemoteSource + "\nthis.result = mpEnsureRemote('friend', 'Player');", context);
+  return { ...context, staleRemote, bot };
+}
+
+{
+  const left = remoteHarness(1680 - 475);
+  assert.notEqual(left.result, left.staleRemote, "a stale remote from the previous round must be recreated");
+  assert.ok(left.G.P.includes(left.result), "the recreated opponent must be in the active player list");
+  assert.ok(!left.G.P.includes(left.bot), "the temporary local bot must be removed");
+  assert.equal(left.result.x, 1680 + 475, "the opponent must spawn opposite a left-side player");
+
+  const right = remoteHarness(1680 + 475);
+  assert.equal(right.result.x, 1680 - 475, "the opponent must spawn opposite a right-side player");
+}
+
+function roundHarness(isHost, score = 0) {
+  const sent = [];
+  let starts = 0;
+  let finishes = 0;
+  const context = {
+    G: { box: { round: 1, playerScore: score, botScore: 0 }, over: 0 },
+    mpOnline: true, mpPrivate: true, mpMatchId: "match-123", mpRoundId: 1, mpLobbyHost: isHost,
+    mpSend: packet => sent.push(packet),
+    startBoxRound: () => { starts++; },
+    finishBoxMatch: () => { finishes++; }
+  };
+  vm.runInNewContext(advanceRoundSource + "\nadvanceBoxRound();", context);
+  return { ...context, sent, starts, finishes };
+}
+
+{
+  const guest = roundHarness(false);
+  assert.equal(guest.G.box.round, 1, "a guest must not independently advance a party round");
+  assert.equal(guest.starts, 0);
+  assert.equal(guest.sent.length, 0);
+
+  const host = roundHarness(true);
+  assert.equal(host.G.box.round, 2);
+  assert.equal(host.starts, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(host.sent[0])), {
+    type: "box_round_start", matchId: "match-123", round: 2
+  });
+
+  const winner = roundHarness(true, 5);
+  assert.equal(winner.finishes, 1);
+  assert.equal(winner.sent[0].type, "box_match_end");
+}
+
+assert.match(worker, /room\.matchId = crypto\.randomUUID\(\)/, "the Worker must issue a unique match ID");
+assert.match(worker, /data\?\.type === "box_round_start"/, "the Worker must accept host round transitions");
+assert.match(worker, /nextRound !== \(room\.round \|\| 1\) \+ 1/, "the Worker must reject skipped or stale rounds");
+assert.match(worker, /peerData\.round = nextRound/, "the Worker must advance every party member together");
+
+console.log("Party 1v1 regression tests passed: stale remote recreation, mirrored spawns, host-only round advance and Worker round validation.");
