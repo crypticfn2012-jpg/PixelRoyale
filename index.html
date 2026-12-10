@@ -1997,7 +1997,7 @@ function mpEnsureRemote(id, name) {
   remote.mh = remote.hp = 100;
   remote.sh = 0;
   remote.sp = 150;
-  remote.ang = G.mode === "box" ? (G.u.x < C ? 0 : Math.PI) : Math.PI;
+  remote.ang = G.mode === "box" ? (G.u.x < C ? Math.PI : 0) : Math.PI;
   remote.guns = [{ t: 0, a: 12, r: 0 }];
   remote.cur = 0;
   remote.k = 0;
