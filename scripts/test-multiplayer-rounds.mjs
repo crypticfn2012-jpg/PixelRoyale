@@ -27,10 +27,8 @@ const advanceRoundSource = extractFunction(html, "advanceBoxRound");
 const applyPartyResultSource = extractFunction(html, "mpApplyPartyBoxResult");
 const movementSource = extractFunction(html, "mv");
 {
-  const boundedSource = worker.match(/const bounded = [\\s\\S]*?;\\n/)[0];
-  const context = {};
-  vm.runInNewContext(boundedSource + "\\n" + sanitizeStateSource + "\\n" + sanitizeShotsSource + "\\nthis.state = sanitizePlayerState(inputState); this.shots = sanitizeShots(inputShots);", {
-    ...context,
+  const boundedSource = worker.match(/const bounded = [\s\S]*?;\n/)[0];
+  const context = {
     inputState: {
       matchId: "match-123", round: 2, x: 99999, y: -99999, ang: 0,
       hp: 999, mh: 100, sh: 999, alive: 1, sp: 999,
@@ -38,7 +36,9 @@ const movementSource = extractFunction(html, "mv");
       walls: [{ x: 0, y: 0, w: 999, h: 14, hp: 999 }]
     },
     inputShots: Array.from({ length: 15 }, (_, i) => ({ x: i, y: 0, vx: 9999, vy: 0, l: 9, d: 999, knock: 999 }))
-  });
+  };
+  vm.runInNewContext(boundedSource + "\n" + sanitizeStateSource + "\n" + sanitizeShotsSource +
+    "\nthis.state = sanitizePlayerState(inputState); this.shots = sanitizeShots(inputShots);", context);
   assert.equal(context.state.x, 3488, "state coordinates must be bounded to the map envelope");
   assert.equal(context.state.hp, 200, "remote health must be bounded");
   assert.equal(context.state.sh, 100, "remote shield must be bounded");
