@@ -23,6 +23,7 @@ function extractFunction(source, name) {
 const ensureRemoteSource = extractFunction(html, "mpEnsureRemote");
 const advanceRoundSource = extractFunction(html, "advanceBoxRound");
 const applyResultSource = extractFunction(html, "mpApplyBoxMatchResult");
+const applyRoundSource = extractFunction(html, "mpApplyBoxRoundStart");
 const moveSource = extractFunction(html, "mv");
 
 function remoteHarness(localX) {
@@ -78,7 +79,7 @@ function roundHarness(isHost, score = 0) {
   assert.equal(host.G.box.round, 2);
   assert.equal(host.starts, 1);
   assert.deepEqual(JSON.parse(JSON.stringify(host.sent[0])), {
-    type: "box_round_start", matchId: "match-123", round: 2
+    type: "box_round_start", matchId: "match-123", round: 2, playerScore: 0, botScore: 0
   });
 
   const winner = roundHarness(true, 5);
@@ -115,10 +116,26 @@ function roundHarness(isHost, score = 0) {
   assert.equal(finished, 1);
 }
 
+
+{
+  let starts = 0;
+  const context = {
+    G: { run: 1, mode: "box", box: { round: 1, playerScore: 0, botScore: 0 } },
+    mpPrivate: true, mpLobbyHost: false, mpMatchId: "match-123", mpRoundId: 1,
+    startBoxRound: () => { starts++; }
+  };
+  vm.runInNewContext(applyRoundSource + "\nthis.applied = mpApplyBoxRoundStart({matchId:'match-123',round:2,playerScore:1,botScore:0});", context);
+  assert.equal(context.applied, true);
+  assert.equal(context.G.box.playerScore, 0, "guest score must be inverted from host perspective");
+  assert.equal(context.G.box.botScore, 1, "guest opponent score must match the host's player score");
+  assert.equal(starts, 1);
+}
+
 assert.match(worker, /room\.matchId = crypto\.randomUUID\(\)/, "the Worker must issue a unique match ID");
 assert.match(worker, /data\?\.type === "box_round_start"/, "the Worker must accept host round transitions");
 assert.match(worker, /nextRound !== \(room\.round \|\| 1\) \+ 1/, "the Worker must reject skipped or stale rounds");
 assert.match(worker, /peerData\.round = nextRound/, "the Worker must advance every party member together");
+assert.match(worker, /hostScore \+ guestScore !== nextRound - 1/, "the Worker must validate the score total against the round number");
 assert.match(html, /quality-overhaul\.css/, "the responsive quality stylesheet must be linked from the main page");
 const qualityLayer = readFileSync(new URL("../quality-overhaul.js", import.meta.url), "utf8");
 const mapWrapperAt = qualityLayer.indexOf("buildMap=function(){originalBuildMap();polishMap()};");
