@@ -47,6 +47,8 @@ function sanitizePlayerState(value) {
       }))
     : [];
   return {
+    matchId: typeof value.matchId === "string" ? value.matchId.slice(0, 80) : "",
+    round: Number.isInteger(value.round) ? bounded(value.round, 1, 5) : 0,
     x: bounded(value.x, -128, 3488), y: bounded(value.y, -128, 3488),
     ang: bounded(value.ang, -Math.PI * 2, Math.PI * 2),
     hp: bounded(value.hp, 0, 200), mh: bounded(value.mh, 1, 200, 100),
@@ -326,11 +328,6 @@ export class MyDurableObject extends DurableObject {
       const safeShots = sanitizeShots(data.shots);
       if (!safeShots.length) return;
       data = { ...data, shots: safeShots };
-    } else if (data.type === "build") {
-      // Build geometry is currently synchronised in the bounded player-state wall list.
-      // Keep the legacy packet type harmless until a dedicated build-action schema exists.
-      return;
-    }
     const packet = { ...data, from: a.clientId };
     for (const peer of this.roomSockets(a.roomCode)) {
       if (peer !== ws) send(peer, packet);
