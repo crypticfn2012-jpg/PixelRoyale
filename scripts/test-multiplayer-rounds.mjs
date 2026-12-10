@@ -55,13 +55,13 @@ function remoteHarness(localX) {
   assert.equal(right.result.x, 1680 - 475, "the opponent must spawn opposite a right-side player");
 }
 
-function roundHarness(isHost, score = 0) {
+function roundHarness(isHost, score = 0, botScore = 0, round = 1) {
   const sent = [];
   let starts = 0;
   let finishes = 0;
   const context = {
-    G: { box: { round: 1, playerScore: score, botScore: 0 }, over: 0 },
-    mpOnline: true, mpPrivate: true, mpMatchId: "match-123", mpRoundId: 1, mpLobbyHost: isHost,
+    G: { box: { round, playerScore: score, botScore }, over: 0 },
+    mpOnline: true, mpPrivate: true, mpMatchId: "match-123", mpRoundId: round, mpLobbyHost: isHost,
     mpSend: packet => sent.push(packet),
     startBoxRound: () => { starts++; },
     finishBoxMatch: () => { finishes++; }
@@ -82,6 +82,10 @@ function roundHarness(isHost, score = 0) {
   assert.deepEqual(JSON.parse(JSON.stringify(host.sent[0])), {
     type: "box_round_start", matchId: "match-123", round: 2, playerScore: 0, botScore: 0
   });
+
+  const closeGame = roundHarness(true, 4, 4, 8);
+  assert.equal(closeGame.G.box.round, 9, "a 4-4 first-to-five match must reach round nine");
+  assert.equal(closeGame.sent[0].round, 9);
 
   const winner = roundHarness(true, 5);
   assert.equal(winner.finishes, 1);
@@ -147,6 +151,8 @@ function roundHarness(isHost, score = 0) {
 assert.match(worker, /room\.matchId = crypto\.randomUUID\(\)/, "the Worker must issue a unique match ID");
 assert.match(worker, /data\?\.type === "box_round_start"/, "the Worker must accept host round transitions");
 assert.match(worker, /nextRound !== \(room\.round \|\| 1\) \+ 1/, "the Worker must reject skipped or stale rounds");
+assert.match(worker, /nextRound > 9/, "the Worker must allow a deciding ninth round in first-to-five");
+assert.match(worker, /Math\.max\(hostScore, guestScore\) !== 5/, "the Worker must only accept a first-to-five match result when someone reaches five");
 assert.match(worker, /peerData\.round = nextRound/, "the Worker must advance every party member together");
 assert.match(worker, /hostScore \+ guestScore !== nextRound - 1/, "the Worker must validate the score total against the round number");
 assert.match(html, /quality-overhaul\.css/, "the responsive quality stylesheet must be linked from the main page");
