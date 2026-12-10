@@ -189,6 +189,13 @@
       return;
     }
     if(!activePad||g.id!==lastPadId){activePad=g;lastPadId=g.id;previousButtons=[];notify('Controller connected · '+g.id);if($('prGamepadStatus'))$('prGamepadStatus').textContent='Connected: '+g.id}
+    if(!G||!G.run){
+      const focusable=[...document.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled)')].filter(el=>el.getClientRects().length);
+      const moveFocus=(direction)=>{if(!focusable.length)return;let index=focusable.indexOf(document.activeElement);index=(index+direction+focusable.length)%focusable.length;focusable[index].focus()};
+      const menuEdges=[['menuUp',12,()=>moveFocus(-1)],['menuDown',13,()=>moveFocus(1)],['menuLeft',14,()=>moveFocus(-1)],['menuRight',15,()=>moveFocus(1)],['menuConfirm',0,()=>{if(document.activeElement&&document.activeElement.click)document.activeElement.click()}],['menuBack',1,()=>{const panel=$('pl');if(panel&&!panel.classList.contains('h'))cl();else if($('pz')&&!$('pz').classList.contains('h'))rs()}]];
+      for(const [name,index,action] of menuEdges){const down=!!(g.buttons[index]&&g.buttons[index].pressed);if(down&&!previousButtons[name])action();previousButtons[name]=down}
+      return;
+    }
     const c=S.settings.controller,dead=clamp(Number(c.deadzone)||0,0,.4);
     const dz=v=>Math.abs(v)<dead?0:Math.sign(v)*(Math.abs(v)-dead)/(1-dead);
     const lx=dz(g.axes[0]||0),ly=dz(g.axes[1]||0),rx=dz(g.axes[2]||0),ry=dz(g.axes[3]||0);
