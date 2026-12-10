@@ -967,7 +967,7 @@ h1 span{color:#edf3fc;text-shadow:none;letter-spacing:.13em;font-size:.72em;marg
 <button class="b" id="pa" onclick="pz()">II</button><div id="mb"><button class="b" id="bw" onclick="toggleBuildMode()">BUILD</button><button class="b g" id="bt" onclick="if(G&amp;&amp;G.edit)finishEdit();else if(G)beginEdit(G.u.x,G.u.y)">EDIT</button><button class="b g" id="bpk" onclick="G&amp;&amp;G.run&amp;&amp;pickupNearby(G.u)">PICKUP</button><button class="b g" id="bm">MED</button><button class="b g" id="bj">SHLD</button><button class="b g" id="bch">CHUG</button><button class="b fire" id="bf" aria-label="Hold to shoot">FIRE</button><button class="b" id="br">RELOAD</button><button class="b g" id="bs">SWAP</button><button class="b g pulse-dash-touch h" id="bpd" aria-label="Pulse Dash">DASH</button></div></div>
 <div id="rotateNotice" role="status" aria-live="polite"><div class="rotate-card"><div class="rotate-symbol">↻</div><strong>ROTATE YOUR DEVICE</strong><p>PixelRoyale is designed for landscape play.</p><span>Turn your phone sideways to continue.</span></div></div><div id="pz" class="s h" style="background:#000b"><h1>PAUSED</h1><button class="b" onclick="rs()">RESUME</button><button class="b g" onclick="qt()">QUIT TO MENU</button></div>
 <div id="en" class="s h" style="background:#000c"><h1 id="et"></h1><div class="p" id="ec" style="text-align:center;line-height:1.8"></div>
-<button class="b g" id="x2">WATCH AD: DOUBLE COINS</button><button class="b g" id="lg2" onclick="login()">LOG IN TO SAVE PROGRESS</button><button class="b" onclick="play(G&amp;&amp;G.mode||'br')">PLAY AGAIN</button><button class="b g" onclick="menu()">MENU</button></div>
+<button class="b g" id="x2">WATCH AD: DOUBLE COINS</button><button class="b g" id="lg2" onclick="login()">LOG IN TO SAVE PROGRESS</button><button class="b" onclick="playAgain()">PLAY AGAIN</button><button class="b g" onclick="menu()">MENU</button></div>
 <script>
 const $=i=>document.getElementById(i),R=Math.random,CG=window.CrazyGames&&window.CrazyGames.SDK;
 let sdkReady=false;
@@ -1326,6 +1326,23 @@ initPulseBosses();
 $('hud').classList.remove('h');$('mb').style.display=MOB?'grid':'none';syncMobileOrientation();gp(1);last=performance.now();requestAnimationFrame(loop)};
 go();window._f=0}
 function menu(){$('en').classList.add('h');$('hud').classList.add('h');$('mn').classList.remove('h');document.documentElement.classList.remove('rotate-required','mobile-portrait');resetTouchPads();ui()}
+function playAgain(){
+ if(mpOnline&&mpMatchId&&mpPrivate){
+  menu();
+  mpShowLobby(mpLobbyHost);
+  mpSetLobbyStatus(mpLobbyHost?"Match complete. Start the next match when ready.":"Match complete. Waiting for the host to start again.");
+  return;
+ }
+ if(mpOnline&&mpMatchId&&!mpPrivate){
+  mpDisconnect();
+  mpPrivate=false;
+  mpRoomCode="";
+  menu();
+  mpSetStatus("Match complete. Choose a mode to queue again.");
+  return;
+ }
+ play(G&&G.mode||"br");
+}
 function dmg(p,d,o){if(!p.alive||G.over&&p===G.u)return;const d0=d,activeShard=p.shardType&&p.shardActiveUntil>G.T?SHARD_CONFIG.find(q=>q.id===p.shardType):null;if(activeShard&&activeShard.incomingDamageMult)d*=activeShard.incomingDamageMult;p.fl=.1;p.use=0;if(o&&o!==p){p.lh=G.T;p.la=Math.atan2(o.y-p.y,o.x-p.x)}const s=Math.min(p.sh,d);p.sh-=s;d-=s;p.hp-=d;if(p===G.u)G.hurt=.3;
 if((o===G.u||p===G.u)&&G.fx.length<300)G.fx.push({x:p.x+(R()-.5)*14,y:p.y-18,vx:0,vy:-50,l:.7,c:o===G.u?'#ffe28a':'#ff7a6a',t:d0|0});if(p.hp<=0)kill(p,o)}
 const BUILD_TILE=76;
