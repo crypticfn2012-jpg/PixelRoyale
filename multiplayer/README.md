@@ -1,38 +1,57 @@
-# PixelRoyale online multiplayer
+# PixelRoyale multiplayer Worker
 
-This folder contains the Cloudflare Worker used by the PixelRoyale browser game.
+This is the existing Cloudflare Worker and Durable Object room service used by both the browser game and the Electron/Windows build. Keep this service: both clients connect to the same Worker URL and room protocol.
 
-## Deploy using the Worker project already created on your PC
+## Deploy
 
-The Worker project at `C:\Users\crypt\pixelroyal-multiplayer` already has Wrangler and the Durable Object binding configured. In PowerShell, run:
-
-```powershell
-cd C:\Users\crypt\pixelroyal-multiplayer
-curl.exe -L "https://raw.githubusercontent.com/crypticfn2012-jpg/PixelRoyal/main/multiplayer/src/index.js" -o src/index.js
-npm run dev
-```
-
-Leave the development server running. In another PowerShell window, test health and room creation:
+From a checkout of this repository:
 
 ```powershell
-curl.exe "http://127.0.0.1:8787/health"
-curl.exe -X POST "http://127.0.0.1:8787/api/rooms" -H "Content-Type: application/json" --data-raw '{"mode":"br"}'
-```
-
-Room creation should return a six-character `code`. Once both tests work, stop the dev server with **Ctrl+C**, then deploy:
-
-```powershell
+cd multiplayer
 npx wrangler deploy
 ```
 
-Wrangler prints the public `workers.dev` URL. The game needs that exact URL configured as `MP_WORKER_URL` in the multiplayer section near the bottom of `index.html`. Share the URL with the project maintainer so the site can be wired to the deployed Worker.
+To update an already configured local Worker project, copy the current source from the correct repository:
 
-## Current protocol
+```powershell
+curl.exe -L "https://raw.githubusercontent.com/crypticfn2012-jpg/PixelRoyale/main/multiplayer/src/index.js" -o src/index.js
+npx wrangler deploy
+```
 
-- `GET /health`
-- `POST /api/rooms` with `{"mode":"br"}` or `{"mode":"box"}`
-- `GET /api/rooms/CODE`
-- `GET /ws?mode=br` or `GET /ws?mode=box` for public matchmaking
-- `GET /ws?room=CODE` for private rooms
+The deployed URL is configured as `MP_WORKER_URL` in the main game's multiplayer section in `index.html`. The current project URL is:
 
-The game keeps its existing bot opponents active while public matchmaking waits. The Worker relays player state and shot packets between connected clients. This is an early real-time relay, not a server-authoritative anti-cheat system; validate with two browser clients before submitting it to CrazyGames.
+```
+https://pixelroyal-multiplayer.pixelroyal-21513.workers.dev
+```
+
+Do not replace it with a placeholder or deploy a second, unrelated Worker for desktop.
+
+## HTTP endpoints
+
+- `GET /health` — Worker health.
+- `POST /api/rooms` with `{"mode":"br"}` or `{"mode":"box"}` — create a private room.
+- `GET /api/rooms/CODE` — inspect a room before joining.
+- `GET /ws?room=CODE` — join a private room.
+- `GET /ws?mode=br` or `GET /ws?mode=box` — join public matchmaking.
+
+## Room and match protocol
+
+- The room host controls lobby mode changes, kicks and match start.
+- Starting a private match creates a server-issued `matchId` and initial round number.
+- For Box Fights, only the current room host can advance the round. The Worker checks the match ID and requires the next sequential round before broadcasting it to the whole room.
+- Match-end results are broadcast from the host to the guest.
+- State and shot packets carry match/round identity when sent by the current client, allowing stale packets from a previous round to be discarded.
+- Host disconnects promote a remaining member. An empty room releases its old host assignment so it can be claimed again.
+
+## Important authority boundary
+
+The Worker is still a real-time relay, not a dedicated authoritative game simulation. It validates room ownership, match identity, round order and basic message rates, but player movement, projectile collision, damage and most gameplay outcomes are still simulated by clients. Do not describe this as server-side anti-cheat or authoritative hit validation. A fully authoritative simulation would require a separate server-side gameplay implementation and is a later architectural phase.
+
+## Cross-platform testing
+
+Use the same deployed Worker for:
+1. browser + browser,
+2. Windows + Windows,
+3. browser + Windows.
+
+For party Box Fights, test at least five consecutive rounds and verify both clients remain in the same arena and agree on the winner. The automated regression checks in `scripts/test-multiplayer-rounds.mjs` cover the client round-reset logic and Worker protocol guards, but do not replace a real two-client session.
