@@ -179,6 +179,7 @@
     const lx=dz(g.axes[0]||0),ly=dz(g.axes[1]||0),rx=dz(g.axes[2]||0),ry=dz(g.axes[3]||0);
     tc['pr-pad-move']={s:'m',ox:0,oy:0,x:lx*100,y:ly*100};
     if(Math.abs(rx)+Math.abs(ry)>.025){
+      tc['pr-pad-aim']={s:'a',ox:0,oy:0,x:(c.invertX?-1:1)*rx*180*clamp(c.sensitivity,.3,2.5),y:(c.invertY?-1:1)*ry*180*clamp(c.sensitivity,.3,2.5)};
       const px=(G&&G.u&&G.run)?(G.u.x-cam.x)*Z:innerWidth/2,py=(G&&G.u&&G.run)?(G.u.y-cam.y)*Z:innerHeight/2;
       const sx=(c.invertX?-1:1)*rx*180*clamp(c.sensitivity,.3,2.5),sy=(c.invertY?-1:1)*ry*180*clamp(c.sensitivity,.3,2.5);
       ms.x=clamp(px+sx,0,innerWidth);ms.y=clamp(py+sy,0,innerHeight);
