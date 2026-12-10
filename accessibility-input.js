@@ -214,7 +214,7 @@
   }
   function padFrame(){sampleGamepad();requestAnimationFrame(padFrame)}
   addEventListener('gamepadconnected',e=>{activePad=e.gamepad;lastPadId=e.gamepad.id;notify('Controller connected');});
-  addEventListener('gamepaddisconnected',()=>{activePad=null;lastPadId='';delete tc['pr-pad-move'];delete tc['pr-pad-aim'];touchFire=0;ms.b=0;notify('Controller disconnected')});
+  addEventListener('gamepaddisconnected',()=>{activePad=null;lastPadId='';delete tc['pr-pad-move'];delete tc['pr-pad-aim'];touchFire=0;ms.b=0;previousButtons=[];if($('prGamepadStatus'))$('prGamepadStatus').textContent='No controller connected.';notify('Controller disconnected')});
   const originalUpd=upd;
   upd=function(dt){
     if(activePad&&G&&G.run&&!G.paused){
