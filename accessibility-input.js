@@ -22,7 +22,7 @@
   };
   const defaults = {
     colorblindProfile:'normal',colorblindIntensity:100,
-    controller:{deadzone:0.16,sensitivity:1,adsMultiplier:.65,horizontal:1,vertical:1,invertX:false,invertY:false,aimSmoothing:.18,vibration:true,vibrationIntensity:.55,buttonMap:{}},
+    controller:{deadzone:0.16,sensitivity:1,invertX:false,invertY:false,vibration:true,vibrationIntensity:.55,buttonMap:{}},
     mobile:{buttonScale:1,buttonOpacity:.92,joystickScale:1}
   };
   Object.assign(DEFAULT_GAME_SETTINGS, defaults);
