@@ -142,7 +142,9 @@ export class MyDurableObject extends DurableObject {
     const room = await this.ctx.storage.get("room:" + roomCode);
     if (!room) return json({ error: "Room not found. Check the code." }, 404);
     const sockets = this.roomSockets(roomCode);
-    if (sockets.length >= MAX_ROOM_PLAYERS) return json({ error: "This room is full." }, 409);
+    if (room.status === "playing") return json({ error: "This match has already started." }, 409);
+    const roomCapacity = room.mode === "box" ? 2 : MAX_ROOM_PLAYERS;
+    if (sockets.length >= roomCapacity) return json({ error: room.mode === "box" ? "This 1v1 room already has two players." : "This room is full." }, 409);
     const clientId = crypto.randomUUID();
     const isHost = !room.hostClientId;
     if (isHost) {
@@ -205,6 +207,7 @@ export class MyDurableObject extends DurableObject {
       if (peers.length < 2) { send(ws, { type: "error", message: "At least two players are required to start." }); return; }
       const room = await this.ctx.storage.get("room:" + a.roomCode);
       if (!room || !MODES.has(room.mode)) { send(ws, { type: "error", message: "Could not start the match." }); return; }
+      if (room.mode === "box" && peers.length !== 2) { send(ws, { type: "error", message: "Box Fights party matches require exactly two players." }); return; }
       if (room.status === "playing") { send(ws, { type: "error", message: "This room already has an active match." }); return; }
       room.matchId = crypto.randomUUID();
       room.round = 1;
