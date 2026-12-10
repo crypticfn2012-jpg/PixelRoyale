@@ -152,6 +152,7 @@ assert.match(worker, /room\.matchId = crypto\.randomUUID\(\)/, "the Worker must 
 assert.match(worker, /data\?\.type === "box_round_start"/, "the Worker must accept host round transitions");
 assert.match(worker, /nextRound !== \(room\.round \|\| 1\) \+ 1/, "the Worker must reject skipped or stale rounds");
 assert.match(worker, /nextRound > 9/, "the Worker must allow a deciding ninth round in first-to-five");
+assert.doesNotMatch(worker, /nextRound > 5/, "the Worker must not retain the old five-round cap");
 assert.match(worker, /Math\.max\(hostScore, guestScore\) !== 5/, "the Worker must only accept a first-to-five match result when someone reaches five");
 assert.match(worker, /peerData\.round = nextRound/, "the Worker must advance every party member together");
 assert.match(worker, /hostScore \+ guestScore !== nextRound - 1/, "the Worker must validate the score total against the round number");
