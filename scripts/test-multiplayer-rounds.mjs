@@ -92,14 +92,14 @@ function roundHarness(isHost, score = 0) {
     mpPrivate: true, mpLobbyHost: false, mpMatchId: "match-123", mpRoundId: 5,
     finishBoxMatch: () => { finished++; }
   };
-  vm.runInNewContext(applyPartyResultSource + "\\nthis.applied = mpApplyPartyBoxResult({matchId:'match-123',round:5,playerScore:5,botScore:3});", context);
+  vm.runInNewContext(applyPartyResultSource + "\nthis.applied = mpApplyPartyBoxResult({matchId:'match-123',round:5,playerScore:5,botScore:3});", context);
   assert.equal(context.applied, true, "the guest must accept the current match result");
   assert.equal(context.G.box.playerScore, 3, "the guest's own score must be reversed from the host perspective");
   assert.equal(context.G.box.botScore, 5, "the host's score must become the guest's opponent score");
   assert.equal(finished, 1, "the guest must finish exactly once");
 
   const stale = { ...context, G: { run: 1, mode: "box", box: { playerScore: 0, botScore: 0 } }, mpRoundId: 4, finishBoxMatch: () => { finished++; } };
-  vm.runInNewContext(applyPartyResultSource + "\\nthis.applied = mpApplyPartyBoxResult({matchId:'match-123',round:5,playerScore:5,botScore:3});", stale);
+  vm.runInNewContext(applyPartyResultSource + "\nthis.applied = mpApplyPartyBoxResult({matchId:'match-123',round:5,playerScore:5,botScore:3});", stale);
   assert.equal(stale.applied, false, "a delayed result from another round must be ignored");
   assert.equal(stale.G.box.playerScore, 0, "stale results must not mutate the current score");
   assert.equal(finished, 1, "stale results must not finish the match");
