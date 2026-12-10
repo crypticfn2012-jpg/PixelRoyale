@@ -176,6 +176,7 @@
     bj:{x:89,y:72,w:8,h:9,label:'SHIELD'},
     bch:{x:81,y:83,w:8,h:9,label:'CHUG'},
     bs:{x:89,y:83,w:8,h:9,label:'SWAP'},
+    bpd:{x:93,y:82,w:6,h:9,label:'DASH'},
     bf:{x:84,y:88,w:14,h:10,label:'FIRE',fire:true},
     bpause:{x:93,y:5,w:5,h:8,label:'PAUSE'}
   };
@@ -266,7 +267,7 @@
       '<div class="settings-section"><button class="b g" onclick="resetPRHud()">Reset HUD settings</button></div>'+visionMarkup()+controllerMarkup()+
       '<div class="settings-section" id="pr-mobile"><h3>Mobile controls</h3><p class="settings-note">Adjust the on-screen action buttons. The movement and aim sticks remain independently multitouch-capable. Drag controls in the preview to save separate phone and tablet layouts.</p>'+
       '<div class="pr-layout-tools"><label>Preview size <select id="prLayoutDevice" class="graphics-select" onchange="selectPRLayoutDevice(this.value)"><option value="phone">Phone</option><option value="tablet">Tablet</option></select></label><button class="b g" onclick="resetPRHudLayout()">Reset layout</button></div>'+
-      '<div id="prHudStage" aria-label="Draggable mobile HUD layout preview"></div><div class="pr-layout-tools"><label>Selected control size <input id="prLayoutSize" type="range" min="40" max="200" step="5" value="80" oninput="setPRLayoutSize(this.value)"><output id="prLayoutSizeValue">80%</output></label><label><input id="prLayoutHide" type="checkbox" onchange="setPRLayoutHidden(this.checked)"> Hide optional selected button</label></div>'+
+      '<div id="prHudStage" aria-label="Draggable mobile HUD layout preview"></div><div class="pr-layout-tools"><label>Selected control size <input id="prLayoutSize" type="range" min="40" max="200" step="5" value="80" onchange="setPRLayoutSize(this.value)"><output id="prLayoutSizeValue">80%</output></label><label><input id="prLayoutHide" type="checkbox" onchange="setPRLayoutHidden(this.checked)"> Hide optional selected button</label></div>'+
       '<label class="setting-line"><span>Button size</span><input type="range" min=".75" max="1.3" step=".05" value="'+S.settings.mobile.buttonScale+'" oninput="setPRMobile(\'buttonScale\',this.value)"></label>'+
       '<label class="setting-line"><span>Button opacity</span><input type="range" min=".35" max="1" step=".05" value="'+S.settings.mobile.buttonOpacity+'" oninput="setPRMobile(\'buttonOpacity\',this.value)"></label>'+
       '<label class="setting-line"><span>Joystick size</span><input type="range" min=".75" max="1.35" step=".05" value="'+S.settings.mobile.joystickScale+'" oninput="setPRMobile(\'joystickScale\',this.value)"></label>'+
