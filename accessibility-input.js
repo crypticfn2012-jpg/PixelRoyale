@@ -23,7 +23,7 @@
   const defaults = {
     colorblindProfile:'normal',colorblindIntensity:100,
     hudScale:1,hudOpacity:1,showKillFeed:true,showDamageNumbers:true,showDamageFlash:true,showCrosshair:true,showHitMarkers:true,crosshairSize:1,crosshairColor:'#ffffff',
-    controller:{deadzone:0.16,sensitivity:1,invertX:false,invertY:false,vibration:true,vibrationIntensity:.55,preset:'standard',buttonMap:{}},
+    controller:{deadzone:0.16,sensitivity:1,horizontalSensitivity:1,verticalSensitivity:1,invertX:false,invertY:false,vibration:true,vibrationIntensity:.55,preset:'standard',buttonMap:{}},
     mobile:{buttonScale:1,buttonOpacity:.92,joystickScale:1,layoutPhone:null,layoutTablet:null,layoutDevice:null}
   };
   Object.assign(DEFAULT_GAME_SETTINGS, defaults);
@@ -136,7 +136,7 @@
     const c=S.settings.controller;
     return '<div class="settings-section" id="pr-controller"><h3>Controller</h3><p class="settings-note">Standard-mapped gamepads are supported through the browser Gamepad API. Controller input works in matches as well as menus; native desktop support depends on the desktop wrapper exposing the browser Gamepad API.</p>'+
       '<label class="setting-line"><span>Right-stick sensitivity</span><input type="range" min=".3" max="2.5" step=".05" value="'+c.sensitivity+'" oninput="setPRController(\'sensitivity\',this.value)"></label>'+
-      '<label class="setting-line"><span>Stick deadzone<small>Ignore small accidental stick movement.</small></span><input type="range" min="0" max=".4" step=".01" value="'+c.deadzone+'" oninput="setPRController(\'deadzone\',this.value)"></label>'+
+      '<label class="setting-line"><span>Stick deadzone<small>Ignore small accidental stick movement.</small></span><input type="range" min="0" max=".4" step=".01" value="'+c.deadzone+'" oninput="setPRController(\'deadzone\',this.value)"></label>'+\n      '<label class="setting-line"><span>Horizontal look sensitivity</span><input type="range" min=".3" max="2.5" step=".05" value="'+c.horizontalSensitivity+'" oninput="setPRController(\'horizontalSensitivity\',this.value)"></label>'+\n      '<label class="setting-line"><span>Vertical look sensitivity</span><input type="range" min=".3" max="2.5" step=".05" value="'+c.verticalSensitivity+'" oninput="setPRController(\'verticalSensitivity\',this.value)"></label>'+
       '<label class="setting-line"><span>ADS sensitivity multiplier</span><input type="range" min=".2" max="1.5" step=".05" value="'+c.adsMultiplier+'" oninput="setPRController(\'adsMultiplier\',this.value)"></label>'+
       '<label class="setting-line"><span>Invert horizontal look</span><input type="checkbox" '+(c.invertX?'checked':'')+' onchange="setPRController(\'invertX\',this.checked)"></label>'+
       '<label class="setting-line"><span>Invert vertical look</span><input type="checkbox" '+(c.invertY?'checked':'')+' onchange="setPRController(\'invertY\',this.checked)"></label>'+
@@ -339,7 +339,7 @@
     if(Math.abs(rx)+Math.abs(ry)>.025){
       tc['pr-pad-aim']={s:'a',ox:0,oy:0,x:(c.invertX?-1:1)*rx*180*clamp(c.sensitivity,.3,2.5),y:(c.invertY?-1:1)*ry*180*clamp(c.sensitivity,.3,2.5)};
       const px=(G&&G.u&&G.run)?(G.u.x-cam.x)*Z:innerWidth/2,py=(G&&G.u&&G.run)?(G.u.y-cam.y)*Z:innerHeight/2;
-      const sx=(c.invertX?-1:1)*rx*180*clamp(c.sensitivity,.3,2.5),sy=(c.invertY?-1:1)*ry*180*clamp(c.sensitivity,.3,2.5);
+      const sx=(c.invertX?-1:1)*rx*180*clamp(c.sensitivity,.3,2.5)*clamp(c.horizontalSensitivity,.3,2.5),sy=(c.invertY?-1:1)*ry*180*clamp(c.sensitivity,.3,2.5)*clamp(c.verticalSensitivity,.3,2.5);
       ms.x=clamp(px+sx,0,innerWidth);ms.y=clamp(py+sy,0,innerHeight);
       if(lastInput!=='controller'){lastInput='controller';notify('Controller input')}
     }
