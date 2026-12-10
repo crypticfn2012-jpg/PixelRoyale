@@ -22,6 +22,7 @@ function extractFunction(source, name) {
 
 const ensureRemoteSource = extractFunction(html, "mpEnsureRemote");
 const advanceRoundSource = extractFunction(html, "advanceBoxRound");
+const applyResultSource = extractFunction(html, "mpApplyBoxMatchResult");
 const moveSource = extractFunction(html, "mv");
 
 function remoteHarness(localX) {
@@ -99,9 +100,24 @@ function roundHarness(isHost, score = 0) {
   assert.ok(context.player.x < wall.x - 13, "large knockback must not tunnel through a build wall");
 }
 
+
+{
+  let finished = 0;
+  const context = {
+    G: { run: 1, mode: "box", box: { playerScore: 0, botScore: 0 } },
+    mpPrivate: true, mpLobbyHost: false, mpMatchId: "match-123", mpRoundId: 5,
+    finishBoxMatch: () => { finished++; }
+  };
+  vm.runInNewContext(applyResultSource + "\nthis.applied = mpApplyBoxMatchResult({matchId:'match-123',round:5,playerScore:5,botScore:2});", context);
+  assert.equal(context.applied, true);
+  assert.equal(context.G.box.playerScore, 2, "guest score must be the host's opponent score");
+  assert.equal(context.G.box.botScore, 5, "guest opponent score must be the host's score");
+  assert.equal(finished, 1);
+}
+
 assert.match(worker, /room\.matchId = crypto\.randomUUID\(\)/, "the Worker must issue a unique match ID");
 assert.match(worker, /data\?\.type === "box_round_start"/, "the Worker must accept host round transitions");
 assert.match(worker, /nextRound !== \(room\.round \|\| 1\) \+ 1/, "the Worker must reject skipped or stale rounds");
 assert.match(worker, /peerData\.round = nextRound/, "the Worker must advance every party member together");
 
-console.log("Party 1v1 regression tests passed: stale remote recreation, mirrored spawns, host-only round advance, swept build collision and Worker round validation.");
+console.log("Party 1v1 regression tests passed: stale remote recreation, mirrored spawns, host-only round advance, swept build collision, guest score inversion and Worker round validation.");
