@@ -141,7 +141,7 @@ export class MyDurableObject extends DurableObject {
   async joinRoom(roomCode) {
     const room = await this.ctx.storage.get("room:" + roomCode);
     if (!room) return json({ error: "Room not found. Check the code." }, 404);
-    if (room.status === "playing") return json({ error: "This room is already in a match." }, 409);
+    if (room.mode === "box" && room.status === "playing") return json({ error: "This room is already in a match." }, 409);
     const sockets = this.roomSockets(roomCode);
     if (sockets.length >= MAX_ROOM_PLAYERS) return json({ error: "This room is full." }, 409);
     const clientId = crypto.randomUUID();
@@ -210,7 +210,7 @@ export class MyDurableObject extends DurableObject {
       if (room.status === "playing") { send(ws, { type: "error", message: "This room already has an active match." }); return; }
       room.matchId = crypto.randomUUID();
       room.round = 1;
-      room.status = "playing";
+      room.status = room.mode === "box" ? "playing" : "lobby";
       await this.ctx.storage.put("room:" + a.roomCode, room);
       for (const peer of peers) {
         const peerData = attachment(peer);
