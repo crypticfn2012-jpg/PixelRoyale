@@ -45,6 +45,7 @@ If the deployed URL changes, update `MP_WORKER_URL` in the multiplayer section n
 
 - Private Box Fights rooms are limited to two players; joining is rejected once a match starts.
 - The Worker issues a match ID and round number, accepts consecutive round transitions from the party host, rejects stale match/round packets, and validates the final first-to-five score before broadcasting it.
+- The Worker bounds relayed player coordinates, health, weapon data, build dimensions and projectile values, and requires current server-issued match/round tokens for private matches.
 - The Worker relays player state and shot packets between connected clients. It is **not** a server-authoritative combat simulation: movement, hit detection and damage are still calculated by clients.
 - Public matchmaking currently keeps the existing local bot opponents active while pairing real players. It is not a full dedicated-server Battle Royale simulation.
 - A real two-client browser/EXE session is still required to verify live networking, latency and reconnection behaviour before a production release.
