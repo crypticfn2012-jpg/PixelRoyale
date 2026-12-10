@@ -24,7 +24,7 @@
     colorblindProfile:'normal',colorblindIntensity:100,
     hudScale:1,hudOpacity:1,showKillFeed:true,showDamageNumbers:true,showDamageFlash:true,
     controller:{deadzone:0.16,sensitivity:1,invertX:false,invertY:false,vibration:true,vibrationIntensity:.55,buttonMap:{}},
-    mobile:{buttonScale:1,buttonOpacity:.92,joystickScale:1,layoutPhone:null,layoutTablet:null}
+    mobile:{buttonScale:1,buttonOpacity:.92,joystickScale:1,layoutPhone:null,layoutTablet:null,layoutDevice:null}
   };
   Object.assign(DEFAULT_GAME_SETTINGS, defaults);
   S.settings = Object.assign({}, defaults, S.settings || {});
@@ -66,6 +66,8 @@
     .pr-layout-item.pad{border-radius:50%;background:#3c6b8b88;border:1px dashed #b9e6ff}
     .pr-layout-item.fire{background:#a63838e8;border-color:#ffb5a9}
     .pr-layout-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+    #mb.pr-custom-layout{display:block!important;position:fixed;inset:0;width:100%;height:100%;right:auto;bottom:auto;pointer-events:none;z-index:8}
+    #mb.pr-custom-layout .b{position:absolute;pointer-events:auto;grid-column:auto;min-width:0!important;max-width:none;margin:0;box-sizing:border-box}
     @media(max-width:600px){.pr-preview{grid-template-columns:repeat(2,minmax(0,1fr))}}
   `;
   document.head.appendChild(css);
@@ -165,33 +167,38 @@
     movePad:{x:3,y:62,w:15,h:32,label:'MOVE',pad:true},
     aimPad:{x:67,y:62,w:15,h:32,label:'AIM',pad:true},
     bprev:{x:81,y:39,w:8,h:9,label:'PREV'},
-    bnext:{x:90,y:39,w:8,h:9,label:'NEXT'},
+    bnext:{x:89,y:39,w:8,h:9,label:'NEXT'},
     bw:{x:81,y:50,w:8,h:9,label:'BUILD'},
-    bt:{x:90,y:50,w:8,h:9,label:'EDIT'},
+    bt:{x:89,y:50,w:8,h:9,label:'EDIT'},
     bpk:{x:81,y:61,w:8,h:9,label:'PICKUP'},
-    br:{x:90,y:61,w:8,h:9,label:'RELOAD'},
+    br:{x:89,y:61,w:8,h:9,label:'RELOAD'},
     bm:{x:81,y:72,w:8,h:9,label:'MED'},
-    bj:{x:90,y:72,w:8,h:9,label:'SHIELD'},
+    bj:{x:89,y:72,w:8,h:9,label:'SHIELD'},
     bch:{x:81,y:83,w:8,h:9,label:'CHUG'},
-    bs:{x:90,y:83,w:8,h:9,label:'SWAP'},
-    bf:{x:85,y:93,w:14,h:10,label:'FIRE',fire:true},
-    bpause:{x:94,y:5,w:5,h:8,label:'PAUSE'}
+    bs:{x:89,y:83,w:8,h:9,label:'SWAP'},
+    bf:{x:84,y:88,w:14,h:10,label:'FIRE',fire:true},
+    bpause:{x:93,y:5,w:5,h:8,label:'PAUSE'}
   };
-  let selectedLayoutItem='bf',layoutDrag=null;
-  const layoutKey=()=>innerWidth>=900?'layoutTablet':'layoutPhone';
+  let selectedLayoutItem='bf',layoutDrag=null,layoutDraft=null;
+  const layoutKey=()=>S.settings.mobile.layoutDevice==='tablet'?'layoutTablet':S.settings.mobile.layoutDevice==='phone'?'layoutPhone':innerWidth>=900?'layoutTablet':'layoutPhone';
   function currentLayout(){return Object.assign({},...Object.keys(layoutBase).map(id=>({[id]:Object.assign({},layoutBase[id],(S.settings.mobile||{} )[layoutKey()]&&S.settings.mobile[layoutKey()][id]||{})})))}
   function saveCurrentLayout(layout){S.settings.mobile[layoutKey()]=layout;persist();applySavedLayout()}
   function applySavedLayout(){
     const m=S.settings.mobile||defaults.mobile,layout=m[layoutKey()],mb=$('mb');
-    if(!layout||!mb){if(mb)mb.classList.remove('pr-custom-layout');return}
+    if(!mb)return;
+    if(!layout){
+      mb.classList.remove('pr-custom-layout');
+      Object.keys(layoutBase).forEach(id=>{const el=$(id);if(!el)return;['position','left','top','right','bottom','width','height','aspect-ratio','min-height','padding','font-size','display'].forEach(k=>el.style.removeProperty(k))});
+      return;
+    }
     mb.classList.add('pr-custom-layout');
     Object.keys(layoutBase).forEach(id=>{
       const el=$(id);if(!el)return;const p=layout[id]||layoutBase[id];
       if(id==='movePad'||id==='aimPad'){
-        el.style.left=clamp(p.x,0,85)+'%';el.style.top=clamp(p.y,0,75)+'%';el.style.right='auto';el.style.bottom='auto';
+        el.style.left=clamp(p.x,0,100-p.w)+'%';el.style.top=clamp(p.y,0,100-p.h)+'%';el.style.right='auto';el.style.bottom='auto';
         el.style.width=clamp(p.w,9,22)+'%';el.style.height='auto';el.style.aspectRatio='1';
       }else{
-        el.style.position='absolute';el.style.left=clamp(p.x,0,98)+'%';el.style.top=clamp(p.y,0,94)+'%';el.style.right='auto';el.style.bottom='auto';
+        el.style.position='absolute';el.style.left=clamp(p.x,0,100-p.w)+'%';el.style.top=clamp(p.y,0,100-p.h)+'%';el.style.right='auto';el.style.bottom='auto';
         el.style.width=clamp(p.w,4,20)+'%';el.style.height=clamp(p.h,5,16)+'%';el.style.minHeight='24px';el.style.padding='2px';el.style.fontSize='clamp(7px,1.1vw,11px)';
         el.style.display=p.hidden?'none':'';
       }
@@ -209,19 +216,36 @@
     Object.entries(layout).forEach(([id,p])=>{
       const item=document.createElement('div');item.className='pr-layout-item'+(p.pad?' pad':'')+(p.fire?' fire':'')+(id===selectedLayoutItem?' selected':'');
       item.dataset.layoutId=id;item.textContent=p.label;item.style.left=p.x+'%';item.style.top=p.y+'%';item.style.width=p.w+'%';item.style.height=p.h+'%';item.style.display=p.hidden?'none':'grid';
-      item.addEventListener('pointerdown',e=>{e.preventDefault();selectedLayoutItem=id;layoutDrag={id,pointer:e.pointerId,startX:e.clientX,startY:e.clientY,originX:p.x,originY:p.y};item.setPointerCapture(e.pointerId);renderHudLayoutEditor()});
-      item.addEventListener('pointermove',e=>{if(!layoutDrag||layoutDrag.id!==id||layoutDrag.pointer!==e.pointerId)return;const r=stage.getBoundingClientRect(),next=currentLayout(),q=next[id];q.x=clamp(layoutDrag.originX+(e.clientX-layoutDrag.startX)/r.width*100,0,100-q.w);q.y=clamp(layoutDrag.originY+(e.clientY-layoutDrag.startY)/r.height*100,0,100-q.h);stage.querySelectorAll('[data-layout-id="'+id+'"]').forEach(n=>{n.style.left=q.x+'%';n.style.top=q.y+'%'})});
-      const end=e=>{if(layoutDrag&&layoutDrag.id===id&&layoutDrag.pointer===e.pointerId){layoutDrag=null;saveCurrentLayout(currentLayout());renderHudLayoutEditor()}};
+      item.addEventListener('pointerdown',e=>{
+        e.preventDefault();selectedLayoutItem=id;layoutDraft=currentLayout();
+        layoutDrag={id,pointer:e.pointerId,startX:e.clientX,startY:e.clientY,originX:p.x,originY:p.y};
+        item.setPointerCapture(e.pointerId);
+        stage.querySelectorAll('.pr-layout-item').forEach(n=>n.classList.toggle('selected',n.dataset.layoutId===id));
+        updateLayoutTools(layoutDraft);
+      });
+      item.addEventListener('pointermove',e=>{
+        if(!layoutDrag||layoutDrag.id!==id||layoutDrag.pointer!==e.pointerId)return;
+        const r=stage.getBoundingClientRect(),q=layoutDraft[id];
+        q.x=clamp(layoutDrag.originX+(e.clientX-layoutDrag.startX)/r.width*100,0,100-q.w);
+        q.y=clamp(layoutDrag.originY+(e.clientY-layoutDrag.startY)/r.height*100,0,100-q.h);
+        item.style.left=q.x+'%';item.style.top=q.y+'%';
+      });
+      const end=e=>{if(layoutDrag&&layoutDrag.id===id&&layoutDrag.pointer===e.pointerId){layoutDrag=null;saveCurrentLayout(layoutDraft);layoutDraft=null;renderHudLayoutEditor()}};
       item.addEventListener('pointerup',end);item.addEventListener('pointercancel',end);
       stage.appendChild(item);
     });
-    const size=$('prLayoutSize');if(size){const p=layout[selectedLayoutItem]||layoutBase[selectedLayoutItem];size.value=Math.round(p.w*10);const out=$('prLayoutSizeValue');if(out)out.textContent=Math.round(p.w*10)+'%'}
-    const hide=$('prLayoutHide');if(hide){hide.checked=!!(layout[selectedLayoutItem]&&layout[selectedLayoutItem].hidden);hide.disabled=!!layout[selectedLayoutItem]?.pad||selectedLayoutItem==='bf'}
+    const device=$('prLayoutDevice');if(device)device.value=S.settings.mobile.layoutDevice|| (innerWidth>=900?'tablet':'phone');
+    updateLayoutTools(layout);
+  }
+  function updateLayoutTools(layout){
+    const p=layout[selectedLayoutItem]||layoutBase[selectedLayoutItem],size=$('prLayoutSize'),out=$('prLayoutSizeValue'),hide=$('prLayoutHide');
+    if(size)size.value=Math.round(p.w*10);if(out)out.textContent=Math.round(p.w*10)+'%';
+    if(hide){hide.checked=!!p.hidden;hide.disabled=!!p.pad||selectedLayoutItem==='bf'}
   }
   window.setPRLayoutSize=value=>{const l=currentLayout(),p=l[selectedLayoutItem];if(!p)return;const w=clamp(Number(value)/10,4,20),ratio=p.h/(p.w||1);p.w=w;p.h=clamp(w*ratio,5,16);saveCurrentLayout(l);renderHudLayoutEditor()};
   window.setPRLayoutHidden=value=>{const l=currentLayout(),p=l[selectedLayoutItem];if(!p||p.pad||selectedLayoutItem==='bf')return;p.hidden=!!value;saveCurrentLayout(l);renderHudLayoutEditor()};
   window.resetPRHudLayout=()=>{S.settings.mobile[layoutKey()]=null;persist();applyMobileStyle();renderHudLayoutEditor()};
-  window.selectPRLayoutDevice=value=>{S.settings.mobile.layoutDevice=value;selectedLayoutItem='bf';renderHudLayoutEditor()};
+  window.selectPRLayoutDevice=value=>{S.settings.mobile.layoutDevice=value;selectedLayoutItem='bf';persist();applyMobileStyle();renderHudLayoutEditor()};
   window.resetPRMobile=()=>{S.settings.mobile=Object.assign({},defaults.mobile);persist();applyMobileStyle();pn('settings')};
   const baseSettingsMarkup=settingsMarkup;
   settingsMarkup=function(){
@@ -241,7 +265,7 @@
       '<label class="setting-line"><span>Damage flash</span><input type="checkbox" '+(S.settings.showDamageFlash?'checked':'')+' onchange="setPRHud(\'showDamageFlash\',this.checked)"></label></div>'+
       '<div class="settings-section"><button class="b g" onclick="resetPRHud()">Reset HUD settings</button></div>'+visionMarkup()+controllerMarkup()+
       '<div class="settings-section" id="pr-mobile"><h3>Mobile controls</h3><p class="settings-note">Adjust the on-screen action buttons. The movement and aim sticks remain independently multitouch-capable. Drag controls in the preview to save separate phone and tablet layouts.</p>'+
-      '<div class="pr-layout-tools"><label>Preview size <select class="graphics-select" onchange="selectPRLayoutDevice(this.value)"><option value="phone">Phone</option><option value="tablet">Tablet</option></select></label><button class="b g" onclick="resetPRHudLayout()">Reset layout</button></div>'+
+      '<div class="pr-layout-tools"><label>Preview size <select id="prLayoutDevice" class="graphics-select" onchange="selectPRLayoutDevice(this.value)"><option value="phone">Phone</option><option value="tablet">Tablet</option></select></label><button class="b g" onclick="resetPRHudLayout()">Reset layout</button></div>'+
       '<div id="prHudStage" aria-label="Draggable mobile HUD layout preview"></div><div class="pr-layout-tools"><label>Selected control size <input id="prLayoutSize" type="range" min="40" max="200" step="5" value="80" oninput="setPRLayoutSize(this.value)"><output id="prLayoutSizeValue">80%</output></label><label><input id="prLayoutHide" type="checkbox" onchange="setPRLayoutHidden(this.checked)"> Hide optional selected button</label></div>'+
       '<label class="setting-line"><span>Button size</span><input type="range" min=".75" max="1.3" step=".05" value="'+S.settings.mobile.buttonScale+'" oninput="setPRMobile(\'buttonScale\',this.value)"></label>'+
       '<label class="setting-line"><span>Button opacity</span><input type="range" min=".35" max="1" step=".05" value="'+S.settings.mobile.buttonOpacity+'" oninput="setPRMobile(\'buttonOpacity\',this.value)"></label>'+
