@@ -25,6 +25,7 @@ const advanceRoundSource = extractFunction(html, "advanceBoxRound");
 const applyResultSource = extractFunction(html, "mpApplyBoxMatchResult");
 const applyRoundSource = extractFunction(html, "mpApplyBoxRoundStart");
 const moveSource = extractFunction(html, "mv");
+const botKnockbackSource = extractFunction(html, "applyBotKnockback");
 
 function remoteHarness(localX) {
   const user = { x: localX, y: 1680, alive: 1 };
@@ -131,6 +132,18 @@ function roundHarness(isHost, score = 0) {
   assert.equal(starts, 1);
 }
 
+
+{
+  const bot = { bot: 1, x: 0, y: 0, kx: 800, ky: 0 };
+  const context = { mv: (p, dx, dy) => { p.x += dx; p.y += dy; } };
+  vm.runInNewContext(botKnockbackSource + "\napplyBotKnockback(bot, 0.05);", { ...context, bot });
+  assert.ok(bot.x > 0 && bot.x < 50, "bot knockback should be applied as a bounded movement step, not a teleport");
+  assert.ok(bot.kx > 0 && bot.kx < 800, "bot knockback velocity should decay smoothly");
+  const player = { bot: 0, x: 0, y: 0, kx: 800, ky: 0 };
+  vm.runInNewContext(botKnockbackSource + "\napplyBotKnockback(player, 0.05);", { ...context, player });
+  assert.equal(player.x, 0, "the bot-only smoothing helper must not change player movement");
+}
+
 assert.match(worker, /room\.matchId = crypto\.randomUUID\(\)/, "the Worker must issue a unique match ID");
 assert.match(worker, /data\?\.type === "box_round_start"/, "the Worker must accept host round transitions");
 assert.match(worker, /nextRound !== \(room\.round \|\| 1\) \+ 1/, "the Worker must reject skipped or stale rounds");
@@ -144,4 +157,4 @@ assert.match(worker, /room\.status === "playing".*already in a match/, "late joi
 assert.match(html, /room\.status === "playing"\) throw new Error\("This room is already in a match\."/ , "the client must explain why an active-room invite cannot be joined");
 assert.match(worker, /saved\.hostClientId = null/, "an empty room must release its disconnected host assignment");
 
-console.log("Party 1v1 regression tests passed: stale remote recreation, mirrored spawns, host-only round advance, swept build collision, guest score inversion and Worker round validation.");
+console.log("Party 1v1 regression tests passed: stale remote recreation, mirrored spawns, host-only round advance, swept build collision, smoothed bot knockback, guest score inversion and Worker round validation.");
