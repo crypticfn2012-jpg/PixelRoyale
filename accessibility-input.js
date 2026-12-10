@@ -49,8 +49,8 @@
     .sh i{background:linear-gradient(#a7e8ff,var(--pr-shield))!important}
     #prInputToast{position:fixed;z-index:80;top:calc(58px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:8px 13px;background:#101c30ed;border:1px solid #4b668a;border-radius:8px;color:#edf5ff;font:800 11px system-ui;pointer-events:none;opacity:0;transition:opacity .18s}
     #prInputToast.show{opacity:1}
-    #mb.pr-touch-layout{width:min(310px,46vw);grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-    #mb.pr-touch-layout .b{opacity:var(--pr-touch-opacity,.92);transform:scale(var(--pr-touch-scale,1));transform-origin:center}
+    #mb.pr-touch-layout{width:138px;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+    #mb.pr-touch-layout .b{min-height:30px!important;opacity:var(--pr-touch-opacity,.92);transform:scale(var(--pr-touch-scale,1));transform-origin:center}
     #mb.pr-touch-layout #bf{grid-column:1/-1}
     .pr-preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0;padding:10px;background:#091426;border:1px solid #30445f;border-radius:10px}
     .pr-swatch{min-width:0;padding:8px 5px;border-radius:7px;text-align:center;font-size:10px;font-weight:900;color:#07111e;text-shadow:none}
@@ -58,7 +58,7 @@
     .pr-settings-nav{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
     .pr-settings-nav a{color:#ffd39b;background:#0b1628;border:1px solid #344a68;border-radius:7px;padding:7px 9px;text-decoration:none;font-size:10px;font-weight:900}
     .pr-settings-nav a:focus,.pr-settings-nav a:hover{border-color:#ffb451}
-    @media(max-width:600px){#mb.pr-touch-layout{width:min(300px,55vw)}.pr-preview{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:600px){.pr-preview{grid-template-columns:repeat(2,minmax(0,1fr))}}
   `;
   document.head.appendChild(css);
 
@@ -225,7 +225,7 @@
 
   function addMobileButtons(){
     const mb=$('mb');if(!mb)return;mb.classList.add('pr-touch-layout');
-    const extra=[['bprev','PREV','previous'],['bnext','NEXT','next'],['bdash','DASH','dash'],['bpause','PAUSE','pause']];
+    const extra=[['bprev','PREV','previous'],['bnext','NEXT','next'],['bpause','PAUSE','pause']];
     for(const [id,label,action] of extra){
       if($(id))continue;
       const b=document.createElement('button');b.type='button';b.className='b g';b.id=id;b.textContent=label;b.setAttribute('aria-label',label);
