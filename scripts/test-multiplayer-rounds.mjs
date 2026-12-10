@@ -119,6 +119,9 @@ assert.match(worker, /room\.matchId = crypto\.randomUUID\(\)/, "the Worker must 
 assert.match(worker, /data\?\.type === "box_round_start"/, "the Worker must accept host round transitions");
 assert.match(worker, /nextRound !== \(room\.round \|\| 1\) \+ 1/, "the Worker must reject skipped or stale rounds");
 assert.match(worker, /peerData\.round = nextRound/, "the Worker must advance every party member together");
+assert.match(html, /quality-overhaul\.css/, "the responsive quality stylesheet must be linked from the main page");
+const qualityLayer = readFileSync(new URL("../quality-overhaul.js", import.meta.url), "utf8");
+assert.match(qualityLayer, /buildMap=function\(\)\{originalBuildMap\(\);polishMap\(\)\};[\\s\\S]*?polishMap\(\);/, "the first generated map must receive the polish pass");
 assert.match(worker, /room\.status === "playing".*already in a match/, "late joiners must not enter a live party match");
 assert.match(worker, /saved\.hostClientId = null/, "an empty room must release its disconnected host assignment");
 
