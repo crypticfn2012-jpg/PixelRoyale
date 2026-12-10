@@ -1415,7 +1415,6 @@ if(b.tg&&b.tg.alive){
  const currentRange=isBossTarget?Math.min(1180,Math.max(540,currentWeaponRange)):(b.guns[b.cur].t?Math.min(650,currentWeaponRange*.8):240);
  if(currentDistance<currentRange&&los(b,b.tg)&&(!bt||currentDistance<=bd*1.18)){bt=b.tg;bd=currentDistance}
 }
-if(bt&&!b.tg)b.rx=.3+R()*.45;
 if(bt!==b.tg){b.rx=.3+R()*.45;b.bf=false;b.bt=.15}
 b.tg=bt;b.td=bd;
 let li=0,ld=1e9;const lim=b.botStyle==='looter'?650:b.guns.length<2?520:b.hp<60?500:260;for(const l of G.L){if(l.ok>G.T||(l.claimUntil>G.T&&l.claimant!==b))continue;const d=Math.hypot(l.x-b.x,l.y-b.y);if(d<ld&&d<lim&&want(b,l)){ld=d;li=l}}b.li=li;if(li){li.claimant=b;li.claimUntil=G.T+1.4}b.sx=0;b.sy=0;for(const p of G.P){if(p===b||!p.alive)continue;const dx=b.x-p.x,dy=b.y-p.y,d=Math.hypot(dx,dy);if(d<145&&d>1){b.sx+=dx/d*(145-d)/145;b.sy+=dy/d*(145-d)/145}}
