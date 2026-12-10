@@ -268,7 +268,7 @@
     else originalDraw();
   };
   const originalLoadS=loadS;
-  loadS=function(){originalLoadS();applyVision();applyMobileStyle();applyHudStyle()};
+  loadS=function(){originalLoadS();S.settings.controller=Object.assign({},defaults.controller,S.settings.controller||{});S.settings.mobile=Object.assign({},defaults.mobile,S.settings.mobile||{});S.settings.controller.buttonMap=Object.assign({},S.settings.controller.buttonMap||{});applyVision();applyMobileStyle();applyHudStyle()};
   applyVision();applyMobileStyle();applyHudStyle();
   requestAnimationFrame(padFrame);
 })();
