@@ -228,9 +228,9 @@ export class MyDurableObject extends DurableObject {
       const nextRound = Number(data.round);
       const hostScore = Number(data.playerScore), guestScore = Number(data.botScore);
       if (!room || room.mode !== "box" || room.status !== "playing" || data.matchId !== room.matchId ||
-          !Number.isInteger(nextRound) || nextRound !== (room.round || 1) + 1 || nextRound > 5 ||
+          !Number.isInteger(nextRound) || nextRound !== (room.round || 1) + 1 || nextRound > 9 ||
           !Number.isInteger(hostScore) || !Number.isInteger(guestScore) || hostScore < 0 || guestScore < 0 ||
-          hostScore >= 5 || guestScore >= 5 || hostScore + guestScore !== nextRound - 1 || nextRound > 9) {
+          hostScore >= 5 || guestScore >= 5 || hostScore + guestScore !== nextRound - 1) {
         send(ws, { type: "error", message: "That round transition is stale or invalid." });
         return;
       }
