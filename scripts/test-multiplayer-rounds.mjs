@@ -94,7 +94,7 @@ function roundHarness(isHost, score = 0) {
       y > wall.y - radius && y < wall.y + wall.h + radius
   };
   const player = { x: 0, y: 0 };
-  vm.runInNewContext(movementSource + "\\nthis.move = (p, dx, dy) => mv(p, dx, dy);", context);
+  vm.runInNewContext(movementSource + "\nthis.move = (p, dx, dy) => mv(p, dx, dy);", context);
   context.move(player, 100, 0);
   assert.ok(player.x < 38, "large knockback must stop before passing through a thin build wall");
   assert.ok(player.x > 0, "collision should preserve movement up to the wall rather than freezing the player");
