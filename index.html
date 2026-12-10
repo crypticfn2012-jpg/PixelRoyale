@@ -1081,7 +1081,7 @@ const PULSE_WEAPONS=[
 GUNS.push(...PULSE_WEAPONS);
 // ---------- PULSE BOSSES & SHARDS (Season 1) ----------
 const BOSS_CONFIG={
- enabled:true,bossesPerMatch:3,weaponDropChance:.8,shardPerBoss:true,soloScale:.78,
+ enabled:false,bossesPerMatch:0,weaponDropChance:.8,shardPerBoss:true,soloScale:.78,
  bossHealth:760,phaseTwoAt:.5,attackTelegraph:1.05,attackCooldown:3.25,attackDamage:11,attackRadius:104,
  shardCooldown:18,
  shards:[
@@ -1118,7 +1118,9 @@ GUNS.push(...BOSS_CONFIG.uniqueWeapons);
 const PULSE_SPLASH_INDEX=GUNS.length;
 GUNS.push({n:'Pulse Splash',d:0,r:.62,s:490,m:3,rl:0,sp:0,p:1,rg:500,c:'#cb62ff',v:.45,pulse:true,pulseSplash:true});
 function initPulseBosses(){
- if(!G||G.mode==='box'||!BOSS_CONFIG.enabled)return;
+ if(!G)return;
+ G.B=[];G.eb=[];
+ if(G.mode==='box'||!BOSS_CONFIG.enabled)return;
  const bossSpot=cfg=>{for(let n=0;n<90;n++){const a=R()*Math.PI*2,d=150+R()*145,x=cfg.x+Math.cos(a)*d,y=cfg.y+Math.sin(a)*d;if(!hit(x,y,28))return[x,y]}return[cfg.x+300,cfg.y+300]};
  G.B=BOSS_CONFIG.bosses.slice(0,BOSS_CONFIG.bossesPerMatch).map((cfg,i)=>{const pos=bossSpot(cfg),scale=G.P.length>1?Math.min(1.3,BOSS_CONFIG.soloScale+(G.P.length-1)*.018):BOSS_CONFIG.soloScale,hp=BOSS_CONFIG.bossHealth*scale;return({...cfg,n:cfg.name,k:0,x:pos[0],y:pos[1],hp,mh:hp,phase:1,attackTimer:2.4+i*.75,telegraph:0,attackAngle:0,alive:true,weaponIndex:BASE_GUN_COUNT+PULSE_WEAPONS.length+i,hitFlash:0})});
  G.eb=[];
@@ -1323,7 +1325,13 @@ for(let i=0;i<2;i++){const [x,y]=lootSpot(110);G.L.push({x,y,k:'j',ok:0,dropped:
 initPulseBosses();
 $('hud').classList.remove('h');$('mb').style.display=MOB?'grid':'none';syncMobileOrientation();gp(1);last=performance.now();requestAnimationFrame(loop)};
 go();window._f=0}
-function menu(){$('en').classList.add('h');$('hud').classList.add('h');$('mn').classList.remove('h');document.documentElement.classList.remove('rotate-required','mobile-portrait');resetTouchPads();ui()}
+function menu(){
+ $('en').classList.add('h');$('hud').classList.add('h');$('pl').classList.add('h');$('pz').classList.add('h');
+ const ogLayer=$('ogModeLayer'),ogFrame=$('ogModeFrame');if(ogLayer)ogLayer.classList.add('h');if(ogFrame)ogFrame.src='about:blank';
+ $('mb').style.display='none';$('mn').classList.remove('h');
+ const notice=$('rotateNotice');if(notice)notice.classList.add('h');
+ document.documentElement.classList.remove('rotate-required','mobile-portrait');resetTouchPads();tc={};touchFire=0;ms.d=0;keys={};ui()
+}
 function dmg(p,d,o){if(!p.alive||G.over&&p===G.u)return;const d0=d,activeShard=p.shardType&&p.shardActiveUntil>G.T?SHARD_CONFIG.find(q=>q.id===p.shardType):null;if(activeShard&&activeShard.incomingDamageMult)d*=activeShard.incomingDamageMult;p.fl=.1;p.use=0;if(o&&o!==p){p.lh=G.T;p.la=Math.atan2(o.y-p.y,o.x-p.x)}const s=Math.min(p.sh,d);p.sh-=s;d-=s;p.hp-=d;if(p===G.u)G.hurt=.3;
 if((o===G.u||p===G.u)&&G.fx.length<300)G.fx.push({x:p.x+(R()-.5)*14,y:p.y-18,vx:0,vy:-50,l:.7,c:o===G.u?'#ffe28a':'#ff7a6a',t:d0|0});if(p.hp<=0)kill(p,o)}
 const BUILD_TILE=76;
@@ -1400,7 +1408,7 @@ function mv(p,dx,dy){
   const d=Math.hypot(p.x-C,p.y-C);
   if(d>IR){p.x=C+(p.x-C)*IR/d;p.y=C+(p.y-C)*IR/d}
 }
-function ai(b,dt){if(G.mode==='box'){aiBox(b,dt);return}const Zn=G.z;
+function ai(b,dt){if(!b||!b.alive||!G)return;if(G.mode==='box'){aiBox(b,dt);return}if(!Array.isArray(b.guns)||!b.guns.length){const fallback=GUNS[0];b.guns=[{t:0,a:fallback.m,r:0}];b.cur=0}b.cur=Math.max(0,Math.min(b.guns.length-1,Number.isInteger(b.cur)?b.cur:0));if(!b.guns[b.cur]||!GUNS[b.guns[b.cur].t]){b.guns[b.cur]={t:0,a:GUNS[0].m,r:0}}if(b.tg&&(!b.tg.alive||(!G.P.includes(b.tg)&&!(G.B||[]).includes(b.tg)))){b.tg=null;b.td=1e9;b.bf=false;b.bt=0}const Zn=G.z;
 const splashSlot=b.guns.findIndex(g=>GUNS[g.t]&&GUNS[g.t].pulseSplash);if(splashSlot>=0&&b.hp<b.mh*.72&&G.T>(b.splashUseAt||0)&&!b.use&&b.cd<=0&&b.rl<=0){b.splashUseAt=G.T+5;const prev=b.cur;swap(b,splashSlot);b.pulseSplashSelfUse=true;fire(b);b.pulseSplashSelfUse=false;if(b.guns.length)swap(b,Math.min(prev,b.guns.length-1))}
 if(b.shardType&&G.T>=(b.shardCooldownUntil||0)&&G.T>=(b.shardActiveUntil||0)){const bossClose=(G.B||[]).some(q=>q.alive&&Math.hypot(q.x-b.x,q.y-b.y)<560),targetClose=b.tg&&Math.hypot(b.tg.x-b.x,b.tg.y-b.y)<650;if(bossClose||targetClose||b.hp<b.mh*.5)activateShard(b)}
 b.th-=dt;b.bc-=dt;

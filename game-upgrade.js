@@ -191,7 +191,33 @@
   }
   const _ai = ai;
   ai = function (b, dt) {
+    if (!b || !G || !b.alive) return;
+    // Recover malformed/stale bot state before the base AI reads its weapon or target.
+    if (!Array.isArray(b.guns) || !b.guns.length) { b.guns = [{ t: 0, a: GUNS[0].m, r: 0 }]; b.cur = 0; }
+    b.cur = clamp(Number.isInteger(b.cur) ? b.cur : 0, 0, b.guns.length - 1);
+    if (!b.guns[b.cur] || !GUNS[b.guns[b.cur].t]) b.guns[b.cur] = { t: 0, a: GUNS[0].m, r: 0 };
+    if (b.tg && (!b.tg.alive || (!G.P.includes(b.tg) && !(G.B || []).includes(b.tg)))) { b.tg = null; b.td = 1e9; b.bf = false; b.bt = 0; }
+    const oldX = b.x, oldY = b.y;
     _ai(b, dt);
+    // Collision-aware stuck recovery: bots otherwise keep steering into the same
+    // wall/obstacle forever because their desired direction never changes.
+    if (b.alive && G.mode !== 'box' && b.tg && b.tg.alive) {
+      const moved = Math.hypot(b.x - oldX, b.y - oldY);
+      if (moved < Math.max(.35, (b.sp || 150) * dt * .035)) b.stuckFor = (b.stuckFor || 0) + dt;
+      else b.stuckFor = Math.max(0, (b.stuckFor || 0) - dt * 2);
+      if (b.stuckFor > 1.05 && G.T >= (b.stuckRecoverAt || 0)) {
+        const target = b.tg, base = Math.atan2(target.y - b.y, target.x - b.x);
+        let best = null, bestDistance = Math.hypot(target.x - b.x, target.y - b.y);
+        for (const offset of [-1.25, 1.25, -1.8, 1.8, -2.5, 2.5, Math.PI]) {
+          const a = base + offset, x = b.x + Math.cos(a) * 34, y = b.y + Math.sin(a) * 34;
+          const d = Math.hypot(target.x - x, target.y - y);
+          if (d < bestDistance && !hit(x, y, 13)) { best = { x, y }; bestDistance = d; }
+        }
+        if (best) { mv(b, best.x - b.x, best.y - b.y); b.stuckFor = .2; }
+        else { b.sd = -(b.sd || 1); b.sdt = 0; b.wp = null; b.th = 0; b.tg = null; b.td = 1e9; b.stuckFor = 0; }
+        b.stuckRecoverAt = G.T + .45;
+      }
+    } else if (b) b.stuckFor = 0;
     if (b.alive && G && G.mode !== 'box' && G.T > 12) {
       /* Bosses are side objectives, not the bots' permanent target. Prefer nearby
          living players and only let a minority of bots stay on a boss at a time. */
