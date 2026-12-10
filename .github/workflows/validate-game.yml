@@ -2,7 +2,7 @@ name: PixelRoyale validation
 
 on:
   push:
-    branches: [main, quality-overhaul-2026-11, stability-fixes-2026-12, accessibility-input-overhaul]
+    branches: [main, quality-overhaul-2026-11, stability-fixes-2026-12, accessibility-input-overhaul, rust-desktop-and-mode-layout-fix]
   pull_request:
     branches: [main]
 
@@ -39,5 +39,30 @@ jobs:
         with:
           name: PixelRoyale-Portable-1.0.6
           path: desktop/dist/PixelRoyale-Portable-1.0.6.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  rust-windows-installer:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Install desktop build tools
+        run: npm install --no-audit --no-fund
+        working-directory: desktop
+      - name: Build Rust desktop installer
+        run: npm run build:rust
+        working-directory: desktop
+      - name: Upload Rust Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: PixelRoyale-Rust-Installer-1.0.7
+          path: desktop/src-tauri/target/release/bundle/nsis/*.exe
           if-no-files-found: error
           retention-days: 14
