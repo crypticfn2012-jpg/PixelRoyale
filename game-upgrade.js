@@ -300,12 +300,18 @@
     const T = G.T, sx = cv.width / innerWidth, W2 = cv.width, H2 = cv.height;
     cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.lineCap = 'round'; cx.shadowColor = '#000'; cx.shadowBlur = 3;
     if (!MOB) {
-      cv.style.cursor = 'none';
-      const x = ms.x * sx, y = ms.y * sx, g = u.guns[u.cur], w = g && GUNS[g.t], gap = 7 + (u.bloom || 0) * 160;
-      cx.strokeStyle = 'rgba(255,255,255,.9)'; cx.lineWidth = 2; cx.beginPath();
-      for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { cx.moveTo(x + a * gap, y + b * gap); cx.lineTo(x + a * (gap + 7), y + b * (gap + 7)); }
-      cx.stroke(); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(x, y, 1.5, 0, 7); cx.fill();
-      if (G.hm && T - G.hm.t < .18) {
+      const showCrosshair = S.settings.showCrosshair !== false;
+      cv.style.cursor = showCrosshair ? 'none' : 'crosshair';
+      const x = ms.x * sx, y = ms.y * sx;
+      if (showCrosshair) {
+        const scale = Math.max(.6, Math.min(2, Number(S.settings.crosshairSize) || 1));
+        const gap = (7 + (u.bloom || 0) * 160) * scale;
+        const colour = /^#[0-9a-f]{6}$/i.test(String(S.settings.crosshairColor || '')) ? S.settings.crosshairColor : '#ffffff';
+        cx.strokeStyle = colour; cx.lineWidth = 2 * scale; cx.beginPath();
+        for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { cx.moveTo(x + a * gap, y + b * gap); cx.lineTo(x + a * (gap + 7 * scale), y + b * (gap + 7 * scale)); }
+        cx.stroke(); cx.fillStyle = colour; cx.beginPath(); cx.arc(x, y, 1.5 * scale, 0, 7); cx.fill();
+      }
+      if (S.settings.showHitMarkers !== false && G.hm && T - G.hm.t < .18) {
         const k = G.hm.k, r = k ? 14 : 10; cx.strokeStyle = k ? '#ff4d4d' : '#fff'; cx.lineWidth = k ? 3 : 2; cx.beginPath();
         for (const [a, b] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { cx.moveTo(x + a * 5, y + b * 5); cx.lineTo(x + a * r, y + b * r); }
         cx.stroke();
