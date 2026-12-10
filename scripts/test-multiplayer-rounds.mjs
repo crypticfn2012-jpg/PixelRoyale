@@ -24,6 +24,10 @@ const ensureRemoteSource = extractFunction(html, "mpEnsureRemote");
 const advanceRoundSource = extractFunction(html, "advanceBoxRound");
 const applyPartyResultSource = extractFunction(html, "mpApplyPartyBoxResult");
 const movementSource = extractFunction(html, "mv");
+const sdkTagStart = html.indexOf("crazygames-sdk-v3.js");
+const sdkTag = html.slice(sdkTagStart, html.indexOf("');", sdkTagStart));
+assert.ok(sdkTag.includes("<" + "\\" + "/script>"), "CrazyGames SDK injection must write a real closing script tag");
+assert.ok(!sdkTag.includes("<" + "\\" + "\\" + "/script>"), "CrazyGames SDK injection must not write a literal backslash into HTML");
 
 function remoteHarness(localX) {
   const user = { x: localX, y: 1680, alive: 1 };
