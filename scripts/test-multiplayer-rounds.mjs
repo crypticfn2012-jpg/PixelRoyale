@@ -4,6 +4,8 @@ import vm from "node:vm";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const worker = readFileSync(new URL("../multiplayer/src/index.js", import.meta.url), "utf8");
+const sanitizeStateSource = extractFunction(worker, "sanitizePlayerState");
+const sanitizeShotsSource = extractFunction(worker, "sanitizeShots");
 
 function extractFunction(source, name) {
   const start = source.indexOf("function " + name + "(");
@@ -24,6 +26,30 @@ const ensureRemoteSource = extractFunction(html, "mpEnsureRemote");
 const advanceRoundSource = extractFunction(html, "advanceBoxRound");
 const applyPartyResultSource = extractFunction(html, "mpApplyPartyBoxResult");
 const movementSource = extractFunction(html, "mv");
+{
+  const boundedSource = worker.match(/const bounded = [\\s\\S]*?;\\n/)[0];
+  const context = {};
+  vm.runInNewContext(boundedSource + "\\n" + sanitizeStateSource + "\\n" + sanitizeShotsSource + "\\nthis.state = sanitizePlayerState(inputState); this.shots = sanitizeShots(inputShots);", {
+    ...context,
+    inputState: {
+      matchId: "match-123", round: 2, x: 99999, y: -99999, ang: 0,
+      hp: 999, mh: 100, sh: 999, alive: 1, sp: 999,
+      guns: [{ t: 2, a: 9999, r: 9 }],
+      walls: [{ x: 0, y: 0, w: 999, h: 14, hp: 999 }]
+    },
+    inputShots: Array.from({ length: 15 }, (_, i) => ({ x: i, y: 0, vx: 9999, vy: 0, l: 9, d: 999, knock: 999 }))
+  });
+  assert.equal(context.state.x, 3488, "state coordinates must be bounded to the map envelope");
+  assert.equal(context.state.hp, 200, "remote health must be bounded");
+  assert.equal(context.state.sh, 100, "remote shield must be bounded");
+  assert.equal(context.state.guns[0].a, 1000, "weapon ammunition must be bounded");
+  assert.equal(context.state.walls[0].w, 250, "remote build dimensions must be bounded");
+  assert.equal(context.shots.length, 12, "shot packets must be limited to twelve projectiles");
+  assert.equal(context.shots[0].vx, 2500, "projectile velocity must be bounded");
+  assert.equal(context.shots[0].d, 150, "projectile damage must be bounded");
+  assert.equal(context.shots[0].knock, 150, "projectile knockback must be bounded");
+}
+
 const sdkTagStart = html.indexOf("crazygames-sdk-v3.js");
 const sdkTag = html.slice(sdkTagStart, html.indexOf("');", sdkTagStart));
 assert.ok(sdkTag.includes("<" + "\\" + "/script>"), "CrazyGames SDK injection must write a real closing script tag");
@@ -126,6 +152,8 @@ function roundHarness(isHost, score = 0) {
   assert.equal(finished, 1, "stale results must not finish the match");
 }
 
+assert.match(worker, /sanitizePlayerState\(data\.state\)/, "the Worker must sanitise relayed player state");
+assert.match(worker, /sanitizeShots\(data\.shots\)/, "the Worker must sanitise relayed projectile packets");
 assert.match(worker, /room\.mode === "box" \? 2 : MAX_ROOM_PLAYERS/, "Box Fights private rooms must be capped at exactly two players");
 assert.match(worker, /room\.status === "playing".*already started/s, "new players must not join an active match");
 assert.match(worker, /room\.mode === "box" && peers\.length !== 2/, "the Worker must refuse to start Box Fights with anything other than two players");
@@ -137,4 +165,4 @@ assert.match(worker, /Math\.max\(playerScore, botScore\) !== 5/, "the Worker mus
 assert.match(worker, /!Number\.isInteger\(playerScore\).*!Number\.isInteger\(botScore\)/s, "the Worker must reject non-integer final scores");
 assert.match(worker, /if \(!remaining\.length\)[\s\S]*storage\.delete\("room:" \+ roomCode\)/, "empty rooms must be deleted after the final player disconnects");
 
-console.log("Party 1v1 regression tests passed: stale remote recreation, mirrored spawns, host-only round advance, guest score perspective, swept build collision and Worker round validation.");
+console.log("Party 1v1 regression tests passed: stale remote recreation, mirrored spawns, host-only round advance, guest score perspective, swept build collision, bounded network packets and Worker round validation.");
