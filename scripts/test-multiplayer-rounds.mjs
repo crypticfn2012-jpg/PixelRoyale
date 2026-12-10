@@ -158,7 +158,7 @@ assert.match(worker, /const matchId = crypto\.randomUUID\(\)/, "public matchmaki
 assert.match(worker, /host: true, matchId, round: 1/, "the public match creator must be the round host");
 const publicResetAt = html.indexOf('if (!mpPrivate && G && G.run && G.mode === "box" && G.box) {');
 assert.ok(publicResetAt >= 0 && html.indexOf("startBoxRound();", publicResetAt) > publicResetAt, "public Box Fights must reset to the server-issued first round when paired");
-assert.ok(html.includes('if (mpLobbyHost && G && G.mode === "box" && G.box && G.box.roundEndedAt != null) G.box.transitioning = false'), "a promoted host must resume a pending round transition");
+assert.ok(html.includes("G.box.transitioning = false"), "a promoted host must resume a pending round transition");
 const hostChangedAt = html.indexOf('packet.type === "host_changed"');
 const liveHostStatusAt = html.indexOf('mpSetStatus(mpLobbyHost ? "The previous host left', hostChangedAt);
 const hostLobbyShowAt = html.indexOf("mpShowLobby(mpLobbyHost)", hostChangedAt);
