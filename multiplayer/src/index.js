@@ -130,11 +130,14 @@ export class MyDurableObject extends DurableObject {
       send(current, { type: "error", message: "Matchmaking is busy. Please retry." });
       return response;
     }
-    await this.ctx.storage.put("room:" + roomCode, { code: roomCode, mode, private: false, createdAt: Date.now() });
-    current.serializeAttachment({ clientId, mode, roomCode, status: "room", lastStateAt: 0 });
-    waiting.serializeAttachment({ ...other, roomCode, status: "room", lastStateAt: 0 });
-    send(waiting, { type: "match_found", room: roomCode, mode, playerId: other.clientId, opponentId: clientId });
-    send(current, { type: "match_found", room: roomCode, mode, playerId: clientId, opponentId: other.clientId });
+    const matchId = crypto.randomUUID();
+    const room = { code: roomCode, mode, private: false, createdAt: Date.now(), hostClientId: clientId,
+      matchId, round: 1, status: mode === "box" ? "playing" : "lobby" };
+    await this.ctx.storage.put("room:" + roomCode, room);
+    current.serializeAttachment({ clientId, mode, roomCode, status: "room", lastStateAt: 0, host: true, matchId, round: 1 });
+    waiting.serializeAttachment({ ...other, roomCode, status: "room", lastStateAt: 0, host: false, matchId, round: 1 });
+    send(waiting, { type: "match_found", room: roomCode, mode, playerId: other.clientId, opponentId: clientId, matchId, round: 1, isHost: false });
+    send(current, { type: "match_found", room: roomCode, mode, playerId: clientId, opponentId: other.clientId, matchId, round: 1, isHost: true });
     return response;
   }
 
