@@ -52,7 +52,7 @@ function sanitizePlayerState(value) {
     x: bounded(value.x, -128, 3488), y: bounded(value.y, -128, 3488),
     ang: bounded(value.ang, -Math.PI * 2, Math.PI * 2),
     hp: bounded(value.hp, 0, 200), mh: bounded(value.mh, 1, 200, 100),
-    sh: bounded(value.sh, 0, 100), alive: value.alive ? 1 : 0,
+    sh: bounded(value.sh, 0, 100), alive: value.alive === 1 || value.alive === true ? 1 : 0,
     c: typeof value.c === "string" ? value.c.slice(0, 24) : "#ffffff",
     hat: bounded(value.hat, 0, 31), k: bounded(value.k, 0, 999),
     sp: bounded(value.sp, 80, 240, 150), med: bounded(value.med, 0, 5),
@@ -314,12 +314,12 @@ export class MyDurableObject extends DurableObject {
     }
     if (!["state", "shots", "build"].includes(data?.type)) return;
     // New clients carry a server-issued match/round token. Drop late packets from old rounds.
-    if (a.matchId && data.matchId && data.matchId !== a.matchId) return;
-    if (a.matchId && data.round != null && Number(data.round) !== (a.round || 1)) return;
+    if (a.matchId && (data.matchId !== a.matchId || Number(data.round) !== (a.round || 1))) return;
     if (data.type === "state") {
       const safeState = sanitizePlayerState(data.state);
       if (!safeState) return;
-      data = { ...data, state: safeState };
+      // Use the room attachment's server-issued identity, never client-supplied nested metadata.
+      data = { ...data, state: { ...safeState, matchId: a.matchId || "", round: a.round || 0 } };
       const now = Date.now();
       if (now - (a.lastStateAt || 0) < 65) return;
       a.lastStateAt = now;
