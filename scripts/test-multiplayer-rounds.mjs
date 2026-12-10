@@ -154,6 +154,8 @@ function roundHarness(isHost, score = 0) {
 
 assert.match(worker, /sanitizePlayerState\(data\.state\)/, "the Worker must sanitise relayed player state");
 assert.match(worker, /sanitizeShots\(data\.shots\)/, "the Worker must sanitise relayed projectile packets");
+assert.match(worker, /a\.matchId && \(data\.matchId !== a\.matchId \|\| Number\(data\.round\) !== \(a\.round \|\| 1\)\)/, "private match packets must carry the current server-issued match and round tokens");
+assert.match(worker, /state: \{ \.\.\.safeState, matchId: a\.matchId \|\| "", round: a\.round \|\| 0 \}/, "the Worker must stamp relayed state with server-owned match metadata");
 assert.match(worker, /room\.mode === "box" \? 2 : MAX_ROOM_PLAYERS/, "Box Fights private rooms must be capped at exactly two players");
 assert.match(worker, /room\.status === "playing".*already started/s, "new players must not join an active match");
 assert.match(worker, /room\.mode === "box" && peers\.length !== 2/, "the Worker must refuse to start Box Fights with anything other than two players");
