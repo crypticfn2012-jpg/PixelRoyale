@@ -37,7 +37,7 @@ jobs:
       - name: Upload portable EXE
         uses: actions/upload-artifact@v4
         with:
-          name: PixelRoyale-Portable-1.0.5
-          path: desktop/dist/PixelRoyale-Portable-1.0.5.exe
+          name: PixelRoyale-Portable-1.0.6
+          path: desktop/dist/PixelRoyale-Portable-1.0.6.exe
           if-no-files-found: error
           retention-days: 14
