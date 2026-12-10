@@ -2041,7 +2041,7 @@ function mpSendState() {
   if (now - mpLastStateAt < 120) return;
   mpLastStatePayload = encoded;
   mpLastStateAt = now;
-  mpSend({ type: "state", state: state });
+  mpSend({ type: "state", matchId: mpMatchId || undefined, round: mpRoundId || undefined, state: state });
 }
 setInterval(mpSendState, 125);
 
