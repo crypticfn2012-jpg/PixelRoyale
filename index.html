@@ -3,7 +3,7 @@
 (function () {
   var host = location.hostname.toLowerCase();
   if (host === "crazygames.com" || host.endsWith(".crazygames.com")) {
-    document.write('<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"><\\/script>');
+    document.write('<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"><\/script>');
   }
 })();
 </script>
@@ -914,7 +914,8 @@ h1 span{color:#edf3fc;text-shadow:none;letter-spacing:.13em;font-size:.72em;marg
 @media(prefers-reduced-motion:reduce){#mn #modePicker .mode-option,#mn #modeSelect .mode-play,#mn .menu-nav,#ogReturnButton{transition:none}}
 </style>
 <link rel="stylesheet" href="pixelpass.css">
-<link rel="stylesheet" href="ui-polish.css"></head><body>
+<link rel="stylesheet" href="ui-polish.css"><link rel="stylesheet" href="quality-overhaul.css?v=1">
+</head><body>
 <canvas id="g"></canvas>
 <div id="boot" aria-label="Loading PixelRoyale"><div class="boot-inner">
 <svg class="boot-logo" viewBox="0 0 500 330" role="img" aria-label="PixelForge Studios">
@@ -1250,7 +1251,7 @@ if(b.wc<=0&&b.bc<=0&&d<450&&(G.T-b.lh<2.5||G.T>=b.boxBuildAt)){build(b,b.lh&&G.T
 b.boxStrafeTimer=(b.boxStrafeTimer||0)-dt;if(b.boxStrafeTimer<=0){b.botStrafe*=-1;b.boxStrafeTimer=1.1+R()*1.2}
 const approach=d>300?.72:d<105?-.45:0,strafe=d<420?.62:.34;let vx=dx/d*approach-dy/d*strafe*b.botStrafe,vy=dy/d*approach+dx/d*strafe*b.botStrafe;const m=Math.hypot(vx,vy)||1;mv(b,vx/m*b.sp*dt,vy/m*b.sp*dt);
 const g=b.guns[b.cur],w=GUNS[g.t];if(g.a<=0&&b.rl<=0)rld(b);if(d<w.rg*.82&&los(b,p)&&Math.abs(Math.atan2(Math.sin(aim-b.ang),Math.cos(aim-b.ang)))<(b.cur===1?.22:.14))fire(b);}
-function advanceBoxRound(){if(!G||!G.box||G.over)return;const bx=G.box;if(bx.playerScore>=5||bx.botScore>=5){finishBoxMatch();return}bx.round++;startBoxRound();}
+function advanceBoxRound(){if(!G||!G.box||G.over)return;const bx=G.box;const partyMatch=mpOnline&&mpPrivate&&!!mpMatchId;if(bx.playerScore>=5||bx.botScore>=5){if(partyMatch&&!mpLobbyHost)return;if(partyMatch)mpSend({type:"box_match_end",matchId:mpMatchId,round:mpRoundId,playerScore:bx.playerScore,botScore:bx.botScore});finishBoxMatch();return}if(partyMatch&&!mpLobbyHost)return;bx.round++;startBoxRound();if(partyMatch){mpRoundId=bx.round;mpSend({type:"box_round_start",matchId:mpMatchId,round:mpRoundId});}}
 function finishBoxMatch(){if(!G||!G.box||G.over)return;const bx=G.box,win=bx.playerScore>=5;G.over=1;G.run=0;gp(0);const c=bx.playerScore*35+(win?120:20);G.c=c;S.games++;S.kills+=bx.totalKills;if(win)S.wins++;S.coins+=c;recordMatchResult(win);if(window.PixelProgress)window.PixelProgress.finishMatch({mode:'box',win:win,kills:bx.totalKills,duration:G.T});$('et').textContent=win?'BOX FIGHTS VICTORY':'BOX FIGHTS DEFEAT';$('et').style.color=win?'#ffd447':'#ff777d';$('ec').innerHTML='<div style="font-size:32px;color:#ffbd67">'+bx.playerScore+' — '+bx.botScore+'</div>Rounds won · first to 5<br>Opponent: '+bx.botName+'<br><span style="color:#ffd447">+'+c+' <i class="co"></i></span>';$('x2').classList.remove('d');$('lg2').style.display=user||!(sdkReady&&CG&&CG.user&&CG.user.isUserAccountAvailable)?'none':'';$('en').classList.remove('h');$('hud').classList.add('h');if(win)try{CG.game.happytime()}catch(e){}}
 function toggleModePicker(){$('modePicker').classList.toggle('h')}
 function selectMode(mode){
@@ -1344,7 +1345,7 @@ G.alive=G.P.filter(q=>q.alive).length;snd(120,.25,'sawtooth',.06);if(p===G.u)G.d
 function pulseSplashBurst(x,y,owner,projectile){if(!G||projectile&&projectile.splashed)return;if(projectile)projectile.splashed=true;const radius=96;for(const p of G.P){if(!p.alive||Math.hypot(p.x-x,p.y-y)>radius)continue;const before=p.hp;p.hp=Math.min(p.mh,p.hp+32);p.pulseDashes=3;p.pulseDashCooldown=Math.min(p.pulseDashCooldown||0,G.T);for(let j=0;j<12;j++){const a=R()*Math.PI*2,d=8+R()*84;G.fx.push({x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,vx:Math.cos(a)*55,vy:Math.sin(a)*55,l:.45,c:j%3?'#c765ff':'#f3d8ff',r:2+R()*2})}G.fx.push({x:p.x,y:p.y-22,vx:0,vy:-30,l:.7,c:'#bd70ff',t:'+'+(p.hp-before|0)+' HP'})}for(let j=0;j<26;j++){const a=R()*Math.PI*2,d=R()*radius;G.fx.push({x:x+Math.cos(a)*d,y:y+Math.sin(a)*d,vx:Math.cos(a)*95,vy:Math.sin(a)*95,l:.6,c:j%2?'#9f52ff':'#df8dff',r:2+R()*3})}if(owner===G.u){G.tip='Pulse Splash · healing wave + 3 Pulse Dashes ('+(MOB?'DASH button':'SHIFT')+')';G.tt=2.3;snd(580,.2,'triangle',.065)}}
 function usePulseDash(p){if(!G||!G.run||G.paused||!p||!p.alive||!(p.pulseDashes>0)||G.T<(p.pulseDashCooldown||0))return false;let dx=0,dy=0;if(p===G.u){dx=(keys.d||0)-(keys.a||0);dy=(keys.s||0)-(keys.w||0)}else if(p.tg){dx=p.tg.x-p.x;dy=p.tg.y-p.y}if(Math.hypot(dx,dy)<.1){dx=Math.cos(p.ang||0);dy=Math.sin(p.ang||0)}const m=Math.hypot(dx,dy)||1;dx/=m;dy/=m;p.pulseDashes=Math.max(0,p.pulseDashes-1);p.pulseDashCooldown=G.T+.55;const ox=p.x,oy=p.y;for(let n=0;n<10;n++)mv(p,dx*13,dy*13);for(let n=0;n<14;n++){const t=n/14;G.fx.push({x:ox+(p.x-ox)*t+(R()-.5)*12,y:oy+(p.y-oy)*t+(R()-.5)*12,vx:-dx*25,vy:-dy*25,l:.32,c:n%3?'#9f52ff':'#f2c7ff',r:2+R()*2})}G.fx.push({x:p.x,y:p.y,vx:0,vy:0,l:.18,c:'#ecbfff',r:18});if(p===G.u){G.tip='PULSE DASH · '+p.pulseDashes+' LEFT';G.tt=.9;snd(820,.09,'triangle',.05)}return true}
 function fire(p,altFire=false){const g=p.guns[p.cur];if(!g||p.cd>0||p.rl>0)return;const base=GUNS[g.t];if(base.pulseSplash){if(g.a<=0){const i=p.cur;p.guns.splice(i,1);p.cur=Math.max(0,Math.min(i,p.guns.length-1));return}g.a--;p.cd=.48;p.use=0;const selfThrow=!!(p.bot&&p.pulseSplashSelfUse),angle=p.ang||0,travel=selfThrow?0:1;G.bl.push({x:p.x+Math.cos(angle)*(selfThrow?0:20),y:p.y+Math.sin(angle)*(selfThrow?0:20),vx:Math.cos(angle)*base.s*travel,vy:Math.sin(angle)*base.s*travel,l:selfThrow?0.06:0.78,d:0,o:p,c:'#bf63ff',knock:0,perk:'',weapon:g.t,pulseSplash:true,hitPlayers:[]});if(p===G.u)snd(460,.11,'triangle',.055);if(g.a<=0){const i=p.cur;p.guns.splice(i,1);p.cur=Math.max(0,Math.min(i,p.guns.length-1));p.rl=0}return}const altFirePulse=g.t===5&&altFire,w=altFirePulse?{...base,d:34,r:.58,s:900,sp:.045,p:1}:base;if(g.a<=0)return rld(p);const tier=TIERS[g.r||0]||TIERS[0];g.a--;const activeFireShard=p.shardType&&p.shardActiveUntil>G.T?SHARD_CONFIG.find(q=>q.id===p.shardType):null;p.cd=w.r*(activeFireShard&&activeFireShard.fireRateMult||1);p.use=0;if(G.fx.length<300)G.fx.push({x:p.x+Math.cos(p.ang)*28,y:p.y+Math.sin(p.ang)*28,vx:0,vy:0,l:.06,c:'#ffe9a0',r:8});if(w.selfKnock)mv(p,-Math.cos(p.ang)*w.selfKnock,-Math.sin(p.ang)*w.selfKnock);if(w.perk==='overcharge')p.pulseCharge=(p.pulseCharge||0)+1;if(w.perk==='heat')p.pulseHeat=(p.pulseHeat||0)+1;
-const mpShots=[];for(let i=0;i<w.p;i++){const spread=w.perk==='steady'?w.sp*.55:w.sp;const shardAccuracy=p.shardType&&p.shardActiveUntil>G.T?((SHARD_CONFIG.find(q=>q.id===p.shardType)||{}).accuracyMult||1):1;const a=p.ang+(R()-.5)*2*(spread+p.err)*shardAccuracy;const shardCfg=p.shardType&&p.shardActiveUntil>G.T?SHARD_CONFIG.find(q=>q.id===p.shardType):null;const shardDamage=shardCfg?(shardCfg.damageMult||1)*(w.pulse?(shardCfg.pulseDamageMult||1):1):1;const shot={x:p.x+Math.cos(p.ang)*20,y:p.y+Math.sin(p.ang)*20,vx:Math.cos(a)*w.s,vy:Math.sin(a)*w.s,l:w.rg/w.s,d:w.d*tier.mult*p.dm*shardDamage*((w.perk==='ramp'?(1+Math.min(4,p.pulseRamp||0)*.035):1)),o:p,c:w.pulse?(R()<.5?'#42efff':'#ff4bc8'):(p===G.u?tcol(w.c):w.c),knock:w.knock||0,perk:w.perk||'',weapon:g.t,hitPlayers:[]};G.bl.push(shot);mpShots.push({x:shot.x,y:shot.y,vx:shot.vx,vy:shot.vy,l:shot.l,d:shot.d,c:shot.c,knock:shot.knock||0,perk:shot.perk||'',weapon:shot.weapon})}if(p===G.u&&mpOnline)mpSend({type:"shots",shots:mpShots});
+const mpShots=[];for(let i=0;i<w.p;i++){const spread=w.perk==='steady'?w.sp*.55:w.sp;const shardAccuracy=p.shardType&&p.shardActiveUntil>G.T?((SHARD_CONFIG.find(q=>q.id===p.shardType)||{}).accuracyMult||1):1;const a=p.ang+(R()-.5)*2*(spread+p.err)*shardAccuracy;const shardCfg=p.shardType&&p.shardActiveUntil>G.T?SHARD_CONFIG.find(q=>q.id===p.shardType):null;const shardDamage=shardCfg?(shardCfg.damageMult||1)*(w.pulse?(shardCfg.pulseDamageMult||1):1):1;const shot={x:p.x+Math.cos(p.ang)*20,y:p.y+Math.sin(p.ang)*20,vx:Math.cos(a)*w.s,vy:Math.sin(a)*w.s,l:w.rg/w.s,d:w.d*tier.mult*p.dm*shardDamage*((w.perk==='ramp'?(1+Math.min(4,p.pulseRamp||0)*.035):1)),o:p,c:w.pulse?(R()<.5?'#42efff':'#ff4bc8'):(p===G.u?tcol(w.c):w.c),knock:w.knock||0,perk:w.perk||'',weapon:g.t,hitPlayers:[]};G.bl.push(shot);mpShots.push({x:shot.x,y:shot.y,vx:shot.vx,vy:shot.vy,l:shot.l,d:shot.d,c:shot.c,knock:shot.knock||0,perk:shot.perk||'',weapon:shot.weapon})}if(p===G.u&&mpOnline)mpSend({type:"shots",matchId:mpMatchId||undefined,round:mpRoundId||undefined,shots:mpShots});
 if(p===G.u||Math.hypot(p.x-G.u.x,p.y-G.u.y)<500){
 const shotFreq=w.p>1?90:[220,330,90,260,60,420,100,105,300,520,70,370,95,280][g.t]||220;
 const shotWave=['square','sawtooth','sawtooth','square','sawtooth','triangle','sawtooth','sawtooth','square','triangle','sawtooth','triangle','sawtooth','square'][g.t]||'sawtooth';
@@ -1387,14 +1388,35 @@ function pick(p,manual=false){
 function autoPickupHealing(p){if(!G||!G.run||G.paused||!p||!p.alive)return;for(let i=G.L.length-1;i>=0;i--){const l=G.L[i];if(!['h','s','j'].includes(l.k)||l.ok>G.T||Math.hypot(l.x-p.x,l.y-p.y)>24)continue;if((l.k==='h'&&p.med>=3)||(l.k==='s'&&p.shd>=3)||(l.k==='j'&&p.chug>=1))continue;if(l.k==='h')p.med++;else if(l.k==='s')p.shd++;else p.chug++;G.L.splice(i,1);if(p===G.u){snd(660,.08,'triangle');G.tip='Auto-picked up '+(l.k==='h'?'Medkit':l.k==='s'?'Shield potion':'Chug Jug');G.tt=1.25}break}}
 function nearestLoot(p,radius=46){if(!G||!p)return null;let found=null,dist=radius;for(const l of G.L){const d=Math.hypot(l.x-p.x,l.y-p.y);if(l.ok<=G.T&&d<=dist){found=l;dist=d}}return found}
 function pickupNearby(p){if(!G||!G.run||G.paused||!p||!p.alive)return;const l=nearestLoot(p,46);if(!l){G.tip='No items nearby';G.tt=1;return}pick(p,true)}
-function mv(p,dx,dy){if(!hit(p.x+dx,p.y,13))p.x+=dx;if(!hit(p.x,p.y+dy,13))p.y+=dy;const d=Math.hypot(p.x-C,p.y-C);if(d>IR){p.x=C+(p.x-C)*IR/d;p.y=C+(p.y-C)*IR/d}}
+function mv(p,dx,dy){
+  // Sweep large movements in small increments. Endpoint-only checks let large
+  // knockback impulses tunnel through thin player-built walls.
+  const steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/6));
+  const sx=dx/steps,sy=dy/steps;
+  for(let i=0;i<steps;i++){
+    if(!hit(p.x+sx,p.y,13))p.x+=sx;
+    if(!hit(p.x,p.y+sy,13))p.y+=sy;
+  }
+  const d=Math.hypot(p.x-C,p.y-C);
+  if(d>IR){p.x=C+(p.x-C)*IR/d;p.y=C+(p.y-C)*IR/d}
+}
 function ai(b,dt){if(G.mode==='box'){aiBox(b,dt);return}const Zn=G.z;
 const splashSlot=b.guns.findIndex(g=>GUNS[g.t]&&GUNS[g.t].pulseSplash);if(splashSlot>=0&&b.hp<b.mh*.72&&G.T>(b.splashUseAt||0)&&!b.use&&b.cd<=0&&b.rl<=0){b.splashUseAt=G.T+5;const prev=b.cur;swap(b,splashSlot);b.pulseSplashSelfUse=true;fire(b);b.pulseSplashSelfUse=false;if(b.guns.length)swap(b,Math.min(prev,b.guns.length-1))}
 if(b.shardType&&G.T>=(b.shardCooldownUntil||0)&&G.T>=(b.shardActiveUntil||0)){const bossClose=(G.B||[]).some(q=>q.alive&&Math.hypot(q.x-b.x,q.y-b.y)<560),targetClose=b.tg&&Math.hypot(b.tg.x-b.x,b.tg.y-b.y)<650;if(bossClose||targetClose||b.hp<b.mh*.5)activateShard(b)}
 b.th-=dt;b.bc-=dt;
 if(!b.use&&!b.tg&&G.T-b.lh>4){const nearby=G.P.some(p=>p!==b&&p.alive&&Math.hypot(p.x-b.x,p.y-b.y)<330);if(!nearby&&b.hp<b.mh*.4&&b.med>0&&G.T-(b.healAt??-999)>10){useI(b,'h');if(b.use)b.healAt=G.T}else if(!nearby&&b.sh<35&&b.shd>0&&G.T-(b.shieldAt??-999)>8){useI(b,'s');if(b.use)b.shieldAt=G.T}}if(b.use)return;
 if(G.T-b.lh<1&&b.hp<85&&b.bc<=0&&b.wc<=0){build(b,b.la);b.bc=3+R()*3}
-if(b.th<=0){b.th=.25+R()*.2;let bt=0,bd=1e9;for(const p of G.P){if(p===b||!p.alive)continue;const d=Math.hypot(p.x-b.x,p.y-b.y);if(G.T>15&&d<bd&&d<(b.guns[b.cur].t?Math.min(650,GUNS[b.guns[b.cur].t].rg*.8):240)&&los(b,p)){bd=d;bt=p}}if(G.B){let bossTarget=null,bossD=1e9;for(const boss of G.B){if(!boss.alive)continue;const d=Math.hypot(boss.x-b.x,boss.y-b.y),range=Math.min(1180,Math.max(540,GUNS[b.guns[b.cur].t].rg));if(d<bossD&&d<range){bossTarget=boss;bossD=d}}if(bossTarget&&(!bt||bossD<bd*1.12||bossD<560)){bt=bossTarget;bd=bossD}}if(bt&&!b.tg)b.rx=.3+R()*.45;b.tg=bt;b.td=bd;
+if(b.th<=0){b.th=.25+R()*.2;let bt=0,bd=1e9;for(const p of G.P){if(p===b||!p.alive)continue;const d=Math.hypot(p.x-b.x,p.y-b.y);if(G.T>15&&d<bd&&d<(b.guns[b.cur].t?Math.min(650,GUNS[b.guns[b.cur].t].rg*.8):240)&&los(b,p)){bd=d;bt=p}}if(G.B){let bossTarget=null,bossD=1e9;for(const boss of G.B){if(!boss.alive)continue;const d=Math.hypot(boss.x-b.x,boss.y-b.y),range=Math.min(1180,Math.max(540,GUNS[b.guns[b.cur].t].rg));if(d<bossD&&d<range){bossTarget=boss;bossD=d}}if(bossTarget&&(!bt||bossD<bd*1.12||bossD<560)){bt=bossTarget;bd=bossD}}/* Keep a valid target unless a new one is meaningfully better. Re-picking
+   the nearest target every AI tick made bots snap between nearby opponents. */
+if(b.tg&&b.tg.alive){
+ const currentDistance=Math.hypot(b.tg.x-b.x,b.tg.y-b.y);
+ const currentWeaponRange=GUNS[b.guns[b.cur].t].rg;
+ const isBossTarget=(G.B||[]).includes(b.tg);
+ const currentRange=isBossTarget?Math.min(1180,Math.max(540,currentWeaponRange)):(b.guns[b.cur].t?Math.min(650,currentWeaponRange*.8):240);
+ if(currentDistance<currentRange&&los(b,b.tg)&&(!bt||currentDistance<=bd*1.18)){bt=b.tg;bd=currentDistance}
+}
+if(bt!==b.tg){b.rx=.3+R()*.45;b.bf=false;b.bt=.15}
+b.tg=bt;b.td=bd;
 let li=0,ld=1e9;const lim=b.botStyle==='looter'?650:b.guns.length<2?520:b.hp<60?500:260;for(const l of G.L){if(l.ok>G.T||(l.claimUntil>G.T&&l.claimant!==b))continue;const d=Math.hypot(l.x-b.x,l.y-b.y);if(d<ld&&d<lim&&want(b,l)){ld=d;li=l}}b.li=li;if(li){li.claimant=b;li.claimUntil=G.T+1.4}b.sx=0;b.sy=0;for(const p of G.P){if(p===b||!p.alive)continue;const dx=b.x-p.x,dy=b.y-p.y,d=Math.hypot(dx,dy);if(d<145&&d>1){b.sx+=dx/d*(145-d)/145;b.sy+=dy/d*(145-d)/145}}
 if(b.guns.length>1){let bi=0;b.guns.forEach((g,i)=>{if(GUNS[g.t].v>GUNS[b.guns[bi].t].v||g.a>0&&b.guns[bi].a<=0)bi=i});if(b.tg&&bi!=b.cur)swap(b,bi)}}
 let tx=0,ty=0,mvx=0,mvy=0;const safeX=Zn.shr||Zn.t<14?Zn.tx:Zn.x,safeY=Zn.shr||Zn.t<14?Zn.ty:Zn.y,safeR=Zn.shr||Zn.t<14?Zn.tr:Zn.r,out=Math.hypot(b.x-safeX,b.y-safeY)>safeR-70;
@@ -1654,7 +1676,7 @@ try{if(sdkReady&&CG&&CG.game&&typeof CG.game.loadingStop==='function')CG.game.lo
 /* ---------- ONLINE MULTIPLAYER ---------- */
 /* Replace this URL with the workers.dev URL printed by: npx wrangler deploy */
 const MP_WORKER_URL = "https://pixelroyal-multiplayer.pixelroyal-21513.workers.dev";
-let mpSocket = null, mpClientId = "", mpOpponentId = "", mpRoomCode = "", mpMode = "br", mpRemote = null, mpOnline = false, mpPrivate = false, mpHudStatus = null, mpLastStatePayload = "", mpLastStateAt = 0;
+let mpSocket = null, mpClientId = "", mpOpponentId = "", mpRoomCode = "", mpMode = "br", mpRemote = null, mpOnline = false, mpPrivate = false, mpHudStatus = null, mpLastStatePayload = "", mpLastStateAt = 0, mpMatchId = "", mpRoundId = 0;
 function mpSetStatus(message) {
   const quietSearch = /searching for (a player|an opponent)|bots (are|remain) active/i.test(String(message||''));
   const menuStatus = $("mpStatus");
@@ -1690,6 +1712,8 @@ function mpDisconnect() {
   mpRemote = null;
   mpLastStatePayload = "";
   mpLastStateAt = 0;
+  mpMatchId = "";
+  mpRoundId = 0;
 }
 function startOnline(mode) {
   mpDisconnect();
@@ -1819,15 +1843,25 @@ function mpHostStart() {
   mpSetLobbyStatus("Starting match…");
   mpSend({type:"start_game"});
 }
-function mpStartGameFromLobby(serverMode) {
-  // The server's start packet is authoritative so every party member starts
-  // the exact same selected mode, even if a lobby update arrived late.
+function mpStartGameFromLobby(serverMode, matchId, round) {
+  // Match identity and round are assigned by the room server, not guessed by each client.
+  mpMatchId = typeof matchId === "string" ? matchId : "";
+  mpRoundId = Number.isInteger(round) && round > 0 ? round : 1;
   const chosenMode = serverMode === "box" || serverMode === "br" ? serverMode : (mpMode === "box" ? "box" : "br");
   mpMode = chosenMode;
   selectedMode = chosenMode;
   $("mpLobby").classList.add("h");
   mpSetStatus("Party match started · " + (chosenMode === "box" ? "Box Fights" : "Battle Royale") + ".");
   play(chosenMode);
+}
+function mpApplyPartyBoxResult(packet) {
+  if (!packet || !G || !G.run || G.mode !== "box" || !mpPrivate || mpLobbyHost ||
+      packet.matchId !== mpMatchId || packet.round !== mpRoundId) return false;
+  // The Worker relays the host's score perspective; reverse it for the guest.
+  G.box.playerScore = Math.max(0, Math.min(5, Number(packet.botScore) || 0));
+  G.box.botScore = Math.max(0, Math.min(5, Number(packet.playerScore) || 0));
+  finishBoxMatch();
+  return true;
 }
 function mpLeaveLobby() {
   mpDisconnect();
@@ -1902,7 +1936,15 @@ function mpConnect(params) {
       mpLobbyPlayers = [];
       setTimeout(function(){ $("mpLobby").classList.add("h"); $("mn").classList.remove("h"); $("hud").classList.add("h"); }, 900);
     } else if (packet.type === "game_start") {
-      mpStartGameFromLobby(packet.mode);
+      mpStartGameFromLobby(packet.mode, packet.matchId, packet.round);
+    } else if (packet.type === "box_round_start") {
+      if (G && G.run && G.mode === "box" && mpPrivate && !mpLobbyHost && packet.matchId === mpMatchId && Number.isInteger(packet.round) && packet.round === mpRoundId + 1) {
+        mpRoundId = packet.round;
+        G.box.round = packet.round;
+        startBoxRound();
+      }
+    } else if (packet.type === "box_match_end") {
+      mpApplyPartyBoxResult(packet);
     } else if (packet.type === "player_left") {
       if (mpRemote && packet.playerId === mpRemote.mpId) {
         mpRemote.bot = 1;
@@ -1934,8 +1976,11 @@ function mpConnect(params) {
 }
 function mpEnsureRemote(id, name) {
   if (!G || !G.P || !G.u || !id || id === mpClientId) return null;
-  if (mpRemote && mpRemote.mpId === id) return mpRemote;
-  if (mpRemote && mpRemote.mpId && mpRemote.mpId !== id) mpRemote.alive = 0;
+  // startBoxRound replaces G.P, so a cached remote object can outlive the round
+  // while no longer belonging to the active simulation. Only reuse live members.
+  if (mpRemote && mpRemote.mpId === id && G.P.includes(mpRemote)) return mpRemote;
+  if (mpRemote && mpRemote.mpId && mpRemote.mpId !== id && G.P.includes(mpRemote)) mpRemote.alive = 0;
+  mpRemote = null;
   if (G.mode === "box") {
     const old = G.P.find(function (p) { return p !== G.u && p.bot; });
     if (old) G.P.splice(G.P.indexOf(old), 1);
@@ -1945,14 +1990,14 @@ function mpEnsureRemote(id, name) {
     }
   }
   const angle = R() * Math.PI * 2;
-  const x = G.mode === "box" ? C + 475 : C + Math.cos(angle) * Math.min(IR - 80, 360);
-  const y = G.mode === "box" ? C : C + Math.sin(angle) * Math.min(IR - 80, 360);
+  const x = G.mode === "box" ? C + (G.u.x < C ? 475 : -475) : C + Math.cos(angle) * Math.min(IR - 80, 360);
+  const y = G.mode === "box" ? G.u.y : C + Math.sin(angle) * Math.min(IR - 80, 360);
   const remote = mk(name || "Player", 0, x, y, PC[2]);
   remote.mpId = id;
   remote.mh = remote.hp = 100;
   remote.sh = 0;
   remote.sp = 150;
-  remote.ang = Math.PI;
+  remote.ang = G.mode === "box" ? (G.u.x < C ? Math.PI : 0) : Math.PI;
   remote.guns = [{ t: 0, a: 12, r: 0 }];
   remote.cur = 0;
   remote.k = 0;
@@ -1964,6 +2009,9 @@ function mpEnsureRemote(id, name) {
 }
 function mpApplyRemoteState(id, state) {
   if (!state || !G || !G.run) return;
+  // Defence in depth: ignore delayed state packets from a previous match or round.
+  if (state.matchId && state.matchId !== mpMatchId) return;
+  if (state.round != null && Number(state.round) !== mpRoundId) return;
   const remote = mpEnsureRemote(id, "Player");
   if (!remote) return;
   if (state.alive === 0 || state.alive === false) {
@@ -2011,6 +2059,7 @@ function mpSendState() {
   if (!mpOnline || !mpSocket || mpSocket.readyState !== WebSocket.OPEN || !G || !G.run || !G.u || (!mpPrivate && !mpRoomCode)) return;
   const p = G.u;
   const state = {
+    matchId: mpMatchId || undefined, round: mpRoundId || undefined,
     x: Math.round(p.x * 2) / 2, y: Math.round(p.y * 2) / 2, ang: Math.round(p.ang * 1000) / 1000, hp: Math.round(p.hp * 10) / 10, mh: Math.round(p.mh * 10) / 10, sh: Math.round(p.sh * 10) / 10, alive: p.alive ? 1 : 0,
     c: p.c, hat: p.hat || 0, k: p.k || 0, sp: p.sp, med: p.med || 0, shd: p.shd || 0, chug: p.chug || 0,
     cur: p.cur || 0, guns: (p.guns || []).map(function (g) { return { t: g.t, a: g.a, r: g.r || 0 }; }),
@@ -2021,7 +2070,7 @@ function mpSendState() {
   if (now - mpLastStateAt < 120) return;
   mpLastStatePayload = encoded;
   mpLastStateAt = now;
-  mpSend({ type: "state", state: state });
+  mpSend({ type: "state", matchId: mpMatchId || undefined, round: mpRoundId || undefined, state: state });
 }
 setInterval(mpSendState, 125);
 
@@ -2033,4 +2082,5 @@ setInterval(mpSendState, 125);
 <div id="pulseTrailer" aria-hidden="true" role="dialog" aria-label="PixelRoyale Season 1 Pulse cinematic trailer"><canvas id="pulseTrailerCanvas" aria-label="Animated PixelRoyale Season 1 trailer"></canvas><div id="pulseTrailerMeta">PIXELFORGE STUDIOS PRESENTS&nbsp; / &nbsp;SEASON 01</div><button id="pulseTrailerExit" type="button" onclick="closePulseTrailer()" aria-label="Exit trailer"><span>×</span><b>EXIT TRAILER</b></button><div id="pulseTrailerProgress" aria-hidden="true"><i></i></div></div>
 <script src="pulse-trailer.js"></script>
 <script src="game-upgrade.js"></script>
+<script src="quality-overhaul.js"></script>
 </body></html>

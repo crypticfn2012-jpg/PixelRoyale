@@ -29,6 +29,54 @@ function attachment(ws) {
   try { return ws.deserializeAttachment() || {}; } catch (_) { return {}; }
 }
 
+const bounded = (value, min, max, fallback = min) =>
+  Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
+
+function sanitizePlayerState(value) {
+  if (!value || typeof value !== "object" || !Number.isFinite(value.x) || !Number.isFinite(value.y)) return null;
+  const guns = Array.isArray(value.guns)
+    ? value.guns.slice(0, 3).filter((g) => g && Number.isInteger(g.t) && g.t >= 0 && g.t < 32)
+      .map((g) => ({ t: g.t, a: bounded(g.a, 0, 1000), r: bounded(g.r, 0, 4) }))
+    : [];
+  const walls = Array.isArray(value.walls)
+    ? value.walls.slice(0, 8).filter((w) => w && [w.x, w.y, w.w, w.h].every(Number.isFinite) && w.w > 0 && w.h > 0)
+      .map((w) => ({
+        x: bounded(w.x, -128, 3488), y: bounded(w.y, -128, 3488),
+        w: bounded(w.w, 1, 250), h: bounded(w.h, 1, 250),
+        hp: bounded(w.hp, 0, 250), ang: bounded(w.ang, -Math.PI * 2, Math.PI * 2)
+      }))
+    : [];
+  return {
+    matchId: typeof value.matchId === "string" ? value.matchId.slice(0, 80) : "",
+    round: Number.isInteger(value.round) ? bounded(value.round, 1, 5) : 0,
+    x: bounded(value.x, -128, 3488), y: bounded(value.y, -128, 3488),
+    ang: bounded(value.ang, -Math.PI * 2, Math.PI * 2),
+    hp: bounded(value.hp, 0, 200), mh: bounded(value.mh, 1, 200, 100),
+    sh: bounded(value.sh, 0, 100), alive: value.alive === 1 || value.alive === true ? 1 : 0,
+    c: typeof value.c === "string" ? value.c.slice(0, 24) : "#ffffff",
+    hat: bounded(value.hat, 0, 31), k: bounded(value.k, 0, 999),
+    sp: bounded(value.sp, 80, 240, 150), med: bounded(value.med, 0, 5),
+    shd: bounded(value.shd, 0, 5), chug: bounded(value.chug, 0, 2),
+    cur: bounded(value.cur, 0, Math.max(0, guns.length - 1)),
+    guns, walls
+  };
+}
+
+function sanitizeShots(value) {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, 12).filter((shot) =>
+    shot && [shot.x, shot.y, shot.vx, shot.vy].every(Number.isFinite)
+  ).map((shot) => ({
+    x: bounded(shot.x, -128, 3488), y: bounded(shot.y, -128, 3488),
+    vx: bounded(shot.vx, -2500, 2500), vy: bounded(shot.vy, -2500, 2500),
+    l: bounded(shot.l, 0.01, 3, 0.5), d: bounded(shot.d, 0, 150),
+    c: typeof shot.c === "string" ? shot.c.slice(0, 24) : "#ffffff",
+    knock: bounded(shot.knock, 0, 150),
+    perk: typeof shot.perk === "string" ? shot.perk.slice(0, 24) : "",
+    weapon: bounded(shot.weapon, 0, 31)
+  }));
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -142,7 +190,9 @@ export class MyDurableObject extends DurableObject {
     const room = await this.ctx.storage.get("room:" + roomCode);
     if (!room) return json({ error: "Room not found. Check the code." }, 404);
     const sockets = this.roomSockets(roomCode);
-    if (sockets.length >= MAX_ROOM_PLAYERS) return json({ error: "This room is full." }, 409);
+    if (room.status === "playing") return json({ error: "This match has already started." }, 409);
+    const roomCapacity = room.mode === "box" ? 2 : MAX_ROOM_PLAYERS;
+    if (sockets.length >= roomCapacity) return json({ error: room.mode === "box" ? "This 1v1 room already has two players." : "This room is full." }, 409);
     const clientId = crypto.randomUUID();
     const isHost = !room.hostClientId;
     if (isHost) {
@@ -201,48 +251,112 @@ export class MyDurableObject extends DurableObject {
     }
     if (data?.type === "start_game") {
       if (!a.host) { send(ws, { type: "error", message: "Only the host can start this match." }); return; }
+      const peers = this.roomSockets(a.roomCode);
+      if (peers.length < 2) { send(ws, { type: "error", message: "At least two players are required to start." }); return; }
       const room = await this.ctx.storage.get("room:" + a.roomCode);
       if (!room || !MODES.has(room.mode)) { send(ws, { type: "error", message: "Could not start the match." }); return; }
-      for (const peer of this.roomSockets(a.roomCode)) {
+      if (room.mode === "box" && peers.length !== 2) { send(ws, { type: "error", message: "Box Fights party matches require exactly two players." }); return; }
+      if (room.status === "playing") { send(ws, { type: "error", message: "This room already has an active match." }); return; }
+      room.matchId = crypto.randomUUID();
+      room.round = 1;
+      room.status = "playing";
+      await this.ctx.storage.put("room:" + a.roomCode, room);
+      for (const peer of peers) {
         const peerData = attachment(peer);
         peerData.mode = room.mode;
+        peerData.matchId = room.matchId;
+        peerData.round = 1;
         peer.serializeAttachment(peerData);
-        send(peer, { type: "game_start", room: a.roomCode, mode: room.mode });
+        send(peer, { type: "game_start", room: a.roomCode, mode: room.mode, matchId: room.matchId, round: 1 });
+      }
+      return;
+    }
+    if (data?.type === "box_round_start") {
+      if (!a.host) { send(ws, { type: "error", message: "Only the party host can advance a round." }); return; }
+      const room = await this.ctx.storage.get("room:" + a.roomCode);
+      const nextRound = Number(data.round);
+      if (!room || room.mode !== "box" || room.status !== "playing" || data.matchId !== room.matchId ||
+          !Number.isInteger(nextRound) || nextRound !== (room.round || 1) + 1 || nextRound > 5) {
+        send(ws, { type: "error", message: "That round transition is stale or invalid." });
+        return;
+      }
+      room.round = nextRound;
+      await this.ctx.storage.put("room:" + a.roomCode, room);
+      for (const peer of this.roomSockets(a.roomCode)) {
+        const peerData = attachment(peer);
+        peerData.round = nextRound;
+        peer.serializeAttachment(peerData);
+        send(peer, { type: "box_round_start", matchId: room.matchId, round: nextRound });
+      }
+      return;
+    }
+    if (data?.type === "box_match_end") {
+      if (!a.host) { send(ws, { type: "error", message: "Only the party host can finish this match." }); return; }
+      const room = await this.ctx.storage.get("room:" + a.roomCode);
+      const playerScore = Number(data.playerScore);
+      const botScore = Number(data.botScore);
+      if (!room || room.mode !== "box" || room.status !== "playing" || data.matchId !== room.matchId ||
+          Number(data.round) !== (room.round || 1) ||
+          !Number.isInteger(playerScore) || !Number.isInteger(botScore) ||
+          playerScore < 0 || playerScore > 5 || botScore < 0 || botScore > 5 ||
+          Math.max(playerScore, botScore) !== 5 || playerScore === botScore) {
+        send(ws, { type: "error", message: "That match result is stale or invalid." });
+        return;
+      }
+      room.status = "finished";
+      room.playerScore = playerScore;
+      room.botScore = botScore;
+      await this.ctx.storage.put("room:" + a.roomCode, room);
+      for (const peer of this.roomSockets(a.roomCode)) {
+        if (peer !== ws) send(peer, { type: "box_match_end", matchId: room.matchId, round: room.round, playerScore, botScore });
       }
       return;
     }
     if (!["state", "shots", "build"].includes(data?.type)) return;
+    // New clients carry a server-issued match/round token. Drop late packets from old rounds.
+    if (a.matchId && (data.matchId !== a.matchId || Number(data.round) !== (a.round || 1))) return;
     if (data.type === "state") {
+      const safeState = sanitizePlayerState(data.state);
+      if (!safeState) return;
+      // Use the room attachment's server-issued identity, never client-supplied nested metadata.
+      data = { ...data, state: { ...safeState, matchId: a.matchId || "", round: a.round || 0 } };
       const now = Date.now();
       if (now - (a.lastStateAt || 0) < 65) return;
       a.lastStateAt = now;
       ws.serializeAttachment(a);
-    }
+    } else if (data.type === "shots") {
+      const safeShots = sanitizeShots(data.shots);
+      if (!safeShots.length) return;
+      data = { ...data, shots: safeShots };
     const packet = { ...data, from: a.clientId };
     for (const peer of this.roomSockets(a.roomCode)) {
       if (peer !== ws) send(peer, packet);
     }
   }
 
-  webSocketClose(ws, code, reason) { this.removeSocket(ws); }
-  webSocketError(ws, error) { this.removeSocket(ws); }
-  removeSocket(ws) {
+  webSocketClose(ws, code, reason) { return this.removeSocket(ws); }
+  webSocketError(ws, error) { return this.removeSocket(ws); }
+  async removeSocket(ws) {
     const a = attachment(ws);
     if (!a.roomCode || a.status !== "room") return;
     const roomCode = a.roomCode;
     const remaining = this.roomSockets(roomCode).filter((peer) => peer !== ws);
     for (const peer of remaining) send(peer, { type: "player_left", playerId: a.clientId });
-    const room = this.ctx.storage.get("room:" + roomCode);
+    if (!remaining.length) {
+      await this.ctx.storage.delete("room:" + roomCode);
+      return;
+    }
     if (a.host && remaining.length) {
       const next = remaining[0];
       const nextData = attachment(next);
       nextData.host = true;
       next.serializeAttachment(nextData);
+      const saved = await this.ctx.storage.get("room:" + roomCode);
+      if (saved) {
+        saved.hostClientId = nextData.clientId;
+        await this.ctx.storage.put("room:" + roomCode, saved);
+      }
       send(next, { type: "host_changed", playerId: nextData.clientId });
-      const currentRoom = this.ctx.storage.get("room:" + roomCode);
-      Promise.resolve(currentRoom).then((saved) => {
-        if (saved) { saved.hostClientId = nextData.clientId; return this.ctx.storage.put("room:" + roomCode, saved); }
-      }).catch(() => {});
     }
     const players = remaining.map((peer) => ({ playerId: attachment(peer).clientId }));
     for (const peer of remaining) send(peer, { type: "lobby_update", players });
