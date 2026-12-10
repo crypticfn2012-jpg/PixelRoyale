@@ -32,6 +32,7 @@ The build first copies the website, scripts, styles, images, and OG mode into `d
 ## Network-dependent features
 
 - Multiplayer still requires the PixelRoyale multiplayer Worker and an internet connection.
+- For the updated Box Fights round synchronisation, deploy `multiplayer/src/index.js` from the same branch to the existing Worker and use matching updated browser/desktop game code on both players. The Worker source is not deployed automatically by the desktop build.
 - CrazyGames login and platform-only APIs are unavailable in the itch.io desktop build. Desktop progress saves locally.
 - Windows may show an unknown-publisher SmartScreen warning because the EXE is not code-signed.
 
