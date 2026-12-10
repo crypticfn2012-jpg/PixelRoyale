@@ -176,6 +176,10 @@ const mapWrapperAt = qualityLayer.indexOf("buildMap=function(){originalBuildMap(
 assert.ok(mapWrapperAt >= 0 && qualityLayer.indexOf("polishMap();", mapWrapperAt) > mapWrapperAt, "the first generated map must receive the polish pass");
 assert.match(worker, /room\.status === "playing".*already in a match/, "late joiners must not enter a live party match");
 assert.match(html, /room\.status === "playing"\) throw new Error\("This room is already in a match\."/ , "the client must explain why an active-room invite cannot be joined");
+const playAgainAt = html.indexOf("function playAgain()");
+const privateReplayAt = html.indexOf("mpShowLobby(mpLobbyHost)", playAgainAt);
+const publicReplayAt = html.indexOf("mpDisconnect();", playAgainAt);
+assert.ok(playAgainAt >= 0 && privateReplayAt > playAgainAt && publicReplayAt > privateReplayAt, "multiplayer replay must route private rooms to lobby and public matches back to matchmaking");
 assert.match(worker, /saved\.hostClientId = null/, "an empty room must release its disconnected host assignment");
 
 console.log("Party 1v1 regression tests passed: stale remote recreation, mirrored spawns, host-only round advance, swept build collision, smoothed bot knockback, guest score inversion and Worker round validation.");
