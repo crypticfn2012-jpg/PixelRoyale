@@ -134,6 +134,8 @@ function polishMap(){
 }
 const originalBuildMap=buildMap;
 buildMap=function(){originalBuildMap();polishMap()};
+/* The initial map is built by the boot routine before this extension script loads. */
+polishMap();
 
 /* Keep the renderer in sync when a portal resizes the iframe without a full window resize. */
 if(typeof onGameViewportResize==="function"){
