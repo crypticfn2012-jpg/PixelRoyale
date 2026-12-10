@@ -288,6 +288,10 @@ export class MyDurableObject extends DurableObject {
     const roomCode = a.roomCode;
     const remaining = this.roomSockets(roomCode).filter((peer) => peer !== ws);
     for (const peer of remaining) send(peer, { type: "player_left", playerId: a.clientId });
+    if (!remaining.length) {
+      await this.ctx.storage.delete("room:" + roomCode);
+      return;
+    }
     if (a.host && remaining.length) {
       const next = remaining[0];
       const nextData = attachment(next);
