@@ -26,6 +26,7 @@
 5. **Guest score orientation.** Box Fights scores are local-player-relative, so the guest must invert the host's final score packet. The guest result handler now performs that inversion.
 6. **High-speed collision tunnelling.** The shared movement helper previously checked only the final X/Y destination. Large knockback steps could cross a thin build wall. Movement now subdivides large displacements into short collision-checked steps.
 7. **Room lifecycle edge cases.** Duplicate match starts are rejected, late joins into an active match are rejected, host promotion updates stored room ownership, and an empty room releases its previous host assignment.
+8. **Initial map extension timing.** The main boot routine creates the map before `quality-overhaul.js` is loaded. The extension previously wrapped future `buildMap()` calls but never polished the already-created first map. The extension now applies its polish pass once to the initial map and retains the wrapper for later rebuilds.
 
 Automated regression checks exercise the stale remote reset, both spawn orientations, host-only round progression, guest score inversion, high-speed build-wall collision and Worker protocol guards.
 
