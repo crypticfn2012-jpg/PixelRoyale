@@ -120,6 +120,9 @@ function roundHarness(isHost, score = 0) {
   assert.equal(finished, 1, "stale results must not finish the match");
 }
 
+assert.match(worker, /room\.mode === "box" \? 2 : MAX_ROOM_PLAYERS/, "Box Fights private rooms must be capped at exactly two players");
+assert.match(worker, /room\.status === "playing".*already started/s, "new players must not join an active match");
+assert.match(worker, /room\.mode === "box" && peers\.length !== 2/, "the Worker must refuse to start Box Fights with anything other than two players");
 assert.match(worker, /room\.matchId = crypto\.randomUUID\(\)/, "the Worker must issue a unique match ID");
 assert.match(worker, /data\?\.type === "box_round_start"/, "the Worker must accept host round transitions");
 assert.match(worker, /nextRound !== \(room\.round \|\| 1\) \+ 1/, "the Worker must reject skipped or stale rounds");
