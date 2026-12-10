@@ -248,3 +248,21 @@ canvas#g{
     max-height:calc(100dvh - 166px - var(--pr-safe-top,0px) - var(--pr-safe-bottom,0px));
   }
 }
+
+
+/* Final lobby spacing: keep the mode picker fully below the top navigation row. */
+#mn #modeSelect{
+  top:calc(146px + var(--pr-safe-top,0px));
+  bottom:calc(16px + var(--pr-safe-bottom,0px));
+  max-height:calc(100dvh - 178px - var(--pr-safe-top,0px) - var(--pr-safe-bottom,0px));
+  min-height:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+}
+@media(max-height:520px){
+  #mn #modeSelect{
+    top:calc(146px + var(--pr-safe-top,0px));
+    bottom:calc(10px + var(--pr-safe-bottom,0px));
+    max-height:calc(100dvh - 156px - var(--pr-safe-top,0px) - var(--pr-safe-bottom,0px));
+  }
+}
