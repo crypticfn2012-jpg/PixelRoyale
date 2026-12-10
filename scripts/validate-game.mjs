@@ -25,8 +25,8 @@ try {
   }
   for (const page of ["index.html", "og/index.html"]) {
     const html = readFileSync(join(root, page), "utf8");
-    const inlineScripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi)]
-      .filter((match) => !/\\bsrc\\s*=/.test(match[1]) && match[2].trim());
+    const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)]
+      .filter((match) => !/\bsrc\s*=/.test(match[1]) && match[2].trim());
     for (let i = 0; i < inlineScripts.length; i++) {
       const file = join(temp, page.replace(/[^a-z0-9]/gi, "-") + "-inline-" + i + ".js");
       writeFileSync(file, inlineScripts[i][2]);
