@@ -230,7 +230,7 @@ export class MyDurableObject extends DurableObject {
       if (!room || room.mode !== "box" || room.status !== "playing" || data.matchId !== room.matchId ||
           !Number.isInteger(nextRound) || nextRound !== (room.round || 1) + 1 || nextRound > 5 ||
           !Number.isInteger(hostScore) || !Number.isInteger(guestScore) || hostScore < 0 || guestScore < 0 ||
-          hostScore >= 5 || guestScore >= 5 || hostScore + guestScore !== nextRound - 1) {
+          hostScore >= 5 || guestScore >= 5 || hostScore + guestScore !== nextRound - 1 || nextRound > 9) {
         send(ws, { type: "error", message: "That round transition is stale or invalid." });
         return;
       }
@@ -247,8 +247,11 @@ export class MyDurableObject extends DurableObject {
     if (data?.type === "box_match_end") {
       if (!a.host) { send(ws, { type: "error", message: "Only the party host can finish this match." }); return; }
       const room = await this.ctx.storage.get("room:" + a.roomCode);
+      const hostScore = Number(data.playerScore), guestScore = Number(data.botScore);
       if (!room || room.mode !== "box" || room.status !== "playing" || data.matchId !== room.matchId ||
-          Number(data.round) !== (room.round || 1)) {
+          Number(data.round) !== (room.round || 1) || !Number.isInteger(hostScore) || !Number.isInteger(guestScore) ||
+          hostScore < 0 || guestScore < 0 || hostScore > 5 || guestScore > 5 ||
+          Math.max(hostScore, guestScore) !== 5 || hostScore + guestScore !== (room.round || 1)) {
         send(ws, { type: "error", message: "That match result is stale or invalid." });
         return;
       }
