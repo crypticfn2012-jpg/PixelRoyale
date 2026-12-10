@@ -924,7 +924,7 @@ h1 span{color:#edf3fc;text-shadow:none;letter-spacing:.13em;font-size:.72em;marg
 <text x="250" y="252" text-anchor="middle" font-family="Arial,sans-serif" font-size="43" font-weight="900" fill="#f7f9ff">PIXEL<tspan fill="#0789ff">FORGE</tspan></text><path d="M48 279h57m290 0h57" stroke="#0789ff" stroke-width="4"/><text x="250" y="286" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="13" fill="#f7f9ff">STUDIOS</text></svg>
 <div class="boot-track"><div id="bootBar"></div></div><div class="boot-caption" id="bootCaption">Preparing your battle</div></div></div>
 <div id="mn" class="s h"><div id="pf" role="button" tabindex="0" aria-label="Sign in with CrazyGames"><img id="av" alt=""><div><b id="un">GUEST</b><small id="us">Sign in to sync progress</small><small id="lvlBadge">LVL 1 · ROOKIE</small></div><span id="loginBadge">SIGN IN</span></div>
-<div id="top"><div id="cn"></div><button class="b g sm" id="mu">SOUND ON</button></div>
+<div id="top"><div id="cn"></div></div>
  <button id="pulseNewsToggle" class="pulse-news-toggle" onclick="togglePulseNews(true)" aria-haspopup="dialog" aria-controls="pulseNewsPanel"><span class="pulse-news-dot"></span> SEASON 1 NEWS <b>↗</b></button>
  <section id="pulseNewsPanel" class="pulse-news-panel h" role="dialog" aria-modal="false" aria-labelledby="pulseNewsTitle"><button class="pulse-news-close" onclick="togglePulseNews(false)" aria-label="Close news">×</button><div class="pulse-news-kicker" id="pulseNewsEyebrow">PIXELROYALE // SEASON 01</div><h2 id="pulseNewsTitle">PULSE</h2><p id="pulseNewsIntro"></p><div id="pulseNewsBody"></div><small id="pulseNewsFooter"></small><button class="pulse-trailer-launch" onclick="watchPulseTrailer()" type="button"><span class="trailer-play-mark">▶</span><span><b>WATCH TRAILER</b><small>35 SECONDS · SEASON 1: PULSE</small></span><span class="trailer-launch-arrow">↗</span></button></section>
 <img id="gameLogo" src="PixelRoyale.svg" alt="PixelRoyale" /><canvas id="pvm" width="220" height="220"></canvas>
@@ -1597,7 +1597,7 @@ function rs(){if(!G)return;G.paused=0;$('pz').classList.add('h');last=performanc
 function qt(){G.run=0;G.over=1;G.paused=0;$('pz').classList.add('h');gp(0);menu()}
 // ---------- MENUS ----------
 const cl=()=>$('pl').classList.add('h');
-function ui(){const menuHint=$('menuHint');if(menuHint)menuHint.innerHTML=MOB?'Left stick to move · Right stick to aim · Hold FIRE to shoot<br>Build, edit, reload and switch using the touch buttons.':'WASD move · Mouse aim &amp; shoot · F build wall · E edit wall · H medkit · J shield · 1–3 swap · ESC pause<br>Pick a mode above and jump into the fight.';const rewardsLabel=$('brw').querySelector('.menu-label');if(rewardsLabel)rewardsLabel.textContent='REWARDS'+((S.claimed<RW.length&&S.play>=RW[S.claimed][0]*60)||S.dd!=(Date.now()/864e5|0)?' •':'');$('cn').innerHTML='<i class="co"></i>'+S.coins;$('mu').textContent=sndOn?'SOUND ON':'SOUND OFF';
+function ui(){const menuHint=$('menuHint');if(menuHint)menuHint.innerHTML=MOB?'Left stick to move · Right stick to aim · Hold FIRE to shoot<br>Build, edit, reload and switch using the touch buttons.':'WASD move · Mouse aim &amp; shoot · F build wall · E edit wall · H medkit · J shield · 1–3 swap · ESC pause<br>Pick a mode above and jump into the fight.';const rewardsLabel=$('brw').querySelector('.menu-label');if(rewardsLabel)rewardsLabel.textContent='REWARDS'+((S.claimed<RW.length&&S.play>=RW[S.claimed][0]*60)||S.dd!=(Date.now()/864e5|0)?' •':'');$('cn').innerHTML='<i class="co"></i>'+S.coins;
 const can=!!(sdkReady&&CG&&CG.environment!=='disabled'&&CG.user&&CG.user.isUserAccountAvailable);$('un').textContent=user?user.username:'GUEST';$('us').textContent=user?'Progress synced with CrazyGames':can?'Sign in to sync progress across devices':'Saved on this device';$('loginBadge').textContent=user?'SYNCED':can?'SIGN IN':'LOCAL';$('pf').setAttribute('aria-label',user?'CrazyGames account connected':can?'Sign in with CrazyGames to sync progress':'Progress saved on this device');$('pf').style.cursor=user||!can?'default':'pointer';
 const a=$('av'),u=user&&user.profilePictureUrl||'';if(a.dataset.s!==u){a.dataset.s=u;if(u)a.src=u}a.style.display=u?'block':'none';if(window.PixelProgress)window.PixelProgress.refreshMenu()}
 const login=async()=>{if(!sdkReady||!CG||!CG.user||!CG.user.isUserAccountAvailable||user)return;save();try{user=await CG.user.showAuthPrompt();if(!user&&typeof CG.user.getUser==='function')user=await CG.user.getUser();loadS();save();ui()}catch(e){try{if(typeof CG.user.getUser==='function')user=await CG.user.getUser()}catch(_){}ui()}};
@@ -1617,7 +1617,7 @@ function setGameSetting(name,value){
  if(name==='volume'){S.settings.volume=Math.max(0,Math.min(100,Number(value)||0));const o=$('volumeValue');if(o)o.textContent=S.settings.volume+'%'}
  else if(name==='graphicsQuality'){applyGraphicsQuality(value);return}
  else S.settings[name]=!!value;
- if(name==='sound'){sndOn=!!S.settings.sound;const button=$('mu');if(button)button.textContent=sndOn?'SOUND ON':'SOUND OFF'}
+ if(name==='sound'){sndOn=!!S.settings.sound;}
  save();
 }
 function resetGameSettings(){S.settings={...DEFAULT_GAME_SETTINGS,controls:{...DEFAULT_GAME_SETTINGS.controls}};sndOn=true;save();pn('settings')}
@@ -1663,7 +1663,7 @@ h.querySelectorAll('canvas.pv').forEach(c=>{const g=c.getContext('2d'),k=c.datas
 const eq=i=>{S[CO[cs][3]]=i;save();pn('shop')},by=i=>{const c=CO[cs],p=c[1][i][2];if(S.coins>=p){S.coins-=p;S[c[2]][i]=1;S[c[3]]=i;save();ui();pn('shop')}},bu=i=>{const c=(S.up[i]+1)*120;if(S.coins>=c){S.coins-=c;S.up[i]++;save();ui();pn('up')}},
 dl=()=>{const td=Date.now()/864e5|0;if(S.dd==td)return;S.streak=S.dd==td-1?S.streak+1:1;S.dd=td;S.coins+=100+50*Math.min(S.streak-1,6);save();ui();pn('rw');snd(880,.2,'triangle')},
 cr=i=>{const r=RW[i];if(S.play>=r[0]*60&&i==S.claimed){S.coins+=r[1];if(r[2])S[CO[r[2]][2]][r[3]]=1;S.claimed++;save();ui();pn('rw');snd(880,.2,'triangle')}},ra=()=>ad('rewarded').then(ok=>{if(ok){S.coins+=100;save();ui();pn('shop')}else if(window.PixelProgress)window.PixelProgress.notify('No reward was granted. Ads may be unavailable or on cooldown.',false)});
-$('mu').onclick=()=>{sndOn=!sndOn;S.settings.sound=sndOn;save();ui()};
+
 $('pf').onclick=login;$('pf').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();login()}});
 // ---------- BOOT ----------
 (async()=>{const bar=$('bootBar'),caption=$('bootCaption'),t0=performance.now();let pr=0;const iv=setInterval(()=>{pr=Math.min(90,pr+3);bar.style.width=pr+'%';caption.textContent=pr<30?'Loading the island':pr<65?'Preparing combat':'Almost ready'},60);
