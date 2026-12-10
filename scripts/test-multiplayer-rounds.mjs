@@ -159,7 +159,10 @@ assert.match(worker, /host: true, matchId, round: 1/, "the public match creator 
 const publicResetAt = html.indexOf('if (!mpPrivate && G && G.run && G.mode === "box" && G.box) {');
 assert.ok(publicResetAt >= 0 && html.indexOf("startBoxRound();", publicResetAt) > publicResetAt, "public Box Fights must reset to the server-issued first round when paired");
 assert.match(html, /if \(mpLobbyHost && G && G\.mode === "box" && G\.box && G\.box\.roundEndedAt != null\) G\.box\.transitioning = false/, "a promoted host must resume a pending round transition");
-assert.match(html, /if \(G && G\.run\) \{[\\s\\S]*?mpSetStatus\(mpLobbyHost \? "The previous host left/, "host promotion during a live match must not reopen the lobby");
+const hostChangedAt = html.indexOf('packet.type === "host_changed"');
+const liveHostStatusAt = html.indexOf('mpSetStatus(mpLobbyHost ? "The previous host left', hostChangedAt);
+const hostLobbyShowAt = html.indexOf("mpShowLobby(mpLobbyHost)", hostChangedAt);
+assert.ok(hostChangedAt >= 0 && liveHostStatusAt > hostChangedAt && hostLobbyShowAt > liveHostStatusAt, "host promotion must handle an active match before the lobby-only branch");
 assert.match(worker, /data\?\.type === "box_round_start"/, "the Worker must accept host round transitions");
 assert.match(worker, /nextRound !== \(room\.round \|\| 1\) \+ 1/, "the Worker must reject skipped or stale rounds");
 assert.match(worker, /nextRound > 9/, "the Worker must allow a deciding ninth round in first-to-five");
