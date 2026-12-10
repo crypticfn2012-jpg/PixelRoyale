@@ -16,11 +16,13 @@ This desktop build packages a **local copy of the complete game** inside the EXE
 
 The build first copies the website, scripts, styles, images, and OG mode into `desktop/game`, then packages that local copy into Electron. The app serves those files from a local HTTP address rather than opening them with `file://`, so browser origin, storage, and embedded-page behaviour work normally.
 
-**Output:** `desktop\dist\PixelRoyale-Portable-1.0.4.exe`
+**Output:** `desktop\dist\PixelRoyale-Portable-1.0.5.exe`
 
 ## Desktop features
 
 - Local bundled game files; no GitHub Pages request is needed to launch.
+- Responsive layout layer shared with the CrazyGames browser build.
+- Cross-play uses the same multiplayer Worker and private-room codes as browser players.
 - Windows 11 exclusive skin.
 - Persistent desktop save profile.
 - Fullscreen toggle with F11.
@@ -30,7 +32,8 @@ The build first copies the website, scripts, styles, images, and OG mode into `d
 ## Network-dependent features
 
 - Multiplayer still requires the PixelRoyale multiplayer Worker and an internet connection.
+- For the updated Box Fights round synchronisation, deploy `multiplayer/src/index.js` from the same branch to the existing Worker and use matching updated browser/desktop game code on both players. The Worker source is not deployed automatically by the desktop build.
 - CrazyGames login and platform-only APIs are unavailable in the itch.io desktop build. Desktop progress saves locally.
 - Windows may show an unknown-publisher SmartScreen warning because the EXE is not code-signed.
 
-Upload only `PixelRoyale-Portable-1.0.4.exe` to itch.io. Do not upload `node_modules` or the temporary `game` staging folder.
+Upload only `PixelRoyale-Portable-1.0.5.exe` to itch.io. Do not upload `node_modules` or the temporary `game` staging folder.
