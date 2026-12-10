@@ -22,6 +22,7 @@ function extractFunction(source, name) {
 
 const ensureRemoteSource = extractFunction(html, "mpEnsureRemote");
 const advanceRoundSource = extractFunction(html, "advanceBoxRound");
+const moveSource = extractFunction(html, "mv");
 
 function remoteHarness(localX) {
   const user = { x: localX, y: 1680, alive: 1 };
@@ -84,9 +85,23 @@ function roundHarness(isHost, score = 0) {
   assert.equal(winner.sent[0].type, "box_match_end");
 }
 
+
+{
+  const wall = { x: 50, y: -30, w: 14, h: 60 };
+  const context = {
+    G: { mode: "box", W: [wall] },
+    C: 0,
+    IR: 1000,
+    hit: (x, y, radius) => x > wall.x - radius && x < wall.x + wall.w + radius &&
+      y > wall.y - radius && y < wall.y + wall.h + radius
+  };
+  vm.runInNewContext(moveSource + "\nthis.player = {x: 0, y: 0}; mv(this.player, 120, 0);", context);
+  assert.ok(context.player.x < wall.x - 13, "large knockback must not tunnel through a build wall");
+}
+
 assert.match(worker, /room\.matchId = crypto\.randomUUID\(\)/, "the Worker must issue a unique match ID");
 assert.match(worker, /data\?\.type === "box_round_start"/, "the Worker must accept host round transitions");
 assert.match(worker, /nextRound !== \(room\.round \|\| 1\) \+ 1/, "the Worker must reject skipped or stale rounds");
 assert.match(worker, /peerData\.round = nextRound/, "the Worker must advance every party member together");
 
-console.log("Party 1v1 regression tests passed: stale remote recreation, mirrored spawns, host-only round advance and Worker round validation.");
+console.log("Party 1v1 regression tests passed: stale remote recreation, mirrored spawns, host-only round advance, swept build collision and Worker round validation.");
