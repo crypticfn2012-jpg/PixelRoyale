@@ -309,3 +309,35 @@ canvas#g{
     gap:6px;
   }
 }
+
+/* Expanded mode picker: keep the open list inside its own lower-right panel.
+   The collapsed selector keeps its original footprint; expanding never pushes
+   the lobby navigation or grows over the header. */
+#mn #modeSelect.expanded{
+  position:absolute;
+  top:auto !important;
+  right:calc(26px + env(safe-area-inset-right,0px));
+  bottom:calc(20px + env(safe-area-inset-bottom,0px)) !important;
+  left:auto;
+  max-height:calc(100dvh - 230px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  min-height:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+  align-content:start;
+}
+#mn #modeSelect.expanded .mode-picker{min-height:0}
+@media(max-width:760px){
+  #mn #modeSelect.expanded{
+    right:8px;
+    bottom:calc(10px + env(safe-area-inset-bottom,0px)) !important;
+    width:min(370px,calc(100vw - 16px));
+    max-height:calc(100dvh - 190px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  }
+}
+@media(max-height:520px){
+  #mn #modeSelect.expanded{
+    max-height:calc(100dvh - 116px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  }
+}
