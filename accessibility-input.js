@@ -1,0 +1,224 @@
+/* PixelRoyale accessibility and unified input layer.
+   This module intentionally routes device input into the existing game loop;
+   it does not change multiplayer packets or server-authoritative state. */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const identity = [1,0,0, 0,1,0, 0,0,1];
+  const visionMatrices = {
+    protanopia:[.567,.433,0,.558,.442,0,0,.242,.758],
+    deuteranopia:[.625,.375,0,.7,.3,0,0,.3,.7],
+    tritanopia:[.95,.05,0,0,.433,.567,0,.475,.525]
+  };
+  const profiles = {
+    normal:{label:'Normal vision / Disabled',matrix:identity},
+    protanopia:{label:'Protanopia',matrix:visionMatrices.protanopia},
+    protanomaly:{label:'Protanomaly',matrix:visionMatrices.protanopia,factor:.5},
+    deuteranopia:{label:'Deuteranopia',matrix:visionMatrices.deuteranopia},
+    deuteranomaly:{label:'Deuteranomaly',matrix:visionMatrices.deuteranopia,factor:.5},
+    tritanopia:{label:'Tritanopia',matrix:visionMatrices.tritanopia},
+    tritanomaly:{label:'Tritanomaly',matrix:visionMatrices.tritanopia,factor:.5}
+  };
+  const defaults = {
+    colorblindProfile:'normal',colorblindIntensity:100,
+    controller:{deadzone:0.16,sensitivity:1,adsMultiplier:.65,horizontal:1,vertical:1,invertX:false,invertY:false,aimSmoothing:.18,vibration:true,vibrationIntensity:.55,buttonMap:{}},
+    mobile:{buttonScale:1,buttonOpacity:.92,joystickScale:1}
+  };
+  Object.assign(DEFAULT_GAME_SETTINGS, defaults);
+  S.settings = Object.assign({}, defaults, S.settings || {});
+  S.settings.controller = Object.assign({}, defaults.controller, S.settings.controller || {});
+  S.settings.mobile = Object.assign({}, defaults.mobile, S.settings.mobile || {});
+  S.settings.controller.buttonMap = Object.assign({}, S.settings.controller.buttonMap || {});
+
+  const svgNS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(svgNS,'svg');
+  svg.setAttribute('aria-hidden','true');
+  svg.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+  const filter=document.createElementNS(svgNS,'filter');
+  filter.setAttribute('id','prVisionFilter');
+  filter.setAttribute('color-interpolation-filters','sRGB');
+  const matrix=document.createElementNS(svgNS,'feColorMatrix');
+  matrix.setAttribute('type','matrix');
+  filter.appendChild(matrix);svg.appendChild(filter);document.body.appendChild(svg);
+  const css=document.createElement('style');
+  css.textContent=`
+    canvas#g,#mm{filter:url(#prVisionFilter)}
+    :root{--pr-health:#45d879;--pr-shield:#42bfff;--pr-enemy:#ff626d;--pr-team:#48e4cb;--pr-build:#55baff;--pr-crosshair:#fff}
+    .hp i{background:linear-gradient(#9bf2b5,var(--pr-health))!important}
+    .sh i{background:linear-gradient(#a7e8ff,var(--pr-shield))!important}
+    #prInputToast{position:fixed;z-index:80;top:calc(58px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:8px 13px;background:#101c30ed;border:1px solid #4b668a;border-radius:8px;color:#edf5ff;font:800 11px system-ui;pointer-events:none;opacity:0;transition:opacity .18s}
+    #prInputToast.show{opacity:1}
+    #mb.pr-touch-layout{width:min(310px,46vw);grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+    #mb.pr-touch-layout .b{opacity:var(--pr-touch-opacity,.92);transform:scale(var(--pr-touch-scale,1));transform-origin:center}
+    #mb.pr-touch-layout #bf{grid-column:1/-1}
+    .pr-preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0;padding:10px;background:#091426;border:1px solid #30445f;border-radius:10px}
+    .pr-swatch{min-width:0;padding:8px 5px;border-radius:7px;text-align:center;font-size:10px;font-weight:900;color:#07111e;text-shadow:none}
+    .pr-swatch small{display:block;color:#102033;font-size:9px}
+    .pr-settings-nav{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+    .pr-settings-nav a{color:#ffd39b;background:#0b1628;border:1px solid #344a68;border-radius:7px;padding:7px 9px;text-decoration:none;font-size:10px;font-weight:900}
+    .pr-settings-nav a:focus,.pr-settings-nav a:hover{border-color:#ffb451}
+    @media(max-width:600px){#mb.pr-touch-layout{width:min(300px,55vw)}.pr-preview{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  `;
+  document.head.appendChild(css);
+
+  function applyVision(){
+    const q=S.settings,profile=profiles[q.colorblindProfile]||profiles.normal;
+    const strength=clamp((Number(q.colorblindIntensity)||0)/100*(profile.factor||1),0,1);
+    const m=identity.map((v,i)=>v+(profile.matrix[i]-v)*strength);
+    matrix.setAttribute('values',m[0]+' '+m[1]+' '+m[2]+' 0 0 '+m[3]+' '+m[4]+' '+m[5]+' 0 0 '+m[6]+' '+m[7]+' '+m[8]+' 0 0 0 0 0 1 0');
+    const root=document.documentElement;
+    const palettes={
+      normal:['#45d879','#42bfff','#ff626d','#48e4cb','#55baff'],
+      protanopia:['#f0d34f','#35c9e8','#d85bb8','#48e4cb','#4b9fff'],
+      protanomaly:['#d9d05a','#3dc5e8','#d66b9d','#48e4cb','#4b9fff'],
+      deuteranopia:['#f2cf4a','#43bfff','#ef6c9c','#40d9ef','#5b9bff'],
+      deuteranomaly:['#d7d35a','#42bfff','#e96d86','#43dce8','#5b9bff'],
+      tritanopia:['#54d98b','#e4a84b','#ed6478','#40c5d8','#b18cff'],
+      tritanomaly:['#4fd58b','#d8b052','#e86d79','#43cbd9','#a78bfa']
+    };
+    const p=palettes[q.colorblindProfile]||palettes.normal;
+    ['--pr-health','--pr-shield','--pr-enemy','--pr-team','--pr-build'].forEach((k,i)=>root.style.setProperty(k,p[i]));
+  }
+  function persist(){save();applyVision()}
+  window.setPRVision=(profile,value)=>{
+    if(!profiles[profile])return;
+    S.settings.colorblindProfile=profile;
+    if(value!==undefined)S.settings.colorblindIntensity=clamp(Number(value)||0,0,100);
+    persist();
+    const out=$('prVisionValue');if(out)out.textContent=S.settings.colorblindIntensity+'%';
+    const preview=$('prVisionPreview');if(preview)preview.innerHTML=previewMarkup();
+  };
+  function previewMarkup(){
+    const p=getPalette();
+    return [['Health',p[0]],['Shield',p[1]],['Enemy',p[2]],['Teammate',p[3]],['Build',p[4]],['Loot / marker','#e7bd58']].map(x=>'<div class="pr-swatch" style="background:'+x[1]+'">'+x[0]+'<small>Preview</small></div>').join('');
+  }
+  function getPalette(){const p={normal:['#45d879','#42bfff','#ff626d','#48e4cb','#55baff'],protanopia:['#f0d34f','#35c9e8','#d85bb8','#48e4cb','#4b9fff'],protanomaly:['#d9d05a','#3dc5e8','#d66b9d','#48e4cb','#4b9fff'],deuteranopia:['#f2cf4a','#43bfff','#ef6c9c','#40d9ef','#5b9bff'],deuteranomaly:['#d7d35a','#42bfff','#e96d86','#43dce8','#5b9bff'],tritanopia:['#54d98b','#e4a84b','#ed6478','#40c5d8','#b18cff'],tritanomaly:['#4fd58b','#d8b052','#e86d79','#43cbd9','#a78bfa']};return p[S.settings.colorblindProfile]||p.normal}
+  function visionMarkup(){
+    const opts=Object.entries(profiles).map(([k,v])=>'<option value="'+k+'" '+(S.settings.colorblindProfile===k?'selected':'')+'>'+v.label+'</option>').join('');
+    return '<div class="settings-section" id="pr-colourblind"><h3>Colour vision accessibility</h3><p class="settings-note">Colour correction is applied to the game canvas and minimap, with a separate high-contrast interface palette. Use the preview to check important information before playing.</p><label class="setting-line"><span>Colour vision profile</span><select class="graphics-select" onchange="setPRVision(this.value)">'+opts+'</select></label><label class="setting-line"><span>Correction intensity<small>Adjust the strength of the selected profile.</small><output id="prVisionValue" class="setting-value">'+S.settings.colorblindIntensity+'%</output></span><input type="range" min="0" max="100" step="5" value="'+S.settings.colorblindIntensity+'" oninput="setPRVision(S.settings.colorblindProfile,this.value)"></label><div class="pr-preview" id="prVisionPreview">'+previewMarkup()+'</div><button class="b g" onclick="setPRVision(\'normal\',100)">Reset colourblind settings</button></div>';
+  }
+  function controllerMarkup(){
+    const c=S.settings.controller;
+    return '<div class="settings-section" id="pr-controller"><h3>Controller</h3><p class="settings-note">Standard-mapped gamepads are supported through the browser Gamepad API. Controller input works in matches as well as menus; native desktop support depends on the desktop wrapper exposing the browser Gamepad API.</p>'+
+      '<label class="setting-line"><span>Right-stick sensitivity</span><input type="range" min=".3" max="2.5" step=".05" value="'+c.sensitivity+'" oninput="setPRController(\'sensitivity\',this.value)"></label>'+
+      '<label class="setting-line"><span>Stick deadzone<small>Ignore small accidental stick movement.</small></span><input type="range" min="0" max=".4" step=".01" value="'+c.deadzone+'" oninput="setPRController(\'deadzone\',this.value)"></label>'+
+      '<label class="setting-line"><span>ADS sensitivity multiplier</span><input type="range" min=".2" max="1.5" step=".05" value="'+c.adsMultiplier+'" oninput="setPRController(\'adsMultiplier\',this.value)"></label>'+
+      '<label class="setting-line"><span>Invert horizontal look</span><input type="checkbox" '+(c.invertX?'checked':'')+' onchange="setPRController(\'invertX\',this.checked)"></label>'+
+      '<label class="setting-line"><span>Invert vertical look</span><input type="checkbox" '+(c.invertY?'checked':'')+' onchange="setPRController(\'invertY\',this.checked)"></label>'+
+      '<label class="setting-line"><span>Aim smoothing</span><input type="range" min="0" max=".6" step=".02" value="'+c.aimSmoothing+'" oninput="setPRController(\'aimSmoothing\',this.value)"></label>'+
+      '<label class="setting-line"><span>Controller vibration</span><input type="checkbox" '+(c.vibration?'checked':'')+' onchange="setPRController(\'vibration\',this.checked)"></label>'+
+      '<label class="setting-line"><span>Vibration intensity</span><input type="range" min="0" max="1" step=".05" value="'+c.vibrationIntensity+'" oninput="setPRController(\'vibrationIntensity\',this.value)"></label>'+
+      '<p class="settings-note" id="prGamepadStatus">Searching for a controller…</p><button class="b g" onclick="resetPRController()">Reset controller settings</button></div>';
+  }
+  window.setPRController=(name,value)=>{
+    if(!(name in defaults.controller))return;
+    const bool=['invertX','invertY','vibration'].includes(name);
+    S.settings.controller[name]=bool?!!value:Number(value);
+    persist();
+  };
+  window.resetPRController=()=>{S.settings.controller=Object.assign({},defaults.controller);persist();pn('settings')};
+  window.setPRMobile=(name,value)=>{
+    if(!(name in defaults.mobile))return;
+    S.settings.mobile[name]=Number(value);persist();applyMobileStyle();
+  };
+  window.resetPRMobile=()=>{S.settings.mobile=Object.assign({},defaults.mobile);persist();applyMobileStyle();pn('settings')};
+  function applyMobileStyle(){
+    const m=S.settings.mobile||defaults.mobile,mb=$('mb');
+    if(mb){mb.style.setProperty('--pr-touch-scale',String(clamp(Number(m.buttonScale)||1,.75,1.3)));mb.style.setProperty('--pr-touch-opacity',String(clamp(Number(m.buttonOpacity)||.92,.35,1)))}
+    ['movePad','aimPad'].forEach(id=>{const el=$(id);if(el)el.style.transform='scale('+clamp(Number(m.joystickScale)||1,.75,1.35)+')'});
+  }
+  const baseSettingsMarkup=settingsMarkup;
+  settingsMarkup=function(){
+    return baseSettingsMarkup()+
+      '<div class="settings-section" id="pr-accessibility"><h3>Accessibility</h3><p class="settings-note">Colour vision profiles, intensity and a live palette preview.</p><div class="pr-settings-nav"><a href="#pr-colourblind">Colourblind</a><a href="#pr-controller">Controller</a><a href="#pr-mobile">Mobile controls</a></div></div>'+
+      visionMarkup()+controllerMarkup()+
+      '<div class="settings-section" id="pr-mobile"><h3>Mobile controls</h3><p class="settings-note">Adjust the on-screen action buttons. The current movement and aim sticks remain independently multitouch-capable.</p>'+
+      '<label class="setting-line"><span>Button size</span><input type="range" min=".75" max="1.3" step=".05" value="'+S.settings.mobile.buttonScale+'" oninput="setPRMobile(\'buttonScale\',this.value)"></label>'+
+      '<label class="setting-line"><span>Button opacity</span><input type="range" min=".35" max="1" step=".05" value="'+S.settings.mobile.buttonOpacity+'" oninput="setPRMobile(\'buttonOpacity\',this.value)"></label>'+
+      '<label class="setting-line"><span>Joystick size</span><input type="range" min=".75" max="1.35" step=".05" value="'+S.settings.mobile.joystickScale+'" oninput="setPRMobile(\'joystickScale\',this.value)"></label>'+
+      '<button class="b g" onclick="resetPRMobile()">Reset mobile controls</button></div>';
+  };
+
+  const toast=document.createElement('div');toast.id='prInputToast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.appendChild(toast);
+  let toastTimer=0;
+  function notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),1700)}
+  let activePad=null,lastInput='keyboard',lastPadId='',previousButtons=[],lastRumble=0;
+  const actionNames=['pickup','build','edit','reload','med','shield','chug','pause','next','previous','dash'];
+  const standardMap={pickup:2,build:1,edit:3,reload:0,med:4,shield:5,chug:6,pause:9,next:5,previous:4,dash:8};
+  function gamepadButton(g,name){const idx=Number(S.settings.controller.buttonMap[name]??standardMap[name]);return !!(g.buttons[idx]&&g.buttons[idx].pressed)}
+  function pressed(g,name){return gamepadButton(g,name)}
+  function triggerRumble(g){
+    const c=S.settings.controller,now=performance.now();if(!c.vibration||now-lastRumble<450)return;lastRumble=now;
+    try{const actuator=g.vibrationActuator;if(actuator&&actuator.playEffect)actuator.playEffect('dual-rumble',{duration:90,strongMagnitude:clamp(c.vibrationIntensity,0,1)*.35,weakMagnitude:clamp(c.vibrationIntensity,0,1)*.2})}catch(_){}
+  }
+  function runAction(name){
+    if(!G||!G.run||G.paused||!G.u||!G.u.alive)return;
+    if(name==='pickup')pickupNearby(G.u);
+    else if(name==='build')toggleBuildMode();
+    else if(name==='edit'){if(G.edit)finishEdit();else{beginEdit(G.u.x+Math.cos(G.u.ang)*90,G.u.y+Math.sin(G.u.ang)*90);if(G.edit){editTileAt(G.u.x+Math.cos(G.u.ang)*90,G.u.y+Math.sin(G.u.ang)*90);}}}
+    else if(name==='reload')rld(G.u);
+    else if(name==='med')useI(G.u,'h');
+    else if(name==='shield')useI(G.u,'s');
+    else if(name==='chug')useI(G.u,'j');
+    else if(name==='pause')pz();
+    else if(name==='next')swap(G.u,(G.u.cur+1)%G.u.guns.length);
+    else if(name==='previous')swap(G.u,(G.u.cur+G.u.guns.length-1)%G.u.guns.length);
+    else if(name==='dash')usePulseDash(G.u);
+  }
+  function sampleGamepad(){
+    let pads=[];try{pads=Array.from(navigator.getGamepads?navigator.getGamepads():[]).filter(Boolean)}catch(_){}
+    const g=pads[0]||null;
+    if(!g){
+      if(activePad){activePad=null;lastPadId='';tc['pr-pad-move']=null;tc['pr-pad-aim']=null;delete tc['pr-pad-move'];delete tc['pr-pad-aim'];touchFire=0;ms.b=0;previousButtons=[];notify('Controller disconnected');if($('prGamepadStatus'))$('prGamepadStatus').textContent='No controller connected.'}
+      return;
+    }
+    if(!activePad||g.id!==lastPadId){activePad=g;lastPadId=g.id;previousButtons=[];notify('Controller connected · '+g.id);if($('prGamepadStatus'))$('prGamepadStatus').textContent='Connected: '+g.id}
+    const c=S.settings.controller,dead=clamp(Number(c.deadzone)||0,0,.4);
+    const dz=v=>Math.abs(v)<dead?0:Math.sign(v)*(Math.abs(v)-dead)/(1-dead);
+    const lx=dz(g.axes[0]||0),ly=dz(g.axes[1]||0),rx=dz(g.axes[2]||0),ry=dz(g.axes[3]||0);
+    tc['pr-pad-move']={s:'m',ox:0,oy:0,x:lx*100,y:ly*100};
+    if(Math.abs(rx)+Math.abs(ry)>.025){
+      const px=(G&&G.u&&G.run)?(G.u.x-cam.x)*Z:innerWidth/2,py=(G&&G.u&&G.run)?(G.u.y-cam.y)*Z:innerHeight/2;
+      const sx=(c.invertX?-1:1)*rx*180*clamp(c.sensitivity,.3,2.5),sy=(c.invertY?-1:1)*ry*180*clamp(c.sensitivity,.3,2.5);
+      ms.x=clamp(px+sx,0,innerWidth);ms.y=clamp(py+sy,0,innerHeight);
+      if(lastInput!=='controller'){lastInput='controller';notify('Controller input')}
+    }
+    const rt=!!(g.buttons[7]&&g.buttons[7].pressed),lt=!!(g.buttons[6]&&g.buttons[6].pressed);
+    touchFire=rt?1:0;ms.b=lt?2:0;
+    for(const name of actionNames){const down=pressed(g,name),was=!!previousButtons[name];if(down&&!was)runAction(name);previousButtons[name]=down}
+    if(G&&G.u&&G.run&&G.u.hp<100&&g.buttons[0]&&g.buttons[0].pressed)runAction('med');
+    if(rt&&!previousButtons.fire){triggerRumble(g)}previousButtons.fire=rt;
+  }
+  function padFrame(){sampleGamepad();requestAnimationFrame(padFrame)}
+  addEventListener('gamepadconnected',e=>{activePad=e.gamepad;lastPadId=e.gamepad.id;notify('Controller connected');});
+  addEventListener('gamepaddisconnected',()=>{activePad=null;lastPadId='';delete tc['pr-pad-move'];delete tc['pr-pad-aim'];touchFire=0;ms.b=0;notify('Controller disconnected')});
+  const originalUpd=upd;
+  upd=function(dt){
+    if(activePad&&G&&G.run&&!G.paused){
+      const gpMove=tc['pr-pad-move'];if(gpMove)tc['pr-pad-move']=gpMove;
+    }
+    originalUpd(dt);
+  };
+
+  function addMobileButtons(){
+    const mb=$('mb');if(!mb)return;mb.classList.add('pr-touch-layout');
+    const extra=[['bprev','PREV','previous'],['bnext','NEXT','next'],['bdash','DASH','dash'],['bpause','PAUSE','pause']];
+    for(const [id,label,action] of extra){
+      if($(id))continue;
+      const b=document.createElement('button');b.type='button';b.className='b g';b.id=id;b.textContent=label;b.setAttribute('aria-label',label);
+      b.addEventListener('pointerdown',e=>{if(!MOB||!G||!G.run||G.paused)return;e.preventDefault();e.stopPropagation();runAction(action)});
+      mb.appendChild(b);
+    }
+    const actionMap={bpk:'pickup',bw:'build',bt:'edit',br:'reload',bm:'med',bj:'shield',bch:'chug',bs:'next',bpd:'dash'};
+    Object.entries(actionMap).forEach(([id,action])=>{const b=$(id);if(!b||b.dataset.prBound)return;b.dataset.prBound='1';b.addEventListener('pointerdown',e=>{if(!MOB||!G||!G.run||G.paused)return;e.preventDefault();e.stopPropagation();runAction(action)})});
+    applyMobileStyle();
+  }
+  addMobileButtons();
+  const originalMenu=menu;
+  menu=function(){delete tc['pr-pad-move'];delete tc['pr-pad-aim'];touchFire=0;ms.b=0;originalMenu()};
+  const originalPause=pz;
+  pz=function(){delete tc['pr-pad-move'];delete tc['pr-pad-aim'];touchFire=0;ms.b=0;originalPause()};
+  applyVision();applyMobileStyle();
+  requestAnimationFrame(padFrame);
+})();
