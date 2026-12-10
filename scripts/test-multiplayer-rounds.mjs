@@ -119,5 +119,7 @@ assert.match(worker, /room\.matchId = crypto\.randomUUID\(\)/, "the Worker must 
 assert.match(worker, /data\?\.type === "box_round_start"/, "the Worker must accept host round transitions");
 assert.match(worker, /nextRound !== \(room\.round \|\| 1\) \+ 1/, "the Worker must reject skipped or stale rounds");
 assert.match(worker, /peerData\.round = nextRound/, "the Worker must advance every party member together");
+assert.match(worker, /room\.status === "playing".*already in a match/, "late joiners must not enter a live party match");
+assert.match(worker, /saved\.hostClientId = null/, "an empty room must release its disconnected host assignment");
 
 console.log("Party 1v1 regression tests passed: stale remote recreation, mirrored spawns, host-only round advance, swept build collision, guest score inversion and Worker round validation.");
