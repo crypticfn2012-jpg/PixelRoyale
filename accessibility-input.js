@@ -162,11 +162,11 @@
     return baseSettingsMarkup()+
       '<div class="settings-section" id="pr-accessibility"><h3>Accessibility</h3><p class="settings-note">Colour vision profiles, intensity and a live palette preview.</p><div class="pr-settings-nav"><a href="#pr-colourblind">Colourblind</a><a href="#pr-controller">Controller</a><a href="#pr-mobile">Mobile controls</a></div></div>'+
       '<div class="settings-section" id="pr-interface"><h3>Interface / HUD</h3>'+
-      '<label class="setting-line"><span>HUD scale</span><input type="range" min=".7" max="1.25" step=".05" value="'+S.settings.hudScale+'" oninput="setPRHud(\\'hudScale\\',this.value)"></label>'+
-      '<label class="setting-line"><span>HUD opacity</span><input type="range" min=".35" max="1" step=".05" value="'+S.settings.hudOpacity+'" oninput="setPRHud(\\'hudOpacity\\',this.value)"></label>'+
-      '<label class="setting-line"><span>Kill feed</span><input type="checkbox" '+(S.settings.showKillFeed?'checked':'')+' onchange="setPRHud(\\'showKillFeed\\',this.checked)"></label>'+
-      '<label class="setting-line"><span>Damage numbers</span><input type="checkbox" '+(S.settings.showDamageNumbers?'checked':'')+' onchange="setPRHud(\\'showDamageNumbers\\',this.checked)"></label>'+
-      '<label class="setting-line"><span>Damage flash</span><input type="checkbox" '+(S.settings.showDamageFlash?'checked':'')+' onchange="setPRHud(\\'showDamageFlash\\',this.checked)"></label></div>'+
+      '<label class="setting-line"><span>HUD scale</span><input type="range" min=".7" max="1.25" step=".05" value="'+S.settings.hudScale+'" oninput="setPRHud(\'hudScale\',this.value)"></label>'+
+      '<label class="setting-line"><span>HUD opacity</span><input type="range" min=".35" max="1" step=".05" value="'+S.settings.hudOpacity+'" oninput="setPRHud(\'hudOpacity\',this.value)"></label>'+
+      '<label class="setting-line"><span>Kill feed</span><input type="checkbox" '+(S.settings.showKillFeed?'checked':'')+' onchange="setPRHud(\'showKillFeed\',this.checked)"></label>'+
+      '<label class="setting-line"><span>Damage numbers</span><input type="checkbox" '+(S.settings.showDamageNumbers?'checked':'')+' onchange="setPRHud(\'showDamageNumbers\',this.checked)"></label>'+
+      '<label class="setting-line"><span>Damage flash</span><input type="checkbox" '+(S.settings.showDamageFlash?'checked':'')+' onchange="setPRHud(\'showDamageFlash\',this.checked)"></label></div>'+
       visionMarkup()+controllerMarkup()+
       '<div class="settings-section" id="pr-mobile"><h3>Mobile controls</h3><p class="settings-note">Adjust the on-screen action buttons. The current movement and aim sticks remain independently multitouch-capable.</p>'+
       '<label class="setting-line"><span>Button size</span><input type="range" min=".75" max="1.3" step=".05" value="'+S.settings.mobile.buttonScale+'" oninput="setPRMobile(\'buttonScale\',this.value)"></label>'+
@@ -264,9 +264,11 @@
   const originalDraw=draw;
   draw=function(){
     const fx=G&&G.fx;
-    if(fx&&S.settings.showDamageNumbers===false){const keep=G.fx;G.fx=keep.filter(f=>!(f&&((typeof f.t==='number'&&Number.isFinite(f.t))||(typeof f.t==='string'&&/^\\d+$/.test(f.t)))));try{originalDraw()}finally{G.fx=keep}}
+    if(fx&&S.settings.showDamageNumbers===false){const keep=G.fx;G.fx=keep.filter(f=>!(f&&((typeof f.t==='number'&&Number.isFinite(f.t))||(typeof f.t==='string'&&/^\d+$/.test(f.t)))));try{originalDraw()}finally{G.fx=keep}}
     else originalDraw();
   };
+  const originalLoadS=loadS;
+  loadS=function(){originalLoadS();applyVision();applyMobileStyle();applyHudStyle()};
   applyVision();applyMobileStyle();applyHudStyle();
   requestAnimationFrame(padFrame);
 })();
