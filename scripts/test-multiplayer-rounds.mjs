@@ -141,6 +141,7 @@ const qualityLayer = readFileSync(new URL("../quality-overhaul.js", import.meta.
 const mapWrapperAt = qualityLayer.indexOf("buildMap=function(){originalBuildMap();polishMap()};");
 assert.ok(mapWrapperAt >= 0 && qualityLayer.indexOf("polishMap();", mapWrapperAt) > mapWrapperAt, "the first generated map must receive the polish pass");
 assert.match(worker, /room\.status === "playing".*already in a match/, "late joiners must not enter a live party match");
+assert.match(html, /room\.status === "playing"\) throw new Error\("This room is already in a match\."/ , "the client must explain why an active-room invite cannot be joined");
 assert.match(worker, /saved\.hostClientId = null/, "an empty room must release its disconnected host assignment");
 
 console.log("Party 1v1 regression tests passed: stale remote recreation, mirrored spawns, host-only round advance, swept build collision, guest score inversion and Worker round validation.");
