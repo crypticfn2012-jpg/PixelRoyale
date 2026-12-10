@@ -134,6 +134,7 @@
     persist();
   };
   window.resetPRController=()=>{S.settings.controller=Object.assign({},defaults.controller);persist();pn('settings')};
+  window.resetPRHud=()=>{S.settings.hudScale=1;S.settings.hudOpacity=1;S.settings.showKillFeed=true;S.settings.showDamageNumbers=true;S.settings.showDamageFlash=true;persist();applyHudStyle();pn('settings')};
   window.setPRHud=(name,value)=>{
     if(!['hudScale','hudOpacity','showKillFeed','showDamageNumbers','showDamageFlash'].includes(name))return;
     if(name==='hudScale')S.settings.hudScale=clamp(Number(value)||1,.7,1.25);
@@ -167,7 +168,7 @@
       '<label class="setting-line"><span>Kill feed</span><input type="checkbox" '+(S.settings.showKillFeed?'checked':'')+' onchange="setPRHud(\'showKillFeed\',this.checked)"></label>'+
       '<label class="setting-line"><span>Damage numbers</span><input type="checkbox" '+(S.settings.showDamageNumbers?'checked':'')+' onchange="setPRHud(\'showDamageNumbers\',this.checked)"></label>'+
       '<label class="setting-line"><span>Damage flash</span><input type="checkbox" '+(S.settings.showDamageFlash?'checked':'')+' onchange="setPRHud(\'showDamageFlash\',this.checked)"></label></div>'+
-      visionMarkup()+controllerMarkup()+
+      '<div class="settings-section"><button class="b g" onclick="resetPRHud()">Reset HUD settings</button></div>'+visionMarkup()+controllerMarkup()+
       '<div class="settings-section" id="pr-mobile"><h3>Mobile controls</h3><p class="settings-note">Adjust the on-screen action buttons. The current movement and aim sticks remain independently multitouch-capable.</p>'+
       '<label class="setting-line"><span>Button size</span><input type="range" min=".75" max="1.3" step=".05" value="'+S.settings.mobile.buttonScale+'" oninput="setPRMobile(\'buttonScale\',this.value)"></label>'+
       '<label class="setting-line"><span>Button opacity</span><input type="range" min=".35" max="1" step=".05" value="'+S.settings.mobile.buttonOpacity+'" oninput="setPRMobile(\'buttonOpacity\',this.value)"></label>'+
