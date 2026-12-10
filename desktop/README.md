@@ -1,38 +1,41 @@
-# PixelRoyale Portable Windows build
+# PixelRoyale desktop builds
 
-This desktop build packages a **local copy of the complete game** inside the EXE. It no longer opens the live GitHub Pages website, so website outages or web cache issues do not replace the files inside an already-built desktop release.
+## Recommended: Rust + Tauri Windows build
 
-## Build on Windows
+The Rust desktop version uses **Tauri (Rust)** as its Windows application shell. The actual PixelRoyale game remains the existing HTML/CSS/JavaScript project. No game mechanics, maps, weapons, bots, menus, saves, or multiplayer code are rewritten for the Rust port.
 
-1. Download/extract the latest complete PixelRoyale repository from GitHub (do not download only the `desktop` folder).
-2. Install **Node.js LTS**.
-3. Open PowerShell in the `desktop` folder.
-4. Run:
+The Rust build script copies the current repository game files into the Tauri bundle before compiling. This means the desktop app packages the same game source as the browser build at the checked-out commit.
 
-   ```powershell
-   npm install
-   npm run build:portable
-   ```
+### One-click rebuild after an update
 
-The build first copies the website, scripts, styles, images, and OG mode into `desktop/game`, then packages that local copy into Electron. The app serves those files from a local HTTP address rather than opening them with `file://`, so browser origin, storage, and embedded-page behaviour work normally.
+1. Install Git for Windows, Node.js LTS, and Rust using https://rustup.rs/.
+2. Install Microsoft C++ Build Tools (Visual Studio Build Tools workload **Desktop development with C++**) if Rust reports a missing linker.
+3. Clone the complete repository, or update your existing clean checkout.
+4. Double-click `build-windows-rust.bat` in the repository root.
 
-**Output:** `desktop\dist\PixelRoyale-Portable-1.0.5.exe`
+The batch file pulls the latest `main` branch, installs the Tauri CLI dependencies, stages the latest game files, and runs the Rust release build. The Windows installer is created under:
 
-## Desktop features
+```
+desktop\\src-tauri\\target\\release\\bundle\\nsis\\
+```
 
-- Local bundled game files; no GitHub Pages request is needed to launch.
-- Responsive layout layer shared with the CrazyGames browser build.
-- Cross-play uses the same multiplayer Worker and private-room codes as browser players.
-- Windows 11 exclusive skin.
-- Persistent desktop save profile.
-- Fullscreen toggle with F11.
-- Window sizes: 1280×720, 1440×900, and 1920×1080.
-- Zoom controls, always-on-top, reload, and developer tools.
+You can also build manually from `desktop`:
 
-## Network-dependent features
+```powershell
+npm install
+npm run build:rust
+```
 
-- Multiplayer still requires the PixelRoyale multiplayer Worker and an internet connection.
-- CrazyGames login and platform-only APIs are unavailable in the itch.io desktop build. Desktop progress saves locally.
-- Windows may show an unknown-publisher SmartScreen warning because the EXE is not code-signed.
+### Important build notes
 
-Upload only `PixelRoyale-Portable-1.0.5.exe` to itch.io. Do not upload `node_modules` or the temporary `game` staging folder.
+- Run the batch file from a clean Git checkout on the `main` branch. It uses `git pull --ff-only` and stops rather than overwriting local changes or merging divergent history.
+- The first build downloads Rust crates and Tauri tooling and can take several minutes. Later builds are usually quicker.
+- The Rust app includes a local copy of the game; it does not need GitHub Pages to launch.
+- Multiplayer still requires an internet connection and the existing PixelRoyale multiplayer Worker.
+- The Windows WebView2 runtime is required. It is included on most supported Windows 10/11 installations.
+- The generated NSIS `.exe` is a Windows installer, not a single-file portable executable. It installs the Rust/Tauri app normally.
+- GitHub Actions also builds this installer and keeps the artifact for 14 days.
+
+## Existing Electron portable build
+
+The previous Electron portable build remains available and its scripts are preserved. It is not the Rust build. Use `npm run build:portable` from `desktop` if you specifically need the older portable EXE.
