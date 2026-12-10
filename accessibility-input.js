@@ -66,7 +66,8 @@
     .pr-layout-item.pad{border-radius:50%;background:#3c6b8b88;border:1px dashed #b9e6ff}
     .pr-layout-item.fire{background:#a63838e8;border-color:#ffb5a9}
     .pr-layout-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
-    #mb.pr-custom-layout{display:block!important;position:fixed;inset:0;width:100%;height:100%;right:auto;bottom:auto;pointer-events:none;z-index:8}
+    /* Keep the game's own visibility state in control. A saved custom layout must not force touch controls on in menus or settings. */
+    #mb.pr-custom-layout{position:fixed;inset:0;width:100%;height:100%;right:auto;bottom:auto;pointer-events:none;z-index:8}
     #mb.pr-custom-layout .b{position:absolute;pointer-events:auto;grid-column:auto;min-width:0!important;max-width:none;margin:0;box-sizing:border-box}
     @media(max-width:600px){.pr-preview{grid-template-columns:repeat(2,minmax(0,1fr))}}
   `;
