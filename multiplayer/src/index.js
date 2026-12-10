@@ -245,15 +245,22 @@ export class MyDurableObject extends DurableObject {
     if (data?.type === "box_match_end") {
       if (!a.host) { send(ws, { type: "error", message: "Only the party host can finish this match." }); return; }
       const room = await this.ctx.storage.get("room:" + a.roomCode);
+      const playerScore = Number(data.playerScore);
+      const botScore = Number(data.botScore);
       if (!room || room.mode !== "box" || room.status !== "playing" || data.matchId !== room.matchId ||
-          Number(data.round) !== (room.round || 1)) {
+          Number(data.round) !== (room.round || 1) ||
+          !Number.isInteger(playerScore) || !Number.isInteger(botScore) ||
+          playerScore < 0 || playerScore > 5 || botScore < 0 || botScore > 5 ||
+          Math.max(playerScore, botScore) !== 5 || playerScore === botScore) {
         send(ws, { type: "error", message: "That match result is stale or invalid." });
         return;
       }
       room.status = "finished";
+      room.playerScore = playerScore;
+      room.botScore = botScore;
       await this.ctx.storage.put("room:" + a.roomCode, room);
       for (const peer of this.roomSockets(a.roomCode)) {
-        if (peer !== ws) send(peer, { type: "box_match_end", matchId: room.matchId, round: room.round, playerScore: data.playerScore, botScore: data.botScore });
+        if (peer !== ws) send(peer, { type: "box_match_end", matchId: room.matchId, round: room.round, playerScore, botScore });
       }
       return;
     }
