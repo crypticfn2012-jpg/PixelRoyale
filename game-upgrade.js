@@ -585,6 +585,33 @@
       p.tg=null;p.th=0;p.fl=0;
     }
   };
+
+  /* E ability: a short, collision-safe forward burst while holding the Roulette knife. */
+  window.tryRouletteKnifeDash = function() {
+    if (!rouletteActive || !G || G.mode !== 'roulette' || !G.run || G.over || G.paused) return false;
+    const p=G.u;
+    if (!p || !p.alive || !p.rouletteKnife) return false;
+    const now=G.T||0;
+    if (now < (p.rouletteDashReadyAt||0)) {
+      if (p===G.u) { G.tip='KNIFE DASH · '+Math.max(0,p.rouletteDashReadyAt-now).toFixed(1)+'s'; G.tt=.35; }
+      return true;
+    }
+    const distance=54, steps=7, step=distance/steps, angle=p.ang||0;
+    let travelled=0;
+    for(let i=0;i<steps;i++){
+      const ox=p.x,oy=p.y;
+      mv(p,Math.cos(angle)*step,Math.sin(angle)*step);
+      travelled+=Math.hypot(p.x-ox,p.y-oy);
+      if(Math.hypot(p.x-ox,p.y-oy)<.2) break;
+    }
+    p.rouletteDashReadyAt=now+1.15;
+    p.rouletteDashUntil=now+.16;
+    if(G.fx&&G.fx.length<290){
+      for(let i=0;i<5;i++)G.fx.push({x:p.x-Math.cos(angle)*i*5,y:p.y-Math.sin(angle)*i*5,vx:0,vy:0,l:.18,c:'#b9e8ff',r:3-i*.25});
+    }
+    if(p===G.u){snd(310,.09,'triangle',.045);G.tip=travelled>5?'KNIFE DASH':'BLOCKED';G.tt=.4}
+    return true;
+  };
   const _buildRoulette = build;
   build = function(p,a) {
     if(rouletteActive&&G&&G.mode==='roulette') return;
