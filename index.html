@@ -1079,7 +1079,6 @@ const BOSS_CONFIG={
 const SHARD_CONFIG=BOSS_CONFIG.shards;
 const PULSE_SPLASH_INDEX=GUNS.findIndex(weapon=>weapon.id==='pulse-splash');
 const ROULETTE_KNIFE_INDEX=GUNS.findIndex(weapon=>weapon.id==='roulette-knife');
-const PIXEL_RIFLE_INDEX=GUNS.findIndex(weapon=>weapon.id==='pixel-rifle');
 function initPulseBosses(){
  if(!G)return;
  G.B=[];G.eb=[];
@@ -1328,7 +1327,7 @@ const skill=matchSkill();for(let i=0;i<23;i++){const b=mk(botNames[i],1,0,0,PC[i
 let onlineSpawnAngle=0;if(mpOnline&&mpClientId){for(let i=0;i<mpClientId.length;i++)onlineSpawnAngle=(onlineSpawnAngle*31+mpClientId.charCodeAt(i))>>>0;onlineSpawnAngle=onlineSpawnAngle/4294967296*Math.PI*2}G.P.forEach((p,i)=>{p.oa=mpOnline?(onlineSpawnAngle+i*6.2832/24):sl[i]*6.2832/24+(R()-.5)*.08;[p.x,p.y]=ring(p.oa);p.lx=p.x;p.ly=p.y;p.ang=p.oa+3.14});
 for(const p of POI){const count=p[4]>7?5:3;for(let i=0;i<count;i++){const [x,y]=lootNear(p[1],p[2],p[4]>7?205:140,175);mkLoot(x,y,0)}}for(let i=0;i<32;i++){const[x,y]=lootSpot(190);mkLoot(x,y,0)}
 // Guarantee the Pixel Rifle in every Battle Royale match and place it close to the player for easy pickup.
-for(const weapon of PR_WEAPON_CATALOG.forMode('br').filter(w=>w.guaranteedSpawn)){const [x,y]=weapon.id==='test'?lootNear(u.x,u.y,125,85):lootSpot(110);G.L.push({x,y,k:'g',t:weapon.index,r:tierRoll(),ok:0,dropped:false,createdAt:G.T})}
+for(const weapon of PR_WEAPON_CATALOG.forMode('br').filter(w=>w.guaranteedSpawn)){const [x,y]=weapon.id==='pixel-rifle'?lootNear(u.x,u.y,125,85):lootSpot(110);G.L.push({x,y,k:'g',t:weapon.index,r:tierRoll(),ok:0,dropped:false,createdAt:G.T})}
 for(let i=0;i<2;i++){const [x,y]=lootSpot(110);G.L.push({x,y,k:'j',ok:0,dropped:false,createdAt:G.T})}
 if(PR_WEAPON_CATALOG.main.special[0].modes.includes('br')){const [x,y]=lootSpot(100);G.L.push({x,y,k:'g',t:PULSE_SPLASH_INDEX,r:2,ok:0,dropped:false,createdAt:G.T})}
 initPulseBosses();
