@@ -1255,7 +1255,22 @@ const hit=(x,y,r,ex)=>{for(const o of (G&&G.mode==='box'?BOX_OB:OB))if(x>o.x-r&&
 function los(a,b){const n=Math.hypot(b.x-a.x,b.y-a.y)/22|0;for(let i=1;i<n;i++)if(hit(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n,0,a))return 0;return 1}
 // ---------- GAME ----------
 let G,cv=$('g'),cx=cv.getContext('2d'),mmx=$('mm').getContext('2d'),Z=1,cam={x:0,y:0},keys={},ms={x:0,y:0,d:0,b:0},editReleasePending=false,tc={},touchFire=0,MOB=matchMedia('(pointer:coarse)').matches||matchMedia('(hover:none)').matches||navigator.maxTouchPoints>0,selectedMode='';
-const NM=['Nova','RiftRunner','Mango','GhostByte','DriftKing','PixelPanda','ShadowFox','TurboTurtle','Frosty','EchoWave','Kitsune','CloudNine','Bramble','NightOwl','Miso','Rogue','Comet','Koda','BlueJay','Crimson','Waffle','Orbit','Viper','Toast','Sparrow','Glitch','Lunar','Maverick','Clover','Noodle','Jett','Fable','Raven','Astro','Cosmo','SushiRoll','Hazel','Dusk','Arctic','Biscuit','Tango','Cinder','Zephyr','Marble','Wisp','Copper','Mochi','Stormy','Fern','Dash','Rune','HawkEye','Chroma','Ember','PuddleJump','Lilac','Onyx','Raptor','Skipper','Maple'],PC=['#e74c3c','#3498db','#9b59b6','#e67e22','#1abc9c','#f1c40f','#ec407a','#95a5a6'];
+const BOT_NAME_WORDS_A='Dog Cat Fox Wolf Bear Panda Tiger Lion Otter Koala Bunny Mouse Badger Ferret Gecko Lizard Falcon Raven Robin Sparrow Eagle Hawk Owl Finch Swan Goose Duck Turtle Rabbit Deer Moose Panda Cub Kitten Puppy Corgi Husky Beagle Pug Raccoon Squirrel Chipmunk Hedgehog Badger Weasel Lynx Puma Panther Jaguar Cheetah Dolphin Orca Whale Shark Manta Seal Walrus Penguin Puffin Flamingo Parrot Toucan Kiwi Pelican Heron Crane Stork Ibis Dragon Phoenix Griffin Sprite Goblin Troll Wizard Knight Pirate Ranger Scout Pilot Astronaut Robot Cyborg Pixel Byte Glitch Turbo Rocket Comet Meteor Nova Orbit Astro Lunar Solar Cosmic Nebula Galaxy Stardust Shadow Frost Ember Storm Thunder Breeze Cloud Rain Snow Sunny Misty Echo Neon Retro Disco Disco Marble Copper Silver Golden Velvet Cozy Jolly Lucky Happy Sleepy Bouncy Sneaky Swift Mighty Tiny Big Little Witty Clever Zippy Dizzy Daring Brave Calm Chill Spicy Sweet Sour Fizzy Crispy Toasty Waffle Noodle Pickle Mango Peach Berry Kiwi Cocoa Mochi Sushi Taco Nacho Dumpling Pancake Cookie Muffin Donut Bagel Pretzel Popcorn Jelly Peanut Pumpkin Coconut Lemon Lime Cherry Apple Olive Basil Pepper Ginger Cinnamon Maple Honey Butter'.split(' ');
+const BOT_NAME_WORDS_B='Ice Turtle Cute Small Quick Bright Blue Red Green Pink Purple Yellow Orange Silver Golden Tiny Mighty Happy Sleepy Sneaky Swift Wobbly Bouncy Fuzzy Fluffy Spicy Sweet Sour Fizzy Crispy Toasty Frosty Snowy Stormy Cloudy Sunny Lunar Solar Cosmic Neon Retro Turbo Rocket Pixel Byte Glitch Shadow Echo Wild Calm Chill Brave Lucky Jolly Witty Clever Zippy Dizzy Daring Cozy Magic Mystic Electric Crystal Velvet Marble Copper Bronze Chrome Mint Bubble Jelly Sparkle Shiny Doodle Nifty Puddle Waffle Noodle Pickle Mango Peach Berry Kiwi Cocoa Mochi Sushi Taco Nacho Dumpling Pancake Cookie Muffin Donut Bagel Pretzel Popcorn Jelly Peanut Pumpkin Coconut Lemon Lime Cherry Apple Olive Basil Pepper Ginger Cinnamon Maple Honey Butter Rainbow Rainbowy Starry Dreamy Sleepy Dusty Rusty Rocky Mossy Leafy Bloomy Thorny Prickly Buzzy Chirpy Quirky Bizarre Goofy Silly Sneaky Sassy Gentle Grumpy Happy Hasty Hushed Noisy Wavy Wacky Frostbitten Sunlit Moonlit Starlit'.split(' ');
+function makeBotName(used){
+  for(let attempt=0;attempt<40;attempt++){
+    const first=BOT_NAME_WORDS_A[R()*BOT_NAME_WORDS_A.length|0];
+    const second=BOT_NAME_WORDS_B[R()*BOT_NAME_WORDS_B.length|0];
+    const number=R()*10000|0;
+    const name=first+second+number;
+    if(!used||!used.has(name)){if(used)used.add(name);return name}
+  }
+  let fallback;
+  do{fallback=BOT_NAME_WORDS_A[R()*BOT_NAME_WORDS_A.length|0]+BOT_NAME_WORDS_B[R()*BOT_NAME_WORDS_B.length|0]+(R()*10000|0)}while(used&&used.has(fallback));
+  if(used)used.add(fallback);
+  return fallback;
+}
+const PC=['#e74c3c','#3498db','#9b59b6','#e67e22','#1abc9c','#f1c40f','#ec407a','#95a5a6'];
 const mk=(n,bot,x,y,c)=>({n,bot,x,y,c,med:0,shd:0,chug:0,use:0,wc:0,lh:-9,la:0,bc:0,hp:100,mh:100,sh:0,guns:[{t:0,a:12,r:0}],cur:0,cd:0,rl:0,ang:0,k:0,alive:1,err:0,dm:1,sp:150,th:0,sd:1,wp:null,lx:x,ly:y,lt:0,fl:0});
 function ring(a){for(let d=IR-110;;d-=8){const x=C+Math.cos(a)*d,y=C+Math.sin(a)*d;if(!hit(x,y,26))return[x,y]}}
 function spot(){for(let n=0;n<500;n++){const a=R()*Math.PI*2,d=Math.sqrt(R())*(IR-120),x=C+Math.cos(a)*d,y=C+Math.sin(a)*d;if(!hit(x,y,24))return[x,y]}return[C,C]}
@@ -1280,7 +1295,7 @@ if(!b.use&&b.shd>0&&b.sh<35&&d>280&&G.T-(b.shieldAt??-999)>5){useI(b,'s');if(b.u
 const desired=d<205?1:0;if(b.cur!==desired)swap(b,desired);
 b.boxAimTimer-=dt;if(b.boxAimTimer<=0){b.boxAimTimer=.32+R()*.28;b.boxAimOffset=(R()-.5)*(d<170?.42:.62)}
 const aim=targetA+(b.boxAimOffset||0);b.ang+=Math.atan2(Math.sin(aim-b.ang),Math.cos(aim-b.ang))*Math.min(1,dt*7);
-if(b.wc<=0&&b.bc<=0&&d<450&&(G.T-b.lh<2.5||G.T>=b.boxBuildAt)){build(b,b.lh&&G.T-b.lh<2.5?b.la:targetA);b.bc=1.05+R()*.8;b.boxBuildAt=G.T+1.7+R()*1.6}
+if(b.wc<=0&&b.bc<=0&&d<450&&(G.T-b.lh<2.5||G.T>=b.boxBuildAt)){const buildAngle=targetA,turn=Math.atan2(Math.sin(buildAngle-b.ang),Math.cos(buildAngle-b.ang));if(Math.abs(turn)>.16){b.ang+=turn*Math.min(1,dt*9)}else{build(b,buildAngle);b.bc=1.05+R()*.8;b.boxBuildAt=G.T+1.7+R()*1.6}}
 b.boxStrafeTimer=(b.boxStrafeTimer||0)-dt;if(b.boxStrafeTimer<=0){b.botStrafe*=-1;b.boxStrafeTimer=1.1+R()*1.2}
 const approach=d>300?.72:d<105?-.45:0,strafe=d<420?.62:.34;let vx=dx/d*approach-dy/d*strafe*b.botStrafe,vy=dy/d*approach+dx/d*strafe*b.botStrafe;const m=Math.hypot(vx,vy)||1;mv(b,vx/m*b.sp*dt,vy/m*b.sp*dt);
 const g=b.guns[b.cur],w=GUNS[g.t];if(g.a<=0&&b.rl<=0)rld(b);if(d<w.rg*.82&&los(b,p)&&Math.abs(Math.atan2(Math.sin(aim-b.ang),Math.cos(aim-b.ang)))<(b.cur===1?.22:.14))fire(b);}
@@ -1342,9 +1357,9 @@ window.addEventListener('message',function(event){
     try{gp(data.active)}catch(_){}
   }
 });
-function play(mode=selectedMode){if(mode!=='box'&&mode!=='br'&&!selectedMode){$('modePicker').classList.remove('h');$('selectedModeName').textContent='SELECT A GAMEMODE';$('selectedModeDesc').textContent='Choose a mode below to get started.';return}const chosen=mode==='box'?'box':'br';selectedMode=chosen;selectMode(chosen);if(window.PixelProgress)window.PixelProgress.startMatch();cl();$('en').classList.add('h');$('mn').classList.add('h');const go=()=>{G={P:[],L:[],W:[],bl:[],fx:[],feed:[],B:[],eb:[],T:0,run:1,over:0,buildMode:false,buildPiece:'wall',edit:null,preventFireUntil:0,mode:chosen,box:chosen==='box'?{round:1,playerScore:0,botScore:0,totalKills:0,botName:NM[R()*NM.length|0],roundEndedAt:null,roundWinner:'',transitioning:false}:null,z:{x:C,y:C,r:IR+60,sx:C,sy:C,sr:IR+60,tx:C,ty:C,tr:720,ph:0,t:40,shr:0},tip:MOB?'Loot nearby · Use the touch buttons to build and heal':'Loot near your spawn. F = wall, H = medkit, J = shield',tt:5};
+function play(mode=selectedMode){if(mode!=='box'&&mode!=='br'&&!selectedMode){$('modePicker').classList.remove('h');$('selectedModeName').textContent='SELECT A GAMEMODE';$('selectedModeDesc').textContent='Choose a mode below to get started.';return}const chosen=mode==='box'?'box':'br';selectedMode=chosen;selectMode(chosen);if(window.PixelProgress)window.PixelProgress.startMatch();cl();$('en').classList.add('h');$('mn').classList.add('h');const go=()=>{G={P:[],L:[],W:[],bl:[],fx:[],feed:[],B:[],eb:[],T:0,run:1,over:0,buildMode:false,buildPiece:'wall',edit:null,preventFireUntil:0,mode:chosen,box:chosen==='box'?{round:1,playerScore:0,botScore:0,totalKills:0,botName:makeBotName(new Set()),roundEndedAt:null,roundWinner:'',transitioning:false}:null,z:{x:C,y:C,r:IR+60,sx:C,sy:C,sr:IR+60,tx:C,ty:C,tr:720,ph:0,t:40,shr:0},tip:MOB?'Loot nearby · Use the touch buttons to build and heal':'Loot near your spawn. F = wall, H = medkit, J = shield',tt:5};
 if(chosen==='box'){startBoxRound();Z=Math.min(1,Math.min(innerWidth/1320,innerHeight/820));cam.x=G.u.x-innerWidth/2/Z;cam.y=G.u.y-innerHeight/2/Z;ms.x=innerWidth/2;ms.y=innerHeight/2;$('hud').classList.remove('h');$('mb').style.display=MOB?'grid':'none';syncMobileOrientation();gp(1);last=performance.now();requestAnimationFrame(loop);return}
-const botNames=NM.slice();for(let i=botNames.length-1;i>0;i--){const j=R()*(i+1)|0;[botNames[i],botNames[j]]=[botNames[j],botNames[i]]}
+const usedBotNames=new Set();const botNames=Array.from({length:23},()=>makeBotName(usedBotNames));
 const sl=[...Array(24).keys()].sort(()=>R()-.5),u=mk('You',0,0,0,SK[S.skin][1]);u.hat=S.hat;u.mh=u.hp=100+10*S.up[0];u.sp=170*(1+.04*S.up[1]);u.dm=1+.06*S.up[2];G.P.push(u);G.u=u;
 const skill=matchSkill();for(let i=0;i<23;i++){const b=mk(botNames[i],1,0,0,PC[i%8]);/* Adaptive difficulty is gentle, and each bot gets a different profile per match. */const style=R();b.err=Math.max(.075,Math.min(.38,.16+R()*.2-skill*.022+(style<.25?.055:style>.78?-.035:0)));b.dm=Math.max(.34,Math.min(.76,.50+skill*.035+(R()-.5)*.13));b.sp=Math.max(125,Math.min(170,142+R()*16+skill*2+(R()-.5)*9));b.th=R()*.22;b.hat=R()<.5?0:1+(R()*5|0);b.botStyle=style<.25?'aggressive':style<.55?'looter':style<.8?'cautious':'balanced';G.P.push(b)}
 let onlineSpawnAngle=0;if(mpOnline&&mpClientId){for(let i=0;i<mpClientId.length;i++)onlineSpawnAngle=(onlineSpawnAngle*31+mpClientId.charCodeAt(i))>>>0;onlineSpawnAngle=onlineSpawnAngle/4294967296*Math.PI*2}G.P.forEach((p,i)=>{p.oa=mpOnline?(onlineSpawnAngle+i*6.2832/24):sl[i]*6.2832/24+(R()-.5)*.08;[p.x,p.y]=ring(p.oa);p.lx=p.x;p.ly=p.y;p.ang=p.oa+3.14});
@@ -1990,7 +2005,7 @@ function mpConnect(params) {
     } else if (packet.type === "player_left") {
       if (mpRemote && packet.playerId === mpRemote.mpId) {
         mpRemote.bot = 1;
-        mpRemote.n = NM[R() * NM.length | 0];
+        mpRemote.n = makeBotName(new Set());
         mpRemote.mpId = "";
         mpSetStatus("Opponent disconnected · a bot has taken over.");
       }
@@ -2013,7 +2028,7 @@ function mpConnect(params) {
   };
   mpSocket.onclose = function () {
     if (mpOnline && G && G.run) mpSetStatus("Disconnected from server.");
-    if (mpRemote) { mpRemote.bot = 1; mpRemote.n = NM[R() * NM.length | 0]; mpRemote.mpId = ""; }
+    if (mpRemote) { mpRemote.bot = 1; mpRemote.n = makeBotName(new Set()); mpRemote.mpId = ""; }
   };
 }
 function mpEnsureRemote(id, name) {
