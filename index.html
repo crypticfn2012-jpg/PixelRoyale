@@ -1574,7 +1574,7 @@ function drawWorldLabel(ctx,text,x,y,font,color='#fff',background='rgba(7,14,25,
  ctx.fillStyle=background;ctx.beginPath();ctx.roundRect(x-width/2,y-height/2,width,height,Math.min(6,height/3));ctx.fill();
  ctx.fillStyle=color;ctx.fillText(String(text),x,y);ctx.restore();
 }
-function draw(){const w=innerWidth,h=innerHeight,r=getRenderSize(),rw=r.w,rh=r.h;if(cv.width!==rw||cv.height!==rh){cv.width=rw;cv.height=rh}Z=G.mode==='box'?Math.min(1,Math.min(w/1320,h/820)):w<750?.7:1;cx.setTransform(1,0,0,1,0,0);const u=G.u,T=G.T,sh=S.settings.screenShake&&G.hurt>0&&G.mode!=='box'?(R()-.5)*7:0;$('bpd').classList.toggle('h',!(u.pulseDashes>0));G.camShake=sh;cam.x=u.x-rw/2/Z+sh;cam.y=u.y-rh/2/Z+sh;
+function draw(){const w=innerWidth,h=innerHeight,r=getRenderSize(),rw=r.w,rh=r.h;if(cv.width!==rw||cv.height!==rh){cv.width=rw;cv.height=rh}Z=G.mode==='box'?Math.min(1,Math.min(w/1320,h/820)):w<750?.7:1;cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=(S.settings.textureQuality||'high')!=='low';const u=G.u,T=G.T,sh=S.settings.screenShake&&G.hurt>0&&G.mode!=='box'?(R()-.5)*7:0;$('bpd').classList.toggle('h',!(u.pulseDashes>0));G.camShake=sh;cam.x=u.x-rw/2/Z+sh;cam.y=u.y-rh/2/Z+sh;
 cx.fillStyle='#14407a';cx.fillRect(0,0,rw,rh);cx.setTransform(Z,0,0,Z,-cam.x*Z,-cam.y*Z);cx.drawImage(G.mode==='box'&&BOX_MAP?BOX_MAP:MAP,0,0);const vw=rw/Z/2+40,vh=rh/Z/2+40,viewX=u.x,viewY=u.y,vis=o=>Math.abs(o.x-viewX)<vw&&Math.abs(o.y-viewY)<vh;
 for(const l of G.L)if(vis(l))lootD(l,T,u);
 for(const o of G.W)drawWall(o);
