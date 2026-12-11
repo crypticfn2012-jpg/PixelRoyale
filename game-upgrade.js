@@ -172,7 +172,9 @@
   function botEdit(b) {
     const t = b.tg;
     if (t && t.alive && b.td < 300 && b.bc <= 0 && b.wc <= 0 && G.mode !== 'box' && b.hp < b.mh * .8 && !G.W.some(w => w.o === b && Math.hypot(w.x - b.x, w.y - b.y) < 100)) {
-      build(b, Math.atan2(t.y - b.y, t.x - b.x)); b.bc = 3 + R() * 2; return;
+      const angle = Math.atan2(t.y - b.y, t.x - b.x);
+      if (!botTurnToward(b, angle, .12, 10)) { b.actionFaceAngle = angle; return; }
+      build(b, angle); b.actionFaceAngle = null; b.bc = 3 + R() * 2; return;
     }
     const own = G.W.filter(w => w.o === b); if (!own.length) return;
     for (const w of own) if (w.grp && (G.T - w.grp.t > 3.2 || b.hp < b.mh * .4)) { if (resetEdit(w, b)) return; }
@@ -185,10 +187,69 @@
       if (al < 10 || al > 140 || off > 45) continue;
       let bi = 0, bd = 1e9;
       for (const p of wallSections(w)) { const o = Math.abs((p.x + p.w / 2 - b.x) * uy - (p.y + p.h / 2 - b.y) * ux); if (o < bd) { bd = o; bi = p.index; } }
+      const editAngle = Math.atan2(t.y - b.y, t.x - b.x);
+      if (!botTurnToward(b, editAngle, .12, 10)) { b.actionFaceAngle = editAngle; return; }
       if (applyEdit(w, [bi])) b.edCd = G.T + 4 + R() * 3;
+      b.actionFaceAngle = null;
       return;
     }
   }
+  /* ---------- Collision-aware bot navigation and deliberate action facing ---------- */
+  const _mv = mv;
+  mv = function (p, dx, dy) {
+    if (!p || !p.bot || !G || !p.alive || Math.hypot(dx, dy) < .001) return _mv(p, dx, dy);
+    const distance = Math.hypot(dx, dy), base = Math.atan2(dy, dx);
+    const clearPath = (angle, length) => {
+      const steps = Math.max(2, Math.ceil(length / 10));
+      for (let i = 1; i <= steps; i++) {
+        const d = length * i / steps;
+        if (hit(p.x + Math.cos(angle) * d, p.y + Math.sin(angle) * d, 13)) return false;
+      }
+      return true;
+    };
+    if (clearPath(base, distance)) {
+      p.navBlockedFor = Math.max(0, (p.navBlockedFor || 0) - .08);
+      p.navAngle = base;
+      return _mv(p, dx, dy);
+    }
+    p.navBlockedFor = (p.navBlockedFor || 0) + Math.min(.05, distance / Math.max(1, p.sp || 1));
+    const goal = p.tg && p.tg.alive ? p.tg : p.li || (p.wp ? {x:p.wp[0],y:p.wp[1]} : null);
+    const before = goal ? Math.hypot(goal.x - p.x, goal.y - p.y) : 0;
+    const offsets = [0.42,-0.42,0.82,-0.82,1.22,-1.22,1.68,-1.68,2.18,-2.18,Math.PI];
+    let best = null, bestScore = Infinity;
+    for (const offset of offsets) {
+      const angle = base + offset;
+      if (!clearPath(angle, distance)) continue;
+      const nx = p.x + Math.cos(angle) * distance, ny = p.y + Math.sin(angle) * distance;
+      const progress = goal ? Math.hypot(goal.x - nx, goal.y - ny) - before : 0;
+      const turnCost = Math.abs(offset) * 13;
+      const continuity = p.navAngle == null ? 0 : Math.abs(Math.atan2(Math.sin(angle-p.navAngle),Math.cos(angle-p.navAngle))) * 4;
+      const score = progress + turnCost + continuity;
+      if (score < bestScore) { bestScore = score; best = {angle,nx,ny}; }
+    }
+    if (best) {
+      p.navAngle = best.angle;
+      _mv(p, Math.cos(best.angle) * distance, Math.sin(best.angle) * distance);
+      return;
+    }
+    // When boxed in, probe short exits rather than repeatedly pushing into the same collider.
+    for (const offset of [0.9,-0.9,1.6,-1.6,Math.PI]) {
+      const angle = base + offset, step = Math.min(12, distance);
+      if (clearPath(angle, step)) {
+        p.navAngle = angle;
+        _mv(p, Math.cos(angle) * step, Math.sin(angle) * step);
+        return;
+      }
+    }
+    p.navBlockedFor = Math.min(2, p.navBlockedFor);
+  };
+  function botTurnToward(p, angle, dt, speed=9) {
+    if (!p || !Number.isFinite(angle)) return false;
+    const delta = Math.atan2(Math.sin(angle - p.ang), Math.cos(angle - p.ang));
+    p.ang += delta * Math.min(1, Math.max(0, dt) * speed);
+    return Math.abs(delta) < .17;
+  }
+
   const _ai = ai;
   ai = function (b, dt) {
     if (!b || !G || !b.alive) return;
@@ -199,6 +260,10 @@
     if (b.tg && (!b.tg.alive || (!G.P.includes(b.tg) && !(G.B || []).includes(b.tg)))) { b.tg = null; b.td = 1e9; b.bf = false; b.bt = 0; }
     const oldX = b.x, oldY = b.y;
     _ai(b, dt);
+    // Keep the character facing its build/edit target while the action is prepared.
+    if (b.actionFaceAngle != null) {
+      if (botTurnToward(b, b.actionFaceAngle, dt, 10)) b.actionFaceAngle = null;
+    }
     // Collision-aware stuck recovery: bots otherwise keep steering into the same
     // wall/obstacle forever because their desired direction never changes.
     if (b.alive && G.mode !== 'box' && b.tg && b.tg.alive) {
