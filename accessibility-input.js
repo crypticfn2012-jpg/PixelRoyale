@@ -21,6 +21,7 @@
     tritanomaly:{label:'Tritanomaly',matrix:visionMatrices.tritanopia,factor:.5}
   };
   const defaults = {
+    graphicsQuality:'high',textureQuality:'high',fpsLimit:0,vsync:true,mouseSensitivity:1,visualSoundEffects:false,settingsTab:'graphics',
     colorblindProfile:'normal',colorblindIntensity:100,
     hudScale:1,hudOpacity:1,showKillFeed:true,showDamageNumbers:true,showDamageFlash:true,showCrosshair:true,showHitMarkers:true,crosshairSize:1,crosshairColor:'#ffffff',
     controller:{deadzone:0.16,sensitivity:1,horizontalSensitivity:1,verticalSensitivity:1,invertX:false,invertY:false,vibration:true,vibrationIntensity:.55,preset:'standard',buttonMap:{}},
