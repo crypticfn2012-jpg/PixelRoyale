@@ -432,3 +432,20 @@ canvas#g{
     bottom:auto !important;
   }
 }
+
+
+/* OG-inspired arcade warmth: bold ink outlines, brighter highlights and friendly shapes. */
+#hud .chip,#zt,#mm,.sl,.bar,#tip{
+ border-radius:9px;
+ border-color:#263b52;
+ box-shadow:0 3px 0 rgba(8,18,29,.72),inset 0 2px 0 rgba(255,255,255,.09);
+}
+#hud .chip{background:linear-gradient(180deg,rgba(31,55,75,.96),rgba(12,28,45,.96));}
+#zt{background:linear-gradient(180deg,#253d58,#13283f);border:2px solid #65c9d5;color:#fff1c5;text-shadow:1px 2px #152536;}
+#mm{border:4px solid #f1d18a;box-shadow:0 0 0 3px #263b52,0 4px 0 #111f2d;}
+.sl{background:linear-gradient(180deg,rgba(34,55,73,.98),rgba(13,28,43,.98));border-radius:8px;}
+.sl.on{background:linear-gradient(180deg,#72552e,#3f3428);border-color:#ffd36f!important;box-shadow:0 0 0 2px #3a2a1a,0 3px 0 #171e25;}
+.bar{border:2px solid #263b52;border-radius:7px;background:#102236;}
+.bar i{border-radius:4px;}
+#tip{background:rgba(19,39,57,.92);border:2px solid #e7bd6c;color:#fff4d4;padding:7px 12px;text-shadow:1px 2px #142333;}
+#mb .b,#pa{border-radius:10px!important;border:2px solid rgba(255,255,255,.24)!important;box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.28)!important;}
