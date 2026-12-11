@@ -245,7 +245,7 @@ function ai(b,dt){
  const desiredMove=Math.hypot(mvx,mvy),beforeX=b.x,beforeY=b.y;
  if((b.obstacleAvoidUntil||0)>G.T){const side=b.obstacleAvoidSide||1,a=side*.72,c=Math.cos(a),sn=Math.sin(a),vx=mvx;mvx=vx*c-mvy*sn;mvy=vx*sn+mvy*c}
  mvx+=(b.sx||0)*.7;mvy+=(b.sy||0)*.7;const m=Math.hypot(mvx,mvy)||1;mv(b,mvx/m*b.sp*dt,mvy/m*b.sp*dt);
- if(desiredMove>.15){const moved=Math.hypot(b.x-beforeX,b.y-beforeY);if(moved<Math.max(.35,b.sp*dt*.12)){b.stuckTime=(b.stuckTime||0)+dt;if(b.stuckTime>.38){b.obstacleAvoidSide=b.obstacleAvoidSide||(R()<.5?-1:1);b.obstacleAvoidUntil=G.T+.62;b.stuckTime=0;if(!b.tg)b.wp=null}}else{b.stuckTime=Math.max(0,(b.stuckTime||0)-dt*2);if((b.obstacleAvoidUntil||0)<G.T)b.obstacleAvoidUntil=0}}
+ if(desiredMove>.15){const moved=Math.hypot(b.x-beforeX,b.y-beforeY);if(moved<Math.max(.35,b.sp*dt*.12)){b.stuckTime=(b.stuckTime||0)+dt;if(b.stuckTime>.38){b.obstacleAvoidSide=-(b.obstacleAvoidSide||(R()<.5?-1:1));b.obstacleAvoidUntil=G.T+.62;b.stuckTime=0;if(!b.tg)b.wp=null}}else{b.stuckTime=Math.max(0,(b.stuckTime||0)-dt*2);if((b.obstacleAvoidUntil||0)<G.T)b.obstacleAvoidUntil=0}}
  const g=b.guns[b.cur];if(!b.tg&&g.a<GUNS[g.t].m*.5)rld(b)
 }
 function upd(dt){const u=G.u,z=G.z;G.T+=dt;
