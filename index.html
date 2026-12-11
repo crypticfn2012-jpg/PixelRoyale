@@ -1442,16 +1442,16 @@ function autoPickupHealing(p){if(!G||!G.run||G.paused||!p||!p.alive)return;for(l
 function nearestLoot(p,radius=46){if(!G||!p)return null;let found=null,dist=radius;for(const l of G.L){const d=Math.hypot(l.x-p.x,l.y-p.y);if(l.ok<=G.T&&d<=dist){found=l;dist=d}}return found}
 function pickupNearby(p){if(!G||!G.run||G.paused||!p||!p.alive)return;const l=nearestLoot(p,46);if(!l){G.tip='No items nearby';G.tt=1;return}pick(p,true)}
 function mv(p,dx,dy){
-  // Sweep large movements in small increments. Endpoint-only checks let large
-  // knockback impulses tunnel through thin player-built walls.
-  const steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/6));
-  const sx=dx/steps,sy=dy/steps;
-  for(let i=0;i<steps;i++){
-    if(!hit(p.x+sx,p.y,13))p.x+=sx;
-    if(!hit(p.x,p.y+sy,13))p.y+=sy;
+  // Swept movement with dominant-axis-first resolution keeps wall sliding
+  // stable and avoids trapping every fighter on the same side of corners.
+  const steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/4));
+  const sx=dx/steps,sy=dy/steps,xFirst=Math.abs(dx)>=Math.abs(dy);
+  for(let i=0;i<steps;i++){const ox=p.x,oy=p.y;
+    if(xFirst){if(!hit(p.x+sx,p.y,13))p.x+=sx;if(!hit(p.x,p.y+sy,13))p.y+=sy}
+    else{if(!hit(p.x,p.y+sy,13))p.y+=sy;if(!hit(p.x+sx,p.y,13))p.x+=sx}
+    if(p.x===ox&&p.y===oy&&!hit(ox+sx,oy+sy,13)){p.x=ox+sx;p.y=oy+sy}
   }
-  const d=Math.hypot(p.x-C,p.y-C);
-  if(d>IR){p.x=C+(p.x-C)*IR/d;p.y=C+(p.y-C)*IR/d}
+  const d=Math.hypot(p.x-C,p.y-C);if(d>IR){p.x=C+(p.x-C)*IR/d;p.y=C+(p.y-C)*IR/d}
 }
 function ai(b,dt){if(!b||!b.alive||!G)return;if(G.mode==='box'){aiBox(b,dt);return}if(!Array.isArray(b.guns)||!b.guns.length){const fallback=GUNS[0];b.guns=[{t:0,a:fallback.m,r:0}];b.cur=0}b.cur=Math.max(0,Math.min(b.guns.length-1,Number.isInteger(b.cur)?b.cur:0));if(!b.guns[b.cur]||!GUNS[b.guns[b.cur].t]){b.guns[b.cur]={t:0,a:GUNS[0].m,r:0}}if(b.tg&&(!b.tg.alive||(!G.P.includes(b.tg)&&!(G.B||[]).includes(b.tg)))){b.tg=null;b.td=1e9;b.bf=false;b.bt=0}const Zn=G.z;
 const splashSlot=b.guns.findIndex(g=>GUNS[g.t]&&GUNS[g.t].pulseSplash);if(splashSlot>=0&&b.hp<b.mh*.72&&G.T>(b.splashUseAt||0)&&!b.use&&b.cd<=0&&b.rl<=0){b.splashUseAt=G.T+5;const prev=b.cur;swap(b,splashSlot);b.pulseSplashSelfUse=true;fire(b);b.pulseSplashSelfUse=false;if(b.guns.length)swap(b,Math.min(prev,b.guns.length-1))}
@@ -1496,9 +1496,11 @@ const style=b.botStyle||'balanced',f=dd<w.rg*(style==='aggressive'?.2:style==='c
 b.rx-=dt;b.bt=(b.bt||0)-dt;if(b.bt<0){b.bf=!b.bf;b.bt=b.bf?.6+R()*.7:.5+R()}if(b.rx<0&&b.bf&&Math.abs(Math.atan2(Math.sin(a-b.ang),Math.cos(a-b.ang)))<.3&&dd<w.rg+40&&los(b,p))fire(b)}
 else{if(!b.wp||Math.hypot(b.wp[0]-b.x,b.wp[1]-b.y)<50||(b.wt-=dt)<0){const a=R()*7,d=120+R()*220;let wx=b.x+Math.cos(a)*d,wy=b.y+Math.sin(a)*d;const dz=Math.hypot(wx-safeX,wy-safeY),mr=safeR*.85;if(dz>mr){wx=safeX+(wx-safeX)/dz*mr;wy=safeY+(wy-safeY)/dz*mr}b.wp=[wx,wy];b.wt=6}tx=b.wp[0];ty=b.wp[1]}
 if(tx||ty){const a=Math.atan2(ty-b.y,tx-b.x);mvx=Math.cos(a);mvy=Math.sin(a);if(!b.tg||out)b.ang+=Math.atan2(Math.sin(a-b.ang),Math.cos(a-b.ang))*Math.min(1,dt*6)}
-b.lt-=dt;if(b.lt<=0){b.lt=.5;if(Math.hypot(b.x-b.lx,b.y-b.ly)<8&&(mvx||mvy)){b.unst=.7;b.sd*=-1;b.wp=null}b.lx=b.x;b.ly=b.y}
-if(b.unst>0){b.unst-=dt;const t=mvx;mvx=-mvy*b.sd;mvy=t*b.sd}
-mvx+=(b.sx||0)*.7;mvy+=(b.sy||0)*.7;const m=Math.hypot(mvx,mvy)||1;let botShardSpeed=1;if(b.shardType&&b.shardActiveUntil>G.T){const activeShard=SHARD_CONFIG.find(q=>q.id===b.shardType);if(activeShard&&activeShard.speedMult)botShardSpeed=activeShard.speedMult;if(activeShard&&activeShard.id==='aegis')botShardSpeed=.88}mv(b,mvx/m*b.sp*botShardSpeed*dt,mvy/m*b.sp*botShardSpeed*dt);
+// Avoid the old half-second direction flip that made bots jitter in place.
+const desiredMove=Math.hypot(mvx,mvy),beforeX=b.x,beforeY=b.y;
+if((b.obstacleAvoidUntil||0)>G.T){const side=b.obstacleAvoidSide||1,a=side*.72,c=Math.cos(a),sn=Math.sin(a),vx=mvx;mvx=vx*c-mvy*sn;mvy=vx*sn+mvy*c}
+mvx+=(b.sx||0)*.7;mvy+=(b.sy||0)*7;const m=Math.hypot(mvx,mvy)||1;let botShardSpeed=1;if(b.shardType&&b.shardActiveUntil>G.T){const activeShard=SHARD_CONFIG.find(q=>q.id===b.shardType);if(activeShard&&activeShard.speedMult)botShardSpeed=activeShard.speedMult;if(activeShard&&activeShard.id==='aegis')botShardSpeed=.88}mv(b,mvx/m*b.sp*botShardSpeed*dt,mvy/m*b.sp*botShardSpeed*dt);
+if(desiredMove>.15){const moved=Math.hypot(b.x-beforeX,b.y-beforeY);if(moved<Math.max(.35,b.sp*dt*.12)){b.stuckTime=(b.stuckTime||0)+dt;if(b.stuckTime>.38){b.obstacleAvoidSide=b.obstacleAvoidSide||(R()<.5?-1:1);b.obstacleAvoidUntil=G.T+.62;b.stuckTime=0;if(!b.tg)b.wp=null}}else{b.stuckTime=Math.max(0,(b.stuckTime||0)-dt*2);if((b.obstacleAvoidUntil||0)<G.T)b.obstacleAvoidUntil=0}}
 if(Math.hypot(b.x-(b.footstepX??b.x),b.y-(b.footstepY??b.y))>25&&G.T>=(b.footstepAt||0)){b.footstepX=b.x;b.footstepY=b.y;b.footstepAt=G.T+.42;if(Math.hypot(b.x-G.u.x,b.y-G.u.y)<820){if(!G.visualSoundEvents)G.visualSoundEvents=[];G.visualSoundEvents.push({x:b.x,y:b.y,t:performance.now(),type:'footstep'});if(G.visualSoundEvents.length>18)G.visualSoundEvents.shift()}}
 if(b.pulseDashes>0&&b.tg&&G.T>=(b.pulseDashCooldown||0)&&b.td>150&&b.td<390)usePulseDash(b);
 const g=b.guns[b.cur];if(!b.tg&&g.a<GUNS[g.t].m*.5)rld(b)}
