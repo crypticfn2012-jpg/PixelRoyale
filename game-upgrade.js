@@ -526,6 +526,12 @@
     p.alive=0; p.use=0; p.rl=0; p.rouletteRespawnAt=G.T+0.85;
     if (o && o!==p) {
       o.k=(o.k||0)+1;
+      // Roulette siphon: restore up to 25 total, health first, then shield.
+      // Both resources remain capped at their normal maximums.
+      let siphon=25;
+      const healthGain=Math.min(siphon,Math.max(0,(o.mh||100)-(o.hp||0)));
+      o.hp=(o.hp||0)+healthGain; siphon-=healthGain;
+      if(siphon>0) o.sh=Math.min(100,(o.sh||0)+siphon);
       o.rouletteStage=(o.rouletteStage||0)+1;
       G.feed.push([o.n+' eliminated '+p.n,G.T]);
       if (o===G.u && window.PixelProgress) window.PixelProgress.onEvent('elims',1);
