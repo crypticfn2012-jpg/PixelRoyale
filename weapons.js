@@ -374,9 +374,11 @@ const mainPulse=[
     "icon": "Pistol.png",
     "modes": [
       "br",
-      "box"
+      "box",
+      "roulette"
     ],
     "spawnWeight": 1,
+    "rouletteOrder": 14,
     "index": 14
   },
   {
@@ -397,9 +399,11 @@ const mainPulse=[
     "icon": "SMG.png",
     "modes": [
       "br",
-      "box"
+      "box",
+      "roulette"
     ],
     "spawnWeight": 1,
+    "rouletteOrder": 15,
     "index": 15
   },
   {
@@ -420,9 +424,11 @@ const mainPulse=[
     "icon": "Shotgun.png",
     "modes": [
       "br",
-      "box"
+      "box",
+      "roulette"
     ],
     "spawnWeight": 1,
+    "rouletteOrder": 16,
     "index": 16
   },
   {
@@ -443,9 +449,11 @@ const mainPulse=[
     "icon": "AR.png",
     "modes": [
       "br",
-      "box"
+      "box",
+      "roulette"
     ],
     "spawnWeight": 1,
+    "rouletteOrder": 17,
     "index": 17
   },
   {
@@ -467,9 +475,11 @@ const mainPulse=[
     "icon": "Sniper.png",
     "modes": [
       "br",
-      "box"
+      "box",
+      "roulette"
     ],
     "spawnWeight": 1,
+    "rouletteOrder": 18,
     "index": 18
   },
   {
@@ -490,9 +500,11 @@ const mainPulse=[
     "icon": "PulseRifle.png",
     "modes": [
       "br",
-      "box"
+      "box",
+      "roulette"
     ],
     "spawnWeight": 1,
+    "rouletteOrder": 19,
     "index": 19
   },
   {
@@ -515,9 +527,11 @@ const mainPulse=[
     "icon": "Flint-Knock.png",
     "modes": [
       "br",
-      "box"
+      "box",
+      "roulette"
     ],
     "spawnWeight": 1,
+    "rouletteOrder": 20,
     "index": 20
   },
   {
@@ -799,7 +813,7 @@ const mainSpecial=[
       "roulette"
     ],
     "spawnWeight": 0,
-    "rouletteOrder": 14,
+    "rouletteOrder": 21,
     "index": 32
   },
   {
