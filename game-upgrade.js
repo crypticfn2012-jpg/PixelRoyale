@@ -275,7 +275,7 @@
     _ai(b, dt);
     // Keep the character facing its build/edit target while the action is prepared.
     if (b.actionFaceAngle != null) {
-      if (botTurnToward(b, b.actionFaceAngle, dt, 10)) b.actionFaceAngle = null;
+      if (botTurnToward(b, b.actionFaceAngle, dt, 20)) b.actionFaceAngle = null;
     }
     // Collision-aware stuck recovery: bots otherwise keep steering into the same
     // wall/obstacle forever because their desired direction never changes.
