@@ -441,15 +441,17 @@
   if (!$('menuHint')) { const d = document.createElement('div'); d.id = 'menuHint'; $('mn').appendChild(d); }
 
   /* ---------- Weapon Roulette: pure gun progression, respawns, first-to-finish ---------- */
-  const ROULETTE_GUN_ORDER = [9,4,10,6,7,8,13,5,3,12,2,11,1,0];
+  const ROULETTE_GUN_ORDER = [9,4,10,6,7,8,13,5,3,12,2,11,1,0,'knife'];
   let rouletteActive = false;
-  const rouletteWeaponName = stage => GUNS[ROULETTE_GUN_ORDER[Math.min(stage, ROULETTE_GUN_ORDER.length - 1)]].n;
+  const rouletteWeaponName = stage => { const id=ROULETTE_GUN_ORDER[Math.min(stage,ROULETTE_GUN_ORDER.length-1)]; return id==='knife'?'COMBAT KNIFE':GUNS[id].n; };
   function rouletteEquip(p, stage) {
     if (!p) return;
     p.rouletteStage = Math.max(0, Math.min(stage, ROULETTE_GUN_ORDER.length - 1));
-    const t = ROULETTE_GUN_ORDER[p.rouletteStage], base = GUNS[t];
-    p.guns = [{ t, a: base.m, r: 2 }];
-    p.cur = 0; p.rl = 0; p.use = 0; p.cd = 0;
+    const t = ROULETTE_GUN_ORDER[p.rouletteStage];
+    p.rouletteKnife = t === 'knife';
+    const base = GUNS[p.rouletteKnife ? 0 : t];
+    p.guns = [{ t: p.rouletteKnife ? 0 : t, a: base.m, r: 2 }];
+    p.cur = 0; p.rl = 0; p.use = 0; p.cd = 0; p.knifeSwingUntil = 0;
   }
   function rouletteHud() {
     if (!rouletteActive || !G || !G.u || G.mode !== 'roulette') return;
@@ -503,8 +505,8 @@
     rouletteActive=true;
     _playRoulette('br');
     if (!G || !G.P || !G.u) { rouletteActive=false; return; }
-    G.mode='roulette'; G.P=G.P.slice(0,8); G.box=null; G.B=[]; G.W=[]; G.bl=[]; G.L=[]; G.buildMode=false; G.edit=null;
-    G.fin=0; G.dead=0; G.over=0; G.rouletteWinner=null; G.rouletteStartedAt=G.T; if(G.z){G.z.r=10000;G.z.sr=10000;G.z.tr=10000;G.z.ph=0;G.z.shr=0;G.z.t=99999;}
+    G.mode='roulette'; G.P=G.P.slice(0,6); G.box=null; G.B=[]; G.W=[]; G.bl=[]; G.L=[]; G.buildMode=false; G.edit=null;
+    G.fin=0; G.dead=0; G.over=0; G.rouletteWinner=null; G.rouletteStartedAt=G.T; if(G.z){G.z.x=C;G.z.y=C;G.z.sx=C;G.z.sy=C;G.z.tx=C;G.z.ty=C;G.z.r=820;G.z.sr=820;G.z.tr=820;G.z.ph=0;G.z.shr=0;G.z.t=99999;G.z.T=99999;}
     for (const p of G.P) {
       p.k=0; p.alive=1; p.hp=p.mh=100; p.sh=0; p.med=0; p.shd=0; p.chug=0;
       p.shardType=null; p.shardActiveUntil=0; p.pulseDashes=0; p.buildMode=false;
@@ -532,6 +534,16 @@
     } else G.feed.push([p.n+' was eliminated',G.T]);
     G.alive=G.P.filter(q=>q.alive).length;
     snd(120,.18,'sawtooth',.05);
+  };
+  const _fireRoulette = fire;
+  fire = function(p,altFire=false) {
+    if(!rouletteActive||!G||G.mode!=='roulette'||!p||!p.rouletteKnife) return _fireRoulette(p,altFire);
+    if(p.cd>0||p.rl>0||!p.alive)return;
+    p.cd=.48;p.knifeSwingUntil=G.T+.24;
+    const reach=76,halfArc=.92;let target=null,best=reach;
+    for(const q of G.P){if(q===p||!q.alive)continue;const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d>best)continue;const a=Math.atan2(dy,dx),delta=Math.atan2(Math.sin(a-p.ang),Math.cos(a-p.ang));if(Math.abs(delta)>halfArc||!los(p,q))continue;best=d;target=q}
+    if(target){dmg(target,52,p);if(G.fx.length<300)for(let i=0;i<5;i++)G.fx.push({x:target.x,y:target.y,vx:(R()-.5)*95,vy:(R()-.5)*95,l:.22,c:'#f0e2c8',r:2+R()*2})}
+    if(p===G.u){snd(target?190:115,.12,'triangle',.07);G.tip=target?'KNIFE HIT · 52':'KNIFE · GET CLOSER';G.tt=.45}
   };
   const _wantRoulette = want;
   want = function(b,l) {
