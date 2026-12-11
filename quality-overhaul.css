@@ -416,17 +416,19 @@ canvas#g{
 }
 
 
-/* Keep the currency display in the open lower-right corner of the lobby panel. */
+/* Keep currency with the top navigation cluster, below its right-hand edge.
+   This avoids placing it inside/over the lower-right mode selector. */
 #mn #top{
-  top:auto !important;
-  right:calc(26px + env(safe-area-inset-right,0px));
-  bottom:calc(20px + env(safe-area-inset-bottom,0px));
+  top:calc(82px + env(safe-area-inset-top,0px)) !important;
+  right:calc(18px + env(safe-area-inset-right,0px));
+  bottom:auto !important;
   left:auto;
   z-index:14;
 }
 @media(max-width:760px){
   #mn #top{
-    right:calc(12px + env(safe-area-inset-right,0px));
-    bottom:calc(12px + env(safe-area-inset-bottom,0px));
+    top:calc(59px + env(safe-area-inset-top,0px)) !important;
+    right:calc(8px + env(safe-area-inset-right,0px));
+    bottom:auto !important;
   }
 }
