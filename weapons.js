@@ -1,25 +1,17 @@
 /* PixelRoyale — single source of truth for every weapon.
  *
- * HOW TO ADD / EDIT A WEAPON
- * 1. Add one complete object to the correct array below:
- *      mainBase  = Battle Royale / Box Fights / Roulette guns
- *      mainPulse = Pulse sidegrade weapons
- *      mainBoss  = boss-drop-only weapons
- *      mainSpecial = one-off special items/weapons
- *      ogWeapons = OG mode weapons
- * 2. Fill in the fields on that object. Each weapon owns its name, icon, stats and modes here.
- * 3. modes controls where it can be selected: 'br', 'box', 'roulette', or 'og'.
- * 4. spawnWeight controls random loot (0 means never appears in normal loot).
- * 5. For Roulette, set rouletteOrder to a unique stage number. Keep the knife last unless
- *    you intentionally change the mode's finish condition. For guaranteed BR floor loot,
- *    set guaranteedSpawn:true.
+ * ADDING / EDITING WEAPONS
+ * Add one complete object to the appropriate array below. Every entry owns its ID,
+ * display name, icon filename, combat stats, allowed modes and loot weight.
+ * modes: 'br', 'box', 'roulette', 'og'. spawnWeight:0 disables random loot.
+ * rouletteOrder sets a Roulette stage. guaranteedSpawn enables BR floor placement.
  *
- * Main gun stats: d=damage, r=spread, s=projectile speed, m=magazine, rl=reload seconds,
- * sp=spread growth, p=pellets/burst count, rg=AI engagement range, c=projectile colour,
- * v=weapon strength score. Keep existing array order stable because multiplayer snapshots
- * and saved match state refer to numeric indices.
- *
- * OG weapons additionally use g and bu for their original OG weapon geometry.
+ * Standard gun stats: d=damage, r=spread, s=projectile speed, m=magazine,
+ * rl=reload seconds, sp=spread growth, p=pellets/burst, rg=AI range,
+ * c=projectile colour, v=weapon strength score.
+ * Melee entries additionally use type:'melee', reach, cooldown and cone.
+ * Keep existing numeric order stable: matches and snapshots refer to weapon indices.
+ * OG weapons retain g/bu for their original OG rendering geometry.
  */
 (function(root){'use strict';
 const mainBase=[
@@ -44,7 +36,8 @@ const mainBase=[
     ],
     "spawnWeight": 3.726,
     "rouletteOrder": 13,
-    "guaranteedSpawn": false
+    "guaranteedSpawn": false,
+    "index": 0
   },
   {
     "n": "SMG",
@@ -67,7 +60,8 @@ const mainBase=[
     ],
     "spawnWeight": 11.340000000000002,
     "rouletteOrder": 12,
-    "guaranteedSpawn": false
+    "guaranteedSpawn": false,
+    "index": 1
   },
   {
     "n": "Shotgun",
@@ -90,7 +84,8 @@ const mainBase=[
     ],
     "spawnWeight": 12.231,
     "rouletteOrder": 10,
-    "guaranteedSpawn": false
+    "guaranteedSpawn": false,
+    "index": 2
   },
   {
     "n": "Assault Rifle",
@@ -113,7 +108,8 @@ const mainBase=[
     ],
     "spawnWeight": 15.066,
     "rouletteOrder": 8,
-    "guaranteedSpawn": false
+    "guaranteedSpawn": false,
+    "index": 3
   },
   {
     "n": "Sniper",
@@ -136,7 +132,8 @@ const mainBase=[
     ],
     "spawnWeight": 6.642,
     "rouletteOrder": 1,
-    "guaranteedSpawn": false
+    "guaranteedSpawn": false,
+    "index": 4
   },
   {
     "n": "Pulse Rifle",
@@ -159,7 +156,8 @@ const mainBase=[
     ],
     "spawnWeight": 6.561,
     "rouletteOrder": 7,
-    "guaranteedSpawn": false
+    "guaranteedSpawn": false,
+    "index": 5
   },
   {
     "n": "Flint-Knock",
@@ -184,7 +182,8 @@ const mainBase=[
     ],
     "spawnWeight": 4.698,
     "rouletteOrder": 3,
-    "guaranteedSpawn": false
+    "guaranteedSpawn": false,
+    "index": 6
   },
   {
     "n": "The Outlaw",
@@ -207,7 +206,8 @@ const mainBase=[
     ],
     "spawnWeight": 8.504999999999999,
     "rouletteOrder": 4,
-    "guaranteedSpawn": true
+    "guaranteedSpawn": true,
+    "index": 7
   },
   {
     "n": "Scout DMR",
@@ -230,7 +230,8 @@ const mainBase=[
     ],
     "spawnWeight": 7.533,
     "rouletteOrder": 5,
-    "guaranteedSpawn": true
+    "guaranteedSpawn": true,
+    "index": 8
   },
   {
     "n": "Pulse Blaster",
@@ -254,7 +255,8 @@ const mainBase=[
     ],
     "spawnWeight": 2.8350000000000004,
     "rouletteOrder": 0,
-    "guaranteedSpawn": true
+    "guaranteedSpawn": true,
+    "index": 9
   },
   {
     "n": "Hand Cannon",
@@ -277,7 +279,8 @@ const mainBase=[
     ],
     "spawnWeight": 0.405,
     "rouletteOrder": 2,
-    "guaranteedSpawn": true
+    "guaranteedSpawn": true,
+    "index": 10
   },
   {
     "n": "Buzz SMG",
@@ -300,7 +303,8 @@ const mainBase=[
     ],
     "spawnWeight": 0.486,
     "rouletteOrder": 11,
-    "guaranteedSpawn": true
+    "guaranteedSpawn": true,
+    "index": 11
   },
   {
     "n": "Double Tap",
@@ -323,7 +327,8 @@ const mainBase=[
     ],
     "spawnWeight": 0.486,
     "rouletteOrder": 9,
-    "guaranteedSpawn": false
+    "guaranteedSpawn": false,
+    "index": 12
   },
   {
     "n": "Burst AR",
@@ -346,7 +351,8 @@ const mainBase=[
     ],
     "spawnWeight": 0.486,
     "rouletteOrder": 6,
-    "guaranteedSpawn": false
+    "guaranteedSpawn": false,
+    "index": 13
   }
 ];
 const mainPulse=[
@@ -370,7 +376,8 @@ const mainPulse=[
       "br",
       "box"
     ],
-    "spawnWeight": 1
+    "spawnWeight": 1,
+    "index": 14
   },
   {
     "n": "Pulse SMG",
@@ -392,7 +399,8 @@ const mainPulse=[
       "br",
       "box"
     ],
-    "spawnWeight": 1
+    "spawnWeight": 1,
+    "index": 15
   },
   {
     "n": "Pulse Scattergun",
@@ -414,7 +422,8 @@ const mainPulse=[
       "br",
       "box"
     ],
-    "spawnWeight": 1
+    "spawnWeight": 1,
+    "index": 16
   },
   {
     "n": "Pulse Assault Rifle",
@@ -436,7 +445,8 @@ const mainPulse=[
       "br",
       "box"
     ],
-    "spawnWeight": 1
+    "spawnWeight": 1,
+    "index": 17
   },
   {
     "n": "Pulse Longshot",
@@ -459,7 +469,8 @@ const mainPulse=[
       "br",
       "box"
     ],
-    "spawnWeight": 1
+    "spawnWeight": 1,
+    "index": 18
   },
   {
     "n": "Pulsewave Rifle",
@@ -481,7 +492,8 @@ const mainPulse=[
       "br",
       "box"
     ],
-    "spawnWeight": 1
+    "spawnWeight": 1,
+    "index": 19
   },
   {
     "n": "Pulse Flint",
@@ -505,7 +517,8 @@ const mainPulse=[
       "br",
       "box"
     ],
-    "spawnWeight": 1
+    "spawnWeight": 1,
+    "index": 20
   },
   {
     "n": "Pulse Outlaw",
@@ -527,7 +540,8 @@ const mainPulse=[
       "br",
       "box"
     ],
-    "spawnWeight": 1
+    "spawnWeight": 1,
+    "index": 21
   },
   {
     "n": "Pulse Scout",
@@ -549,7 +563,8 @@ const mainPulse=[
       "br",
       "box"
     ],
-    "spawnWeight": 1
+    "spawnWeight": 1,
+    "index": 22
   },
   {
     "n": "Pulse Blaster",
@@ -572,7 +587,8 @@ const mainPulse=[
       "br",
       "box"
     ],
-    "spawnWeight": 1
+    "spawnWeight": 1,
+    "index": 23
   },
   {
     "n": "Pulse Hand Cannon",
@@ -594,7 +610,8 @@ const mainPulse=[
       "br",
       "box"
     ],
-    "spawnWeight": 1
+    "spawnWeight": 1,
+    "index": 24
   },
   {
     "n": "Pulse Buzz SMG",
@@ -616,7 +633,8 @@ const mainPulse=[
       "br",
       "box"
     ],
-    "spawnWeight": 1
+    "spawnWeight": 1,
+    "index": 25
   },
   {
     "n": "Pulse Double Tap",
@@ -638,7 +656,8 @@ const mainPulse=[
       "br",
       "box"
     ],
-    "spawnWeight": 1
+    "spawnWeight": 1,
+    "index": 26
   },
   {
     "n": "Pulse Burst AR",
@@ -660,7 +679,8 @@ const mainPulse=[
       "br",
       "box"
     ],
-    "spawnWeight": 1
+    "spawnWeight": 1,
+    "index": 27
   }
 ];
 const mainBoss=[
@@ -684,7 +704,8 @@ const mainBoss=[
     "modes": [
       "br"
     ],
-    "spawnWeight": 0
+    "spawnWeight": 0,
+    "index": 28
   },
   {
     "n": "Ravager Driver",
@@ -706,7 +727,8 @@ const mainBoss=[
     "modes": [
       "br"
     ],
-    "spawnWeight": 0
+    "spawnWeight": 0,
+    "index": 29
   },
   {
     "n": "Oracle Lance",
@@ -728,45 +750,82 @@ const mainBoss=[
     "modes": [
       "br"
     ],
-    "spawnWeight": 0
+    "spawnWeight": 0,
+    "index": 30
   }
 ];
-const mainSpecial=[{
-  "n": "Pulse Splash",
-  "d": 0,
-  "r": 0.62,
-  "s": 490,
-  "m": 3,
-  "rl": 0,
-  "sp": 0,
-  "p": 1,
-  "rg": 500,
-  "c": "#cb62ff",
-  "v": 0.45,
-  "pulse": true,
-  "pulseSplash": true,
-  "id": "pulse-splash",
-  "icon": "PulseSplash.png",
-  "modes": [
-    "br"
-  ],
-  "spawnWeight": 5
-}];
-const rouletteKnife={
-  "id": "roulette-knife",
-  "n": "Combat Knife",
-  "icon": null,
-  "type": "melee",
-  "damage": 52,
-  "reach": 76,
-  "cooldown": 0.48,
-  "cone": 0.92,
-  "modes": [
-    "roulette"
-  ],
-  "spawnWeight": 0,
-  "rouletteOrder": 14
-};
+const mainSpecial=[
+  {
+    "n": "Pulse Splash",
+    "d": 0,
+    "r": 0.62,
+    "s": 490,
+    "m": 3,
+    "rl": 0,
+    "sp": 0,
+    "p": 1,
+    "rg": 500,
+    "c": "#cb62ff",
+    "v": 0.45,
+    "pulse": true,
+    "pulseSplash": true,
+    "id": "pulse-splash",
+    "icon": "PulseSplash.png",
+    "modes": [
+      "br"
+    ],
+    "spawnWeight": 5,
+    "index": 31
+  },
+  {
+    "id": "roulette-knife",
+    "n": "Combat Knife",
+    "icon": "Knife.svg",
+    "type": "melee",
+    "d": 52,
+    "r": 0,
+    "s": 0,
+    "m": 1,
+    "rl": 0.48,
+    "sp": 0,
+    "p": 1,
+    "rg": 76,
+    "c": "#d8e6ef",
+    "v": 3.6,
+    "reach": 76,
+    "cooldown": 0.48,
+    "cone": 0.92,
+    "modes": [
+      "roulette"
+    ],
+    "spawnWeight": 0,
+    "rouletteOrder": 14,
+    "index": 32
+  },
+  {
+    "id": "test",
+    "n": "Test",
+    "icon": "TestGun.svg",
+    "type": "gun",
+    "d": 24,
+    "r": 0.12,
+    "s": 900,
+    "m": 24,
+    "rl": 1.4,
+    "sp": 0.035,
+    "p": 1,
+    "rg": 650,
+    "c": "#ff6b6b",
+    "v": 3,
+    "modes": [
+      "br",
+      "box"
+    ],
+    "spawnWeight": 3,
+    "guaranteedSpawn": false,
+    "index": 33
+  }
+];
 const ogWeapons=[
   {
     "n": "Pistol",
@@ -1176,10 +1235,10 @@ const ogWeapons=[
   }
 ];
 const all=[...mainBase,...mainPulse,...mainBoss,...mainSpecial];
-all.forEach((w,i)=>w.index=i);
-const rouletteOrder=mainBase.filter(w=>w.modes.includes('roulette')&&Number.isInteger(w.rouletteOrder)).sort((a,b)=>a.rouletteOrder-b.rouletteOrder).map(w=>w.index).concat(['knife']);
-const byId=Object.fromEntries(all.concat([rouletteKnife]).map(w=>[w.id,w]));
-function forMode(mode,game='main'){const src=game==='og'?ogWeapons:all;return src.filter(w=>Array.isArray(w.modes)&&w.modes.includes(mode))}
-function pickIndex(mode='br',rng=Math.random){const pool=all.filter(w=>w.modes.includes(mode)&&w.spawnWeight>0),total=pool.reduce((n,w)=>n+w.spawnWeight,0);if(!pool.length||!total)return 0;let roll=Math.max(0,Math.min(.999999999,rng()))*total;for(const w of pool){roll-=w.spawnWeight;if(roll<0)return w.index}return pool[pool.length-1].index}
-root.PR_WEAPON_CATALOG={main:{base:mainBase,pulse:mainPulse,boss:mainBoss,special:mainSpecial,all,rouletteKnife,rouletteOrder},og:ogWeapons,byId,forMode,pickIndex};
+all.forEach((weapon,index)=>{weapon.index=index});
+const rouletteOrder=all.filter(weapon=>weapon.modes.includes('roulette')&&Number.isInteger(weapon.rouletteOrder)).sort((a,b)=>a.rouletteOrder-b.rouletteOrder).map(weapon=>weapon.index);
+const byId=Object.fromEntries(all.map(weapon=>[weapon.id,weapon]));
+function forMode(mode,game='main'){const source=game==='og'?ogWeapons:all;return source.filter(weapon=>Array.isArray(weapon.modes)&&weapon.modes.includes(mode))}
+function pickIndex(mode='br',rng=Math.random){const pool=all.filter(weapon=>weapon.modes.includes(mode)&&weapon.spawnWeight>0),total=pool.reduce((sum,weapon)=>sum+weapon.spawnWeight,0);if(!pool.length||!total)return 0;let roll=Math.max(0,Math.min(.999999999,rng()))*total;for(const weapon of pool){roll-=weapon.spawnWeight;if(roll<0)return weapon.index}return pool[pool.length-1].index}
+root.PR_WEAPON_CATALOG={main:{base:mainBase,pulse:mainPulse,boss:mainBoss,special:mainSpecial,all,rouletteKnife:byId['roulette-knife'],rouletteOrder},og:ogWeapons,byId,forMode,pickIndex};
 })(window);
