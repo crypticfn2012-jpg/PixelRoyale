@@ -56,9 +56,8 @@
     .pr-preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0;padding:10px;background:#091426;border:1px solid #30445f;border-radius:10px}
     .pr-swatch{min-width:0;padding:8px 5px;border-radius:7px;text-align:center;font-size:10px;font-weight:900;color:#07111e;text-shadow:none}
     .pr-swatch small{display:block;color:#102033;font-size:9px}
-    .pr-settings-nav{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-    .pr-settings-nav a{color:#ffd39b;background:#0b1628;border:1px solid #344a68;border-radius:7px;padding:7px 9px;text-decoration:none;font-size:10px;font-weight:900}
-     .pr-settings-nav a:focus,.pr-settings-nav a:hover{border-color:#ffb451}
+    .pr-settings-shell{min-width:0}.pr-settings-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0 14px;position:sticky;top:0;z-index:4;padding:6px 0;background:#091426}.pr-settings-tab{min-width:0!important;padding:9px 4px;font-size:10px;white-space:nowrap}.pr-settings-tab.active{background:linear-gradient(135deg,#ffb451,#e98b35);color:#241608;border-color:#ffd18e;box-shadow:0 2px 0 #9c5724}.pr-settings-panel[hidden]{display:none!important}.pr-settings-panel{min-width:0}
+
     #prHudStage{position:relative;width:100%;aspect-ratio:16/9;max-height:42vh;overflow:hidden;background:linear-gradient(135deg,#101d32,#1b2d49);border:1px solid #4a6384;border-radius:10px;touch-action:none}
     #prHudStage:before{content:'PIXELROYALE · LANDSCAPE PREVIEW';position:absolute;left:8px;top:7px;color:#8fa8c8;font:800 8px system-ui;letter-spacing:.12em;pointer-events:none}
     .pr-layout-item{position:absolute;display:grid;place-items:center;min-width:22px;min-height:18px;padding:2px;background:#172b45e8;border:1px solid #8bb1d8;border-radius:6px;color:#fff;font:900 8px system-ui;touch-action:none;user-select:none;cursor:grab}
@@ -69,7 +68,7 @@
     /* Keep the game's own visibility state in control. A saved custom layout must not force touch controls on in menus or settings. */
     #mb.pr-custom-layout{position:fixed;inset:0;width:100%;height:100%;right:auto;bottom:auto;pointer-events:none;z-index:8}
     #mb.pr-custom-layout .b{position:absolute;pointer-events:auto;grid-column:auto;min-width:0!important;max-width:none;margin:0;box-sizing:border-box}
-    @media(max-width:600px){.pr-preview{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:600px){.pr-preview{grid-template-columns:repeat(2,minmax(0,1fr))}.pr-settings-tabs{gap:3px}.pr-settings-tab{font-size:9px;padding:8px 2px}}
   `;
   document.head.appendChild(css);
 
@@ -263,34 +262,85 @@
   window.selectPRLayoutDevice=value=>{S.settings.mobile.layoutDevice=value;selectedLayoutItem='bf';persist();applyMobileStyle();renderHudLayoutEditor()};
   window.resetPRMobile=()=>{S.settings.mobile=Object.assign({},defaults.mobile);persist();applyMobileStyle();pn('settings')};
   const baseSettingsMarkup=settingsMarkup;
+  function settingRow(label,control,desc=''){
+    return '<label class="setting-line"><span>'+label+(desc?'<small>'+desc+'</small>':'')+'</span>'+control+'</label>';
+  }
+  function settingSelect(name,value,options,onchange){
+    return '<select class="graphics-select" onchange="'+onchange+'">'+options.map(([v,l])=>'<option value="'+v+'" '+(String(value)===String(v)?'selected':'')+'>'+l+'</option>').join('')+'</select>';
+  }
+  function settingCheck(name,label,checked,handler,desc=''){
+    return settingRow(label,'<input type="checkbox" '+(checked?'checked':'')+' onchange="'+handler+'">',desc);
+  }
+  function settingsTab(tab){
+    const panels=[...document.querySelectorAll('.pr-settings-panel')];
+    panels.forEach(p=>p.hidden=p.dataset.tab!==tab);
+    document.querySelectorAll('.pr-settings-tab').forEach(b=>{
+      const active=b.dataset.tab===tab;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active));
+    });
+    S.settings.settingsTab=tab;save();
+    if(tab==='mobile')requestAnimationFrame(renderHudLayoutEditor);
+  }
+  window.switchPRSettingsTab=settingsTab;
   settingsMarkup=function(){
-    let base=baseSettingsMarkup();
-    base=base.replace('<h2>SETTINGS</h2>','<h2>SETTINGS</h2><nav class="pr-settings-nav" aria-label="Settings categories"><a href="#pr-graphics">Graphics</a><a href="#pr-display">Interface</a><a href="#pr-gameplay">Gameplay / Audio</a><a href="#pr-controls">Keyboard / Mouse</a><a href="#pr-interface">HUD</a><a href="#pr-accessibility">Accessibility</a><a href="#pr-colourblind">Colourblind</a><a href="#pr-controller">Controller</a><a href="#pr-mobile">Mobile</a></nav>');
-    base=base.replace('<div class="settings-section"><h3>Graphics</h3>','<div class="settings-section" id="pr-graphics"><h3>Graphics</h3>');
-    base=base.replace('<div class="settings-section"><h3>Display</h3>','<div class="settings-section" id="pr-display"><h3>Display</h3>');
-    base=base.replace('<div class="settings-section"><h3>Gameplay and audio</h3>','<div class="settings-section" id="pr-gameplay"><h3>Gameplay and audio</h3>');
-    base=base.replace('<div class="settings-section"><h3>Controls</h3>','<div class="settings-section" id="pr-controls"><h3>Controls</h3>');
-    return base+
-      '<div class="settings-section" id="pr-accessibility"><h3>Accessibility</h3><p class="settings-note">Colour vision profiles, intensity and a live palette preview.</p>'+
-      '<div class="settings-section" id="pr-interface"><h3>Interface / HUD</h3>'+
-      '<label class="setting-line"><span>HUD scale</span><input type="range" min=".7" max="1.25" step=".05" value="'+S.settings.hudScale+'" oninput="setPRHud(\'hudScale\',this.value)"></label>'+
-      '<label class="setting-line"><span>HUD opacity</span><input type="range" min=".35" max="1" step=".05" value="'+S.settings.hudOpacity+'" oninput="setPRHud(\'hudOpacity\',this.value)"></label>'+
-      '<label class="setting-line"><span>Kill feed</span><input type="checkbox" '+(S.settings.showKillFeed?'checked':'')+' onchange="setPRHud(\'showKillFeed\',this.checked)"></label>'+
-      '<label class="setting-line"><span>Damage numbers</span><input type="checkbox" '+(S.settings.showDamageNumbers?'checked':'')+' onchange="setPRHud(\'showDamageNumbers\',this.checked)"></label>'+
-      '<label class="setting-line"><span>Damage flash</span><input type="checkbox" '+(S.settings.showDamageFlash?'checked':'')+' onchange="setPRHud(\'showDamageFlash\',this.checked)"></label>'+
-      '<label class="setting-line"><span>Crosshair</span><input type="checkbox" '+(S.settings.showCrosshair?'checked':'')+' onchange="setPRHud(\'showCrosshair\',this.checked)"></label>'+
-      '<label class="setting-line"><span>Hit markers</span><input type="checkbox" '+(S.settings.showHitMarkers?'checked':'')+' onchange="setPRHud(\'showHitMarkers\',this.checked)"></label>'+
-      '<label class="setting-line"><span>Crosshair size</span><input type="range" min=".6" max="2" step=".1" value="'+S.settings.crosshairSize+'" oninput="setPRHud(\'crosshairSize\',this.value)"></label>'+
-      '<label class="setting-line"><span>Crosshair colour</span><select class="graphics-select" onchange="setPRHud(\'crosshairColor\',this.value)">'+[['White','#ffffff'],['Mint','#55d6c2'],['Amber','#ffb451'],['Pink','#ff5ab7'],['Lime','#a8f06a']].map(([n,v])=>'<option value="'+v+'" '+(S.settings.crosshairColor===v?'selected':'')+'>'+n+'</option>').join('')+'</select></label></div>'+
-      '<div class="settings-section"><button class="b g" onclick="resetPRHud()">Reset HUD settings</button></div>'+visionMarkup()+controllerMarkup()+
-      '<div class="settings-section" id="pr-mobile"><h3>Mobile controls</h3><p class="settings-note">Adjust the on-screen action buttons. The movement and aim sticks remain independently multitouch-capable. Drag controls in the preview to save separate phone and tablet layouts.</p>'+
+    const q=S.settings,c=q.controls||DEFAULT_GAME_SETTINGS.controls,m=q.mobile||defaults.mobile;
+    const base=baseSettingsMarkup();
+    const keys=[['pickup','Pick up item'],['build','Build wall'],['edit','Edit wall'],['reload','Reload'],['med','Use medkit'],['shield','Use shield'],['chug','Use Chug Jug'],['pause','Pause']];
+    const binds=keys.map(([id,label])=>'<div class="bind-row"><span>'+label+'</span><button class="b g" id="bind-'+id+'" data-key="'+id+'" onclick="beginRebind(this.dataset.key)">'+String(c[id]||DEFAULT_GAME_SETTINGS.controls[id]).toUpperCase()+'</button></div>').join('');
+    const graphics='<div class="settings-section"><h3>Graphics quality</h3>'+
+      settingRow('Quality',settingSelect('graphicsQuality',q.graphicsQuality,[['low','Low'],['medium','Medium'],['high','High']],'setGraphicsQuality(this.value)'),'Lower settings reduce effects and improve performance.')+
+      settingRow('Texture quality',settingSelect('textureQuality',q.textureQuality||'high',[['low','Low'],['medium','Medium'],['high','High']],'setPRTextureQuality(this.value)'),'Controls the detail level used for game-world effects and textures.')+
+      settingRow('FPS limit',settingSelect('fpsLimit',q.fpsLimit??0,[[0,'Unlimited'],[30,'30 FPS'],[60,'60 FPS'],[90,'90 FPS'],[120,'120 FPS'],[144,'144 FPS'],[165,'165 FPS'],[240,'240 FPS']],'setPRGraphics(this.name,this.value)'))+
+      settingCheck('vsync','VSync',q.vsync!==false,'setPRGraphics(this.name,this.checked)','Use display-synchronised animation scheduling where available.')+
+      settingRow('UI scale','<input type="range" min=".7" max="1.25" step=".05" value="'+(q.hudScale||1)+'" oninput="setPRHud(\'hudScale\',this.value)"><output class="setting-value">'+Math.round((q.hudScale||1)*100)+'%</output>','Adjust the size of the in-game HUD.')+
+      '</div>'+visionMarkup()+
+      '<div class="settings-section"><h3>Interface</h3>'+
+      settingRow('HUD opacity','<input type="range" min=".35" max="1" step=".05" value="'+q.hudOpacity+'" oninput="setPRHud(\'hudOpacity\',this.value)">')+
+      settingCheck('showMinimap','Minimap',q.showMinimap!==false,'setGameSetting(this.name,this.checked)')+
+      settingCheck('showFps','FPS counter',!!q.showFps,'setGameSetting(this.name,this.checked)')+
+      settingCheck('enemyHealthBars','Enemy health bars',q.enemyHealthBars!==false,'setGameSetting(this.name,this.checked)')+
+      settingCheck('showKillFeed','Kill feed',q.showKillFeed!==false,'setPRHud(this.name,this.checked)')+
+      settingCheck('showDamageNumbers','Damage numbers',q.showDamageNumbers!==false,'setPRHud(this.name,this.checked)')+
+      settingCheck('showDamageFlash','Damage flash',q.showDamageFlash!==false,'setPRHud(this.name,this.checked)')+
+      settingCheck('showCrosshair','Crosshair',q.showCrosshair!==false,'setPRHud(this.name,this.checked)')+
+      settingCheck('showHitMarkers','Hit markers',q.showHitMarkers!==false,'setPRHud(this.name,this.checked)')+
+      settingRow('Crosshair size','<input type="range" min=".6" max="2" step=".1" value="'+q.crosshairSize+'" oninput="setPRHud(\'crosshairSize\',this.value)">')+
+      settingRow('Crosshair colour','<select class="graphics-select" onchange="setPRHud(\'crosshairColor\',this.value)">'+[['White','#ffffff'],['Mint','#55d6c2'],['Amber','#ffb451'],['Pink','#ff5ab7'],['Lime','#a8f06a']].map(([n,v])=>'<option value="'+v+'" '+(q.crosshairColor===v?'selected':'')+'>'+n+'</option>').join('')+'</select>')+
+      '<button class="b g" onclick="resetPRHud()">Reset interface settings</button></div>';
+    const controls='<div class="settings-section"><h3>Keyboard &amp; mouse</h3><p class="settings-note">Select a key to rebind it. Movement remains WASD and aiming follows your mouse.</p><div class="bind-grid">'+binds+'</div>'+
+      settingRow('Mouse sensitivity','<input type="range" min=".25" max="2.5" step=".05" value="'+(q.mouseSensitivity||1)+'" oninput="setPRGraphics(this.name,this.value)"><output class="setting-value">'+Math.round((q.mouseSensitivity||1)*100)+'%</output>','Adjust how far your aim moves from the centre of the screen.')+
+      settingCheck('editOnRelease','Edit on release',!!q.editOnRelease,'setGameSetting(this.name,this.checked)','Automatically confirm a wall edit when you release the left mouse button.')+
+      '</div>';
+    const mobile='<div class="settings-section"><h3>Mobile controls</h3><p class="settings-note">Drag controls in the preview to position them. Phone and tablet layouts are saved separately.</p>'+
       '<div class="pr-layout-tools"><label>Preview size <select id="prLayoutDevice" class="graphics-select" onchange="selectPRLayoutDevice(this.value)"><option value="phone">Phone</option><option value="tablet">Tablet</option></select></label><button class="b g" onclick="resetPRHudLayout()">Reset layout</button></div>'+
       '<div id="prHudStage" aria-label="Draggable mobile HUD layout preview"></div><div class="pr-layout-tools"><label>Selected control <select id="prLayoutSelect" class="graphics-select" onchange="selectPRLayoutItem(this.value)">'+Object.keys(layoutBase).map(id=>'<option value="'+id+'">'+layoutBase[id].label+'</option>').join('')+'</select></label><label>Selected control size <input id="prLayoutSize" type="range" min="40" max="200" step="5" value="80" onchange="setPRLayoutSize(this.value)"><output id="prLayoutSizeValue">80%</output></label><label><input id="prLayoutHide" type="checkbox" onchange="setPRLayoutHidden(this.checked)"> Hide optional selected button</label></div>'+
-      '<label class="setting-line"><span>Button size</span><input type="range" min=".75" max="1.3" step=".05" value="'+S.settings.mobile.buttonScale+'" oninput="setPRMobile(\'buttonScale\',this.value)"></label>'+
-      '<label class="setting-line"><span>Button opacity</span><input type="range" min=".35" max="1" step=".05" value="'+S.settings.mobile.buttonOpacity+'" oninput="setPRMobile(\'buttonOpacity\',this.value)"></label>'+
-      '<label class="setting-line"><span>Joystick size</span><input type="range" min=".75" max="1.35" step=".05" value="'+S.settings.mobile.joystickScale+'" oninput="setPRMobile(\'joystickScale\',this.value)"></label>'+
+      settingRow('Button size','<input type="range" min=".75" max="1.3" step=".05" value="'+m.buttonScale+'" oninput="setPRMobile(\'buttonScale\',this.value)">')+
+      settingRow('Button opacity','<input type="range" min=".35" max="1" step=".05" value="'+m.buttonOpacity+'" oninput="setPRMobile(\'buttonOpacity\',this.value)">')+
+      settingRow('Joystick size','<input type="range" min=".75" max="1.35" step=".05" value="'+m.joystickScale+'" oninput="setPRMobile(\'joystickScale\',this.value)">')+
       '<button class="b g" onclick="resetPRMobile()">Reset mobile controls</button></div>';
+    const audio='<div class="settings-section"><h3>Audio</h3>'+
+      settingRow('Sound volume','<input type="range" min="0" max="100" step="5" value="'+q.volume+'" oninput="setGameSetting(this.name,this.value)"><output id="volumeValue" class="setting-value">'+q.volume+'%</output>')+
+      settingCheck('sound','Sound effects',q.sound!==false,'setGameSetting(this.name,this.checked)','Enable or mute gameplay sound effects.')+
+      settingCheck('visualSoundEffects','Visual sound effects',!!q.visualSoundEffects,'setPRGraphics(this.name,this.checked)','Show directional visual indicators for nearby enemy fire, even when audio is muted.')+
+      settingCheck('screenShake','Screen shake',!!q.screenShake,'setGameSetting(this.name,this.checked)')+
+      '</div>';
+    const tabs=[['graphics','Graphics'],['controls','Controls'],['mobile','Mobile'],['controller','Controller'],['audio','Audio']];
+    const panels={graphics,controls,mobile,controller:controllerMarkup(),audio};
+    const active=tabs.some(([id])=>id===q.settingsTab)?q.settingsTab:'graphics';
+    return '<h2>SETTINGS</h2><div class="pr-settings-shell"><div class="pr-settings-tabs" role="tablist" aria-label="Settings categories">'+tabs.map(([id,label])=>'<button type="button" class="b g pr-settings-tab '+(id===active?'active':'')+'" role="tab" aria-selected="'+(id===active)+'" data-tab="'+id+'" onclick="switchPRSettingsTab(\''+id+'\')">'+label+'</button>').join('')+'</div>'+
+      tabs.map(([id])=>'<section class="pr-settings-panel" role="tabpanel" data-tab="'+id+'" '+(id===active?'':'hidden')+'>'+panels[id]+'</section>').join('')+
+      '<div class="settings-section"><div class="settings-legal"><a href="./terms.html" target="_blank" rel="noopener noreferrer">Terms of Use</a><a href="./privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a></div><div class="row"><button class="b g" onclick="resetGameSettings()">Restore defaults</button><button class="b" onclick="cl()">Done</button></div></div>'+
+      '<div class="settings-section"><h3>Get PixelRoyale</h3><p class="settings-note">Download the desktop version of PixelRoyale from itch.io.</p><a class="b itch-download" style="display:block;width:100%;text-align:center;text-decoration:none" href="https://ron-dev.itch.io/pixelroyale" target="_blank" rel="noopener noreferrer">Download on itch.io</a></div></div>';
   };
+  window.setPRGraphics=(name,value)=>{
+    if(name==='fpsLimit')S.settings.fpsLimit=Math.max(0,Number(value)||0);
+    else if(name==='mouseSensitivity')S.settings.mouseSensitivity=clamp(Number(value)||1,.25,2.5);
+    else if(name==='textureQuality')S.settings.textureQuality=['low','medium','high'].includes(value)?value:'high';
+    else if(name==='vsync')S.settings.vsync=!!value;
+    else if(name==='visualSoundEffects')S.settings.visualSoundEffects=!!value;
+    save();
+  };
+  window.setPRTextureQuality=value=>setPRGraphics('textureQuality',value);
+
 
   const toast=document.createElement('div');toast.id='prInputToast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.appendChild(toast);
   let toastTimer=0;
