@@ -442,8 +442,9 @@
 
   /* ---------- Weapon Roulette: pure gun progression, respawns, first-to-finish ---------- */
   const ROULETTE_GUN_ORDER = [9,4,10,6,7,8,13,5,3,12,2,11,1,0,'knife'];
+  const ROULETTE_KNIFE = PR_WEAPON_CATALOG.main.rouletteKnife;
   let rouletteActive = false;
-  const rouletteWeaponName = stage => { const id=ROULETTE_GUN_ORDER[Math.min(stage,ROULETTE_GUN_ORDER.length-1)]; return id==='knife'?'COMBAT KNIFE':GUNS[id].n; };
+  const rouletteWeaponName = stage => { const id=ROULETTE_GUN_ORDER[Math.min(stage,ROULETTE_GUN_ORDER.length-1)]; return id==='knife'?ROULETTE_KNIFE.n.toUpperCase():GUNS[id].n; };
   function rouletteEquip(p, stage) {
     if (!p) return;
     p.rouletteStage = Math.max(0, Math.min(stage, ROULETTE_GUN_ORDER.length - 1));
@@ -451,7 +452,7 @@
     p.rouletteKnife = t === 'knife';
     const base = GUNS[p.rouletteKnife ? 0 : t];
     p.guns = [{ t: p.rouletteKnife ? 0 : t, a: base.m, r: 2 }];
-    p.cur = 0; p.rl = 0; p.use = 0; p.cd = 0; p.knifeSwingUntil = 0;
+    p.cur = 0; p.rl = 0; p.use = 0; p.cd = 0; p.knifeSwingUntil = 0; p.rouletteKnifeConfig = p.rouletteKnife ? ROULETTE_KNIFE : null;
   }
   function rouletteHud() {
     if (!rouletteActive || !G || !G.u || G.mode !== 'roulette') return;
