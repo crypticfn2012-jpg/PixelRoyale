@@ -173,7 +173,7 @@
     const t = b.tg;
     if (t && t.alive && b.td < 300 && b.bc <= 0 && b.wc <= 0 && G.mode !== 'box' && b.hp < b.mh * .8 && !G.W.some(w => w.o === b && Math.hypot(w.x - b.x, w.y - b.y) < 100)) {
       const angle = Math.atan2(t.y - b.y, t.x - b.x);
-      if (!botTurnToward(b, angle, .12, 10)) { b.actionFaceAngle = angle; return; }
+      if (Math.abs(Math.atan2(Math.sin(angle-b.ang),Math.cos(angle-b.ang))) > .17) { b.actionFaceAngle = angle; return; }
       build(b, angle); b.actionFaceAngle = null; b.bc = 3 + R() * 2; return;
     }
     const own = G.W.filter(w => w.o === b); if (!own.length) return;
@@ -188,7 +188,7 @@
       let bi = 0, bd = 1e9;
       for (const p of wallSections(w)) { const o = Math.abs((p.x + p.w / 2 - b.x) * uy - (p.y + p.h / 2 - b.y) * ux); if (o < bd) { bd = o; bi = p.index; } }
       const editAngle = Math.atan2(t.y - b.y, t.x - b.x);
-      if (!botTurnToward(b, editAngle, .12, 10)) { b.actionFaceAngle = editAngle; return; }
+      if (Math.abs(Math.atan2(Math.sin(editAngle-b.ang),Math.cos(editAngle-b.ang))) > .17) { b.actionFaceAngle = editAngle; return; }
       if (applyEdit(w, [bi])) b.edCd = G.T + 4 + R() * 3;
       b.actionFaceAngle = null;
       return;
@@ -199,6 +199,18 @@
   mv = function (p, dx, dy) {
     if (!p || !p.bot || !G || !p.alive || Math.hypot(dx, dy) < .001) return _mv(p, dx, dy);
     const distance = Math.hypot(dx, dy), base = Math.atan2(dy, dx);
+    // A bot can occasionally be left overlapping a collider after knockback or a wall edit.
+    // Nudge it to the nearest genuinely free point before planning its next step.
+    if (hit(p.x, p.y, 13)) {
+      let escape = null, escapeScore = Infinity;
+      for (const radius of [16, 22, 30, 40, 52]) for (let i = 0; i < 16; i++) {
+        const angle = i * Math.PI / 8, x = p.x + Math.cos(angle) * radius, y = p.y + Math.sin(angle) * radius;
+        if (hit(x, y, 13)) continue;
+        const score = radius + Math.abs(Math.atan2(Math.sin(angle-base),Math.cos(angle-base))) * 3;
+        if (score < escapeScore) { escapeScore = score; escape = {x,y}; }
+      }
+      if (escape) { p.x = escape.x; p.y = escape.y; p.lx = p.x; p.ly = p.y; }
+    }
     const clearPath = (angle, length) => {
       const steps = Math.max(2, Math.ceil(length / 10));
       for (let i = 1; i <= steps; i++) {
