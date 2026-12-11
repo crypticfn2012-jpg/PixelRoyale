@@ -44,6 +44,7 @@
     S.rankBest = Math.max(Number(S.rankBest)||0, S.rankPoints);
     S.rankStreak = delta >= 0 ? Math.max(0,Number(S.rankStreak)||0)+1 : Math.min(0,Number(S.rankStreak)||0)-1;
     save();
+    adMatches++;
     _rec(win);
   };
   const note = () => {
