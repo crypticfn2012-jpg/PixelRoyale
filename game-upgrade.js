@@ -444,15 +444,15 @@
   const ROULETTE_GUN_ORDER = PR_WEAPON_CATALOG.main.rouletteOrder;
   const ROULETTE_KNIFE = PR_WEAPON_CATALOG.main.rouletteKnife;
   let rouletteActive = false;
-  const rouletteWeaponName = stage => { const id=ROULETTE_GUN_ORDER[Math.min(stage,ROULETTE_GUN_ORDER.length-1)]; return id==='knife'?ROULETTE_KNIFE.n.toUpperCase():GUNS[id].n; };
+  const rouletteWeaponName = stage => GUNS[ROULETTE_GUN_ORDER[Math.min(stage,ROULETTE_GUN_ORDER.length-1)]].n.toUpperCase();
   function rouletteEquip(p, stage) {
     if (!p) return;
     p.rouletteStage = Math.max(0, Math.min(stage, ROULETTE_GUN_ORDER.length - 1));
     const t = ROULETTE_GUN_ORDER[p.rouletteStage];
-    p.rouletteKnife = t === 'knife';
-    const base = GUNS[p.rouletteKnife ? 0 : t];
-    p.guns = [{ t: p.rouletteKnife ? 0 : t, a: base.m, r: 2 }];
-    p.cur = 0; p.rl = 0; p.use = 0; p.cd = 0; p.knifeSwingUntil = 0; p.rouletteKnifeConfig = p.rouletteKnife ? ROULETTE_KNIFE : null;
+    const base = GUNS[t];
+    p.rouletteKnife = base.type === 'melee';
+    p.guns = [{ t, a: base.m || 1, r: 2 }];
+    p.cur = 0; p.rl = 0; p.use = 0; p.cd = 0; p.knifeSwingUntil = 0; p.rouletteKnifeConfig = p.rouletteKnife ? base : null;
   }
   function rouletteHud() {
     if (!rouletteActive || !G || !G.u || G.mode !== 'roulette') return;
@@ -540,11 +540,12 @@
   fire = function(p,altFire=false) {
     if(!rouletteActive||!G||G.mode!=='roulette'||!p||!p.rouletteKnife) return _fireRoulette(p,altFire);
     if(p.cd>0||p.rl>0||!p.alive)return;
-    p.cd=.48;p.knifeSwingUntil=G.T+.24;
-    const reach=76,halfArc=.92;let target=null,best=reach;
+    const knife=p.rouletteKnifeConfig||ROULETTE_KNIFE,cooldown=knife.cooldown??knife.rl??.48,damage=knife.d??52;
+    p.cd=cooldown;p.knifeSwingUntil=G.T+Math.min(.24,cooldown*.5);
+    const reach=knife.reach??knife.rg??76,halfArc=knife.cone??.92;let target=null,best=reach;
     for(const q of G.P){if(q===p||!q.alive)continue;const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d>best)continue;const a=Math.atan2(dy,dx),delta=Math.atan2(Math.sin(a-p.ang),Math.cos(a-p.ang));if(Math.abs(delta)>halfArc||!los(p,q))continue;best=d;target=q}
-    if(target){dmg(target,52,p);if(G.fx.length<300)for(let i=0;i<5;i++)G.fx.push({x:target.x,y:target.y,vx:(R()-.5)*95,vy:(R()-.5)*95,l:.22,c:'#f0e2c8',r:2+R()*2})}
-    if(p===G.u){snd(target?190:115,.12,'triangle',.07);G.tip=target?'KNIFE HIT · 52':'KNIFE · GET CLOSER';G.tt=.45}
+    if(target){dmg(target,damage,p);if(G.fx.length<300)for(let i=0;i<5;i++)G.fx.push({x:target.x,y:target.y,vx:(R()-.5)*95,vy:(R()-.5)*95,l:.22,c:'#f0e2c8',r:2+R()*2})}
+    if(p===G.u){snd(target?190:115,.12,'triangle',.07);G.tip=target?'KNIFE HIT · '+damage:'KNIFE · GET CLOSER';G.tt=.45}
   };
   const _wantRoulette = want;
   want = function(b,l) {
