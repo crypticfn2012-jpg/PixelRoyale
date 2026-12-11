@@ -112,7 +112,7 @@ else{cx.fillStyle='#4dc9ff';cx.beginPath();cx.moveTo(x-7,y-7);cx.lineTo(x+7,y-7)
 if(Math.abs(x-u.x)<60&&Math.abs(l.y-u.y)<60){cx.font='bold 11px Segoe UI,Arial';cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle='#000';const n=l.k=='g'?GUNS[l.t].n:l.k=='h'?'Medkit':'Shield';cx.strokeText(n,x,y-17);cx.fillStyle='#fff';cx.fillText(n,x,y-17)}}
 const UP_=0;
 const UP=[['Vitality','+10 max HP'],['Agility','+4% speed'],['Firepower','+6% damage']],RW=[[1,50],[3,100],[6,150],[10,250],[15,350],[25,600,'hat',5,'Wizard Hat'],[40,800],[60,1200,'tr',5,'Rainbow Trail'],[90,1800],[120,3000,'skin',7,'Frost Skin'],[180,4000,'tr',11,'Galaxy Trail'],[240,6000,'wl',5,'Golden Walls']];
-const const GUNS=window.PR_WEAPON_CATALOG.og;
+const GUNS=window.PR_WEAPON_CATALOG.og;
 function save(){const j=JSON.stringify(S);if(!IN_APP){try{if(CG&&CG.data)CG.data.setItem('pr',j)}catch(e){}}try{localStorage.setItem(SAVE_KEY,j)}catch(e){}}
 function ad(t){return new Promise(r=>{if(!CG||!CG.ad||typeof CG.ad.requestAd!=='function')return r(false);try{CG.ad.requestAd(t,{adStarted:()=>muted=1,adFinished:()=>{muted=0;r(true)},adError:()=>{muted=0;r(false)}})}catch(e){r(false)}})}
 const gp=s=>{if(IN_APP){try{parent.postMessage({type:'pixelroyale-og-gameplay',active:!!s},location.origin)}catch(e){}return}try{CG.game[s?'gameplayStart':'gameplayStop']()}catch(e){}};
