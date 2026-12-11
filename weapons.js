@@ -822,7 +822,7 @@ const mainSpecial=[
       "box"
     ],
     "spawnWeight": 3,
-    "guaranteedSpawn": false,
+    "guaranteedSpawn": true,
     "index": 33
   }
 ];
