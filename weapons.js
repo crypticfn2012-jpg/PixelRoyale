@@ -803,9 +803,9 @@ const mainSpecial=[
     "index": 32
   },
   {
-    "id": "test",
-    "n": "Test",
-    "icon": "TestGun.svg",
+    "id": "pixel-rifle",
+    "n": "Pixel Rifle",
+    "icon": "PixelRifle.svg",
     "type": "gun",
     "d": 24,
     "r": 0.12,
@@ -817,13 +817,63 @@ const mainSpecial=[
     "rg": 650,
     "c": "#ff6b6b",
     "v": 3,
-    "modes": [
-      "br",
-      "box"
-    ],
+    "modes": ["br", "box"],
     "spawnWeight": 3,
-    "guaranteedSpawn": true,
-    "index": 33
+    "guaranteedSpawn": true
+  },
+  {
+    "id": "pixel-smg",
+    "n": "Pixel SMG",
+    "icon": "PixelSMG.svg",
+    "type": "gun",
+    "d": 8.5,
+    "r": 0.075,
+    "s": 660,
+    "m": 32,
+    "rl": 1.35,
+    "sp": 0.105,
+    "p": 1,
+    "rg": 440,
+    "c": "#ff8a66",
+    "v": 2.4,
+    "modes": ["br", "box"],
+    "spawnWeight": 2.4
+  },
+  {
+    "id": "pixel-shotgun",
+    "n": "Pixel Shotgun",
+    "icon": "PixelShotgun.svg",
+    "type": "gun",
+    "d": 9,
+    "r": 0.78,
+    "s": 570,
+    "m": 6,
+    "rl": 1.8,
+    "sp": 0.28,
+    "p": 7,
+    "rg": 275,
+    "c": "#ffc16b",
+    "v": 2.7,
+    "modes": ["br", "box"],
+    "spawnWeight": 2.1
+  },
+  {
+    "id": "pixel-dmr",
+    "n": "Pixel DMR",
+    "icon": "PixelDMR.svg",
+    "type": "gun",
+    "d": 30,
+    "r": 0.28,
+    "s": 1120,
+    "m": 10,
+    "rl": 1.65,
+    "sp": 0.018,
+    "p": 1,
+    "rg": 880,
+    "c": "#ff7777",
+    "v": 3.2,
+    "modes": ["br", "box"],
+    "spawnWeight": 1.5
   }
 ];
 const ogWeapons=[
