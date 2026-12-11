@@ -454,7 +454,7 @@
   function rouletteHud() {
     if (!rouletteActive || !G || !G.u || G.mode !== 'roulette') return;
     const w = Math.max(1, Math.min(innerWidth, 420)), x = innerWidth / 2, y = 18;
-    cx.save(); cx.setTransform(1,0,0,1,0,0);
+    cx.save(); const hudScale=Number.isFinite(renderScale)?renderScale:1; cx.setTransform(hudScale,0,0,hudScale,0,0);
     cx.fillStyle = 'rgba(7,15,30,.88)'; cx.strokeStyle = '#53e7e7'; cx.lineWidth = 2;
     cx.beginPath(); cx.roundRect(x-w/2,y,w,70,12); cx.fill(); cx.stroke();
     cx.textAlign='center'; cx.textBaseline='middle'; cx.fillStyle='#66f4f0'; cx.font='900 11px Segoe UI,Arial'; cx.fillText('WEAPON ROULETTE',x,y+14);
