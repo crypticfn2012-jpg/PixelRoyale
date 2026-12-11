@@ -46,7 +46,7 @@ const mainBoss=[
   {n:'Oracle Lance',d:59,r:.95,s:1350,m:5,rl:2.15,sp:.005,p:1,rg:1050,c:'#9d8cff',v:3.85,pulse:true,bossOnly:true,perk:'bossPierce'}
  ];
 const pulseSplash={n:'Pulse Splash',d:0,r:.62,s:490,m:3,rl:0,sp:0,p:1,rg:500,c:'#cb62ff',v:.45,pulse:true,pulseSplash:true,id:'pulse-splash',icon:'PulseSplash.png',modes:['br'],spawnWeight:5};
-const rouletteKnife={id:'roulette-knife',n:'Combat Knife',icon:null,type:'melee',damage:52,reach:76,cooldown:.48,cone:.92,modes:['roulette'],spawnWeight:0};
+const rouletteKnife={id:'roulette-knife',n:'Combat Knife',icon:null,type:'melee',damage:52,reach:76,cooldown:.48,cone:.92,modes:['roulette'],spawnWeight:0,rouletteOrder:14};
 const gn=(n,d,r,s,m,rl,sp,p,rg,c,v,g,bu)=>({n,d,r,s,m,rl,sp,p,rg,c,v,g,bu});
 const ogWeapons=[
 gn('Pistol',16,.3,640,12,1,.04,1,520,'#ddd',1,[0,22,5,0,0,0]),gn('SMG',9,.085,620,30,1.4,.12,1,430,'#4dc9ff',2,[0,27,7,15,0,0]),
@@ -60,7 +60,8 @@ gn('Splitter',8,.35,650,18,1.6,.14,3,400,'#4ff0a0',2.2,[0,26,6,0,0,0])];
 const baseWeights=[.046,.14,.151,.186,.082,.081,.058,.105,.093,.035,.005,.006,.006,.006];
 const baseIds=['pistol','smg','shotgun','assault-rifle','sniper','pulse-rifle','flint-knock','the-outlaw','scout-dmr','pulse-blaster','hand-cannon','buzz-smg','double-tap','burst-ar'];
 const baseIcons=['Pistol.png','SMG.png','Shotgun.png','AR.png','Sniper.png','PulseRifle.png','Flint-Knock.png','TheOutlaw.png','Scout DMR.png','Pulse Blaster.png','Hand Cannon.png','Buzz SMG.png','DoubleTap.png','BurstAR.png'];
-mainBase.forEach((w,i)=>Object.assign(w,{id:baseIds[i],icon:baseIcons[i],modes:['br','box','roulette'],spawnWeight:baseWeights[i]*81}));
+const rouletteOrderByBaseIndex={9:0,4:1,10:2,6:3,7:4,8:5,13:6,5:7,3:8,12:9,2:10,11:11,1:12,0:13};
+mainBase.forEach((w,i)=>Object.assign(w,{id:baseIds[i],icon:baseIcons[i],modes:['br','box','roulette'],spawnWeight:baseWeights[i]*81,rouletteOrder:rouletteOrderByBaseIndex[i]??null,guaranteedSpawn:i>=7&&i<=11}));
 const pulseIds=['pulse-pistol','pulse-smg','pulse-scattergun','pulse-assault-rifle','pulse-longshot','pulsewave-rifle','pulse-flint','pulse-outlaw','pulse-scout','pulse-blaster','pulse-hand-cannon','pulse-buzz-smg','pulse-double-tap','pulse-burst-ar'];
 const pulseIcons=['Pistol.png','SMG.png','Shotgun.png','AR.png','Sniper.png','PulseRifle.png','Flint-Knock.png','PulseOutlaw.png','PulseScout.png','PulseBlaster.png','PulseHandCannon.png','PulseBuzzSMG.png','PulseDoubleTap.png','PulseBurstAR.png'];
 mainPulse.forEach((w,i)=>Object.assign(w,{id:pulseIds[i],icon:pulseIcons[i],modes:['br','box'],spawnWeight:1}));
@@ -68,7 +69,8 @@ mainBoss.forEach((w,i)=>Object.assign(w,{id:['warden-core','ravager-driver','ora
 ogWeapons.forEach((w,i)=>Object.assign(w,{id:['og-pistol','og-smg','og-shotgun','og-rifle','og-sniper','og-hammerhead','og-stinger','og-boomstick','og-slugger','og-pulse-carbine','og-marksman','og-frontier','og-rattler','og-arc-rifle','og-splitter'][i],icon:['Pistol.png','SMG.png','Shotgun.png','AR.png','Sniper.png','Hand Cannon.png','Buzz SMG.png','Shotgun.png','Sniper.png','PulseRifle.png','Scout DMR.png','TheOutlaw.png','Buzz SMG.png','PulseBlaster.png','BurstAR.png'][i],modes:['og'],spawnWeight:1}));
 const all=[...mainBase,...mainPulse,...mainBoss,pulseSplash];all.forEach((w,i)=>w.index=i);
 const byId=Object.fromEntries(all.concat([rouletteKnife]).map(w=>[w.id,w]));
+const rouletteOrder=mainBase.filter(w=>w.modes.includes('roulette')&&Number.isInteger(w.rouletteOrder)).sort((a,b)=>a.rouletteOrder-b.rouletteOrder).map(w=>w.index).concat(['knife']);
 function forMode(mode,game='main'){const src=game==='og'?ogWeapons:all;return src.filter(w=>Array.isArray(w.modes)&&w.modes.includes(mode))}
 function pickIndex(mode='br',rng=Math.random){const pool=all.filter(w=>w.modes.includes(mode)&&w.spawnWeight>0),total=pool.reduce((n,w)=>n+w.spawnWeight,0);if(!pool.length||!total)return 0;let roll=Math.max(0,Math.min(.999999999,rng()))*total;for(const w of pool){roll-=w.spawnWeight;if(roll<0)return w.index}return pool[pool.length-1].index}
-root.PR_WEAPON_CATALOG={main:{base:mainBase,pulse:mainPulse,boss:mainBoss,special:[pulseSplash],all,rouletteKnife},og:ogWeapons,byId,forMode,pickIndex};
+root.PR_WEAPON_CATALOG={main:{base:mainBase,pulse:mainPulse,boss:mainBoss,special:[pulseSplash],all,rouletteKnife,rouletteOrder},og:ogWeapons,byId,forMode,pickIndex};
 })(window);
