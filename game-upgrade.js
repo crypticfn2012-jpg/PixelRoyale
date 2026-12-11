@@ -441,7 +441,7 @@
   if (!$('menuHint')) { const d = document.createElement('div'); d.id = 'menuHint'; $('mn').appendChild(d); }
 
   /* ---------- Weapon Roulette: pure gun progression, respawns, first-to-finish ---------- */
-  const ROULETTE_GUN_ORDER = [9,4,10,6,7,8,13,5,3,12,2,11,1,0,'knife'];
+  const ROULETTE_GUN_ORDER = PR_WEAPON_CATALOG.main.rouletteOrder;
   const ROULETTE_KNIFE = PR_WEAPON_CATALOG.main.rouletteKnife;
   let rouletteActive = false;
   const rouletteWeaponName = stage => { const id=ROULETTE_GUN_ORDER[Math.min(stage,ROULETTE_GUN_ORDER.length-1)]; return id==='knife'?ROULETTE_KNIFE.n.toUpperCase():GUNS[id].n; };
