@@ -58,6 +58,7 @@
     .pr-swatch small{display:block;color:#102033;font-size:9px}
     .pr-settings-shell{min-width:0}.pr-settings-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0 14px;position:sticky;top:0;z-index:4;padding:6px 0;background:#091426}.pr-settings-tab{min-width:0!important;padding:9px 4px;font-size:10px;white-space:nowrap}.pr-settings-tab.active{background:linear-gradient(135deg,#ffb451,#e98b35);color:#241608;border-color:#ffd18e;box-shadow:0 2px 0 #9c5724}.pr-settings-panel[hidden]{display:none!important}.pr-settings-panel{min-width:0}
 
+    #prSoundViz{position:fixed;inset:0;width:100%;height:100%;z-index:19;pointer-events:none}
     #prHudStage{position:relative;width:100%;aspect-ratio:16/9;max-height:42vh;overflow:hidden;background:linear-gradient(135deg,#101d32,#1b2d49);border:1px solid #4a6384;border-radius:10px;touch-action:none}
     #prHudStage:before{content:'PIXELROYALE · LANDSCAPE PREVIEW';position:absolute;left:8px;top:7px;color:#8fa8c8;font:800 8px system-ui;letter-spacing:.12em;pointer-events:none}
     .pr-layout-item{position:absolute;display:grid;place-items:center;min-width:22px;min-height:18px;padding:2px;background:#172b45e8;border:1px solid #8bb1d8;border-radius:6px;color:#fff;font:900 8px system-ui;touch-action:none;user-select:none;cursor:grab}
@@ -269,7 +270,7 @@
     return '<select class="graphics-select" onchange="'+onchange+'">'+options.map(([v,l])=>'<option value="'+v+'" '+(String(value)===String(v)?'selected':'')+'>'+l+'</option>').join('')+'</select>';
   }
   function settingCheck(name,label,checked,handler,desc=''){
-    return settingRow(label,'<input type="checkbox" '+(checked?'checked':'')+' onchange="'+handler+'">',desc);
+    return settingRow(label,'<input name="'+name+'" type="checkbox" '+(checked?'checked':'')+' onchange="'+handler+'">',desc);
   }
   function settingsTab(tab){
     const panels=[...document.querySelectorAll('.pr-settings-panel')];
@@ -288,8 +289,8 @@
     const binds=keys.map(([id,label])=>'<div class="bind-row"><span>'+label+'</span><button class="b g" id="bind-'+id+'" data-key="'+id+'" onclick="beginRebind(this.dataset.key)">'+String(c[id]||DEFAULT_GAME_SETTINGS.controls[id]).toUpperCase()+'</button></div>').join('');
     const graphics='<div class="settings-section"><h3>Graphics quality</h3>'+
       settingRow('Quality',settingSelect('graphicsQuality',q.graphicsQuality,[['low','Low'],['medium','Medium'],['high','High']],'setGraphicsQuality(this.value)'),'Lower settings reduce effects and improve performance.')+
-      settingRow('Texture quality',settingSelect('textureQuality',q.textureQuality||'high',[['low','Low'],['medium','Medium'],['high','High']],'setPRTextureQuality(this.value)'),'Controls the detail level used for game-world effects and textures.')+
-      settingRow('FPS limit',settingSelect('fpsLimit',q.fpsLimit??0,[[0,'Unlimited'],[30,'30 FPS'],[60,'60 FPS'],[90,'90 FPS'],[120,'120 FPS'],[144,'144 FPS'],[165,'165 FPS'],[240,'240 FPS']],'setPRGraphics(this.name,this.value)'))+
+      settingRow('Texture quality','<select name="textureQuality" class="graphics-select" onchange="setPRTextureQuality(this.value)">'+[['low','Low'],['medium','Medium'],['high','High']].map(([v,l])=>'<option value="'+v+'" '+((q.textureQuality||'high')===v?'selected':'')+'>'+l+'</option>').join('')+'</select>','Controls the detail level used for game-world effects and textures.')+
+      settingRow('FPS limit','<select name="fpsLimit" class="graphics-select" onchange="setPRGraphics(this.name,this.value)">'+[[0,'Unlimited'],[30,'30 FPS'],[60,'60 FPS'],[90,'90 FPS'],[120,'120 FPS'],[144,'144 FPS'],[165,'165 FPS'],[240,'240 FPS']].map(([v,l])=>'<option value="'+v+'" '+(Number(q.fpsLimit||0)===v?'selected':'')+'>'+l+'</option>').join('')+'</select>')+
       settingCheck('vsync','VSync',q.vsync!==false,'setPRGraphics(this.name,this.checked)','Use display-synchronised animation scheduling where available.')+
       settingRow('UI scale','<input type="range" min=".7" max="1.25" step=".05" value="'+(q.hudScale||1)+'" oninput="setPRHud(\'hudScale\',this.value)"><output class="setting-value">'+Math.round((q.hudScale||1)*100)+'%</output>','Adjust the size of the in-game HUD.')+
       '</div>'+visionMarkup()+
@@ -303,11 +304,12 @@
       settingCheck('showDamageFlash','Damage flash',q.showDamageFlash!==false,'setPRHud(this.name,this.checked)')+
       settingCheck('showCrosshair','Crosshair',q.showCrosshair!==false,'setPRHud(this.name,this.checked)')+
       settingCheck('showHitMarkers','Hit markers',q.showHitMarkers!==false,'setPRHud(this.name,this.checked)')+
+      settingCheck('screenShake','Screen shake',!!q.screenShake,'setGameSetting(this.name,this.checked)')+
       settingRow('Crosshair size','<input type="range" min=".6" max="2" step=".1" value="'+q.crosshairSize+'" oninput="setPRHud(\'crosshairSize\',this.value)">')+
       settingRow('Crosshair colour','<select class="graphics-select" onchange="setPRHud(\'crosshairColor\',this.value)">'+[['White','#ffffff'],['Mint','#55d6c2'],['Amber','#ffb451'],['Pink','#ff5ab7'],['Lime','#a8f06a']].map(([n,v])=>'<option value="'+v+'" '+(q.crosshairColor===v?'selected':'')+'>'+n+'</option>').join('')+'</select>')+
       '<button class="b g" onclick="resetPRHud()">Reset interface settings</button></div>';
     const controls='<div class="settings-section"><h3>Keyboard &amp; mouse</h3><p class="settings-note">Select a key to rebind it. Movement remains WASD and aiming follows your mouse.</p><div class="bind-grid">'+binds+'</div>'+
-      settingRow('Mouse sensitivity','<input type="range" min=".25" max="2.5" step=".05" value="'+(q.mouseSensitivity||1)+'" oninput="setPRGraphics(this.name,this.value)"><output class="setting-value">'+Math.round((q.mouseSensitivity||1)*100)+'%</output>','Adjust how far your aim moves from the centre of the screen.')+
+      settingRow('Mouse sensitivity','<input name="mouseSensitivity" type="range" min=".25" max="2.5" step=".05" value="'+(q.mouseSensitivity||1)+'" oninput="setPRGraphics(this.name,this.value)"><output class="setting-value">'+Math.round((q.mouseSensitivity||1)*100)+'%</output>','Adjust how far your aim moves from the centre of the screen.')+
       settingCheck('editOnRelease','Edit on release',!!q.editOnRelease,'setGameSetting(this.name,this.checked)','Automatically confirm a wall edit when you release the left mouse button.')+
       '</div>';
     const mobile='<div class="settings-section"><h3>Mobile controls</h3><p class="settings-note">Drag controls in the preview to position them. Phone and tablet layouts are saved separately.</p>'+
@@ -318,10 +320,9 @@
       settingRow('Joystick size','<input type="range" min=".75" max="1.35" step=".05" value="'+m.joystickScale+'" oninput="setPRMobile(\'joystickScale\',this.value)">')+
       '<button class="b g" onclick="resetPRMobile()">Reset mobile controls</button></div>';
     const audio='<div class="settings-section"><h3>Audio</h3>'+
-      settingRow('Sound volume','<input type="range" min="0" max="100" step="5" value="'+q.volume+'" oninput="setGameSetting(this.name,this.value)"><output id="volumeValue" class="setting-value">'+q.volume+'%</output>')+
+      settingRow('Sound volume','<input name="volume" type="range" min="0" max="100" step="5" value="'+q.volume+'" oninput="setGameSetting(this.name,this.value)"><output id="volumeValue" class="setting-value">'+q.volume+'%</output>')+
       settingCheck('sound','Sound effects',q.sound!==false,'setGameSetting(this.name,this.checked)','Enable or mute gameplay sound effects.')+
       settingCheck('visualSoundEffects','Visual sound effects',!!q.visualSoundEffects,'setPRGraphics(this.name,this.checked)','Show directional visual indicators for nearby enemy fire, even when audio is muted.')+
-      settingCheck('screenShake','Screen shake',!!q.screenShake,'setGameSetting(this.name,this.checked)')+
       '</div>';
     const tabs=[['graphics','Graphics'],['controls','Controls'],['mobile','Mobile'],['controller','Controller'],['audio','Audio']];
     const panels={graphics,controls,mobile,controller:controllerMarkup(),audio};
@@ -428,11 +429,18 @@
   menu=function(){delete tc['pr-pad-move'];delete tc['pr-pad-aim'];touchFire=0;ms.b=0;originalMenu()};
   const originalPause=pz;
   pz=function(){delete tc['pr-pad-move'];delete tc['pr-pad-aim'];touchFire=0;ms.b=0;originalPause()};
+  const soundViz=document.createElement('canvas');soundViz.id='prSoundViz';document.body.appendChild(soundViz);const soundCtx=soundViz.getContext('2d');
+  function renderVisualSoundEffects(){
+    if(!S.settings.visualSoundEffects||!G||!G.run||!G.u){soundCtx.clearRect(0,0,soundViz.width,soundViz.height);soundViz.style.display='none';return}
+    soundViz.style.display='block';const w=innerWidth,h=innerHeight,dpr=Math.min(2,devicePixelRatio||1);if(soundViz.width!==Math.round(w*dpr)||soundViz.height!==Math.round(h*dpr)){soundViz.width=Math.round(w*dpr);soundViz.height=Math.round(h*dpr)}soundCtx.setTransform(dpr,0,0,dpr,0,0);soundCtx.clearRect(0,0,w,h);
+    const seen=new Set(),now=performance.now();for(const b of G.bl||[]){const o=b&&b.o;if(!o||o===G.u||!Number.isFinite(o.x)||!Number.isFinite(o.y))continue;const d=Math.hypot(o.x-G.u.x,o.y-G.u.y);if(d>620)continue;const key=o.id||o.name||String(o.x|0)+':'+String(o.y|0);if(seen.has(key))continue;seen.add(key);const sx=(o.x-cam.x)*Z,sy=(o.y-cam.y)*Z,cx=w/2,cy=h/2,ang=Math.atan2(sy-cy,sx-cx),pad=42,ex=Math.cos(ang),ey=Math.sin(ang),scale=Math.min((w/2-pad)/Math.max(.001,Math.abs(ex)),(h/2-pad)/Math.max(.001,Math.abs(ey))),x=cx+ex*scale,y=cy+ey*scale;soundCtx.save();soundCtx.translate(x,y);soundCtx.rotate(ang);soundCtx.globalAlpha=Math.max(.35,1-d/800);soundCtx.fillStyle='#ff795f';soundCtx.shadowColor='#ff4c38';soundCtx.shadowBlur=12;soundCtx.beginPath();soundCtx.moveTo(13,0);soundCtx.lineTo(-8,-8);soundCtx.lineTo(-5,0);soundCtx.lineTo(-8,8);soundCtx.closePath();soundCtx.fill();soundCtx.restore()}
+  }
   const originalDraw=draw;
   draw=function(){
     const fx=G&&G.fx;
-    if(fx&&S.settings.showDamageNumbers===false){const keep=G.fx;G.fx=keep.filter(f=>!(f&&((typeof f.t==='number'&&Number.isFinite(f.t))||(typeof f.t==='string'&&/^\d+$/.test(f.t)))));try{originalDraw()}finally{G.fx=keep}}
+    if(fx&&S.settings.showDamageNumbers===false){const keep=G.fx;G.fx=keep.filter(f=>!(f&&((typeof f.t==='number'&&Number.isFinite(f.t))||(typeof f.t==='string'&&/^\\d+$/.test(f.t)))));try{originalDraw()}finally{G.fx=keep}}
     else originalDraw();
+    renderVisualSoundEffects();
   };
   const originalLoadS=loadS;
   loadS=function(){originalLoadS();S.settings.controller=Object.assign({},defaults.controller,S.settings.controller||{});S.settings.mobile=Object.assign({},defaults.mobile,S.settings.mobile||{});S.settings.controller.buttonMap=Object.assign({},S.settings.controller.buttonMap||{});applyVision();applyMobileStyle();applyHudStyle()};
