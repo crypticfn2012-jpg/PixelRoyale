@@ -184,7 +184,7 @@ function want(b,l){if(l.k=='h')return b.med<3;if(l.k=='s')return b.shd<3;if(b.gu
 function pick(p){for(let i=G.L.length;i--;){const l=G.L[i];if(l.ok>G.T||Math.abs(l.x-p.x)>24||Math.abs(l.y-p.y)>24||!want(p,l))continue;
 if(l.k=='h')p.med++;else if(l.k=='s')p.shd++;else{const n={t:l.t,a:GUNS[l.t].m};if(p.guns.length<3){p.guns.push(n);p.cur=p.guns.length-1}else{G.L.push({x:p.x+28,y:p.y,k:'g',t:p.guns[p.cur].t,ok:G.T+2});p.guns[p.cur]=n}p.rl=0}
 if(p===G.u){snd(660,.1,'triangle');G.tip='Picked up '+(l.k=='g'?GUNS[l.t].n:l.k=='h'?'Medkit (H to use)':'Shield potion (J to use)');G.tt=2}G.L.splice(i,1)}}
-function mv(p,dx,dy){if(!hit(p.x+dx,p.y,13))p.x+=dx;if(!hit(p.x,p.y+dy,13))p.y+=dy;const d=Math.hypot(p.x-C,p.y-C);if(d>IR){p.x=C+(p.x-C)*IR/d;p.y=C+(p.y-C)*IR/d}}
+function mv(p,dx,dy){const steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/4)),sx=dx/steps,sy=dy/steps,xFirst=Math.abs(dx)>=Math.abs(dy);for(let i=0;i<steps;i++){const ox=p.x,oy=p.y;if(xFirst){if(!hit(p.x+sx,p.y,13))p.x+=sx;if(!hit(p.x,p.y+sy,13))p.y+=sy}else{if(!hit(p.x,p.y+sy,13))p.y+=sy;if(!hit(p.x+sx,p.y,13))p.x+=sx}if(p.x===ox&&p.y===oy&&!hit(ox+sx,oy+sy,13)){p.x=ox+sx;p.y=oy+sy}}const d=Math.hypot(p.x-C,p.y-C);if(d>IR){p.x=C+(p.x-C)*IR/d;p.y=C+(p.y-C)*IR/d}}
 function ai(b,dt){
  const Zn=G.z;if(!b||!b.alive||!Array.isArray(b.guns)||!b.guns.length)return;
  b.cur=Math.max(0,Math.min(b.guns.length-1,Number.isInteger(b.cur)?b.cur:0));
@@ -242,9 +242,10 @@ function ai(b,dt){
   }tx=b.wp[0];ty=b.wp[1]
  }
  if(tx||ty){const a=Math.atan2(ty-b.y,tx-b.x);mvx=Math.cos(a);mvy=Math.sin(a);if(!b.tg||out)b.ang+=Math.atan2(Math.sin(a-b.ang),Math.cos(a-b.ang))*Math.min(1,dt*6)}
- b.lt-=dt;if(b.lt<=0){b.lt=.5;if(Math.hypot(b.x-b.lx,b.y-b.ly)<8&&(mvx||mvy)){b.unst=.7;b.sd*=-1;b.wp=null}b.lx=b.x;b.ly=b.y}
- if(b.unst>0){b.unst-=dt;const t=mvx;mvx=-mvy*b.sd;mvy=t*b.sd}
+ const desiredMove=Math.hypot(mvx,mvy),beforeX=b.x,beforeY=b.y;
+ if((b.obstacleAvoidUntil||0)>G.T){const side=b.obstacleAvoidSide||1,a=side*.72,c=Math.cos(a),sn=Math.sin(a),vx=mvx;mvx=vx*c-mvy*sn;mvy=vx*sn+mvy*c}
  mvx+=(b.sx||0)*.7;mvy+=(b.sy||0)*.7;const m=Math.hypot(mvx,mvy)||1;mv(b,mvx/m*b.sp*dt,mvy/m*b.sp*dt);
+ if(desiredMove>.15){const moved=Math.hypot(b.x-beforeX,b.y-beforeY);if(moved<Math.max(.35,b.sp*dt*.12)){b.stuckTime=(b.stuckTime||0)+dt;if(b.stuckTime>.38){b.obstacleAvoidSide=b.obstacleAvoidSide||(R()<.5?-1:1);b.obstacleAvoidUntil=G.T+.62;b.stuckTime=0;if(!b.tg)b.wp=null}}else{b.stuckTime=Math.max(0,(b.stuckTime||0)-dt*2);if((b.obstacleAvoidUntil||0)<G.T)b.obstacleAvoidUntil=0}}
  const g=b.guns[b.cur];if(!b.tg&&g.a<GUNS[g.t].m*.5)rld(b)
 }
 function upd(dt){const u=G.u,z=G.z;G.T+=dt;
