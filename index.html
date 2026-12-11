@@ -1462,12 +1462,7 @@ if(!b.use&&!b.tg&&G.T-b.lh>4){const nearby=G.P.some(p=>p!==b&&p.alive&&Math.hypo
 if(G.T-b.lh<1&&b.hp<85&&b.bc<=0&&b.wc<=0){const face=Math.atan2(Math.sin(b.la-b.ang),Math.cos(b.la-b.ang));if(Math.abs(face)>.17){b.ang+=face*Math.min(1,dt*9)}else{build(b,b.la);b.bc=3+R()*3}}
 if(b.th<=0){b.th=.25+R()*.2;let bt=0,bd=1e9;for(const p of G.P){if(p===b||!p.alive)continue;const d=Math.hypot(p.x-b.x,p.y-b.y);if(G.T>15&&d<bd&&d<(b.guns[b.cur].t?Math.min(650,GUNS[b.guns[b.cur].t].rg*.8):240)&&los(b,p)){bd=d;bt=p}}if(G.B){let bossTarget=null,bossD=1e9;for(const boss of G.B){if(!boss.alive)continue;const d=Math.hypot(boss.x-b.x,boss.y-b.y),range=Math.min(1180,Math.max(540,GUNS[b.guns[b.cur].t].rg));if(d<bossD&&d<range){bossTarget=boss;bossD=d}}if(bossTarget&&(!bt||bossD<bd*1.12||bossD<560)){bt=bossTarget;bd=bossD}}/* Keep a valid target unless a new one is meaningfully better. Re-picking
    the nearest target every AI tick made bots snap between nearby opponents. */
-if(b.tg&&b.tg.alive){
- const currentDistance=Math.hypot(b.tg.x-b.x,b.tg.y-b.y);
- const currentWeaponRange=GUNS[b.guns[b.cur].t].rg;
- const isBossTarget=(G.B||[]).includes(b.tg);
- const currentRange=isBossTarget?Math.min(1180,Math.max(540,currentWeaponRange)):(b.guns[b.cur].t?Math.min(650,currentWeaponRange*.8):240);
- // Keep a chosen opponent as the focus. Brief LOS changes and nearby attackers
+// Keep a chosen opponent as the focus. Brief LOS changes and nearby attackers
 // must not make the bot flick its aim back and forth every quarter-second.
 const currentTarget=b.tg;
 const currentDistance=currentTarget&&currentTarget.alive?Math.hypot(currentTarget.x-b.x,currentTarget.y-b.y):Infinity;
