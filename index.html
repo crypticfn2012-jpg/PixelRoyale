@@ -1490,10 +1490,10 @@ let li=0,ld=1e9;const lim=b.botStyle==='looter'?650:b.guns.length<2?520:b.hp<60?
 if(b.guns.length>1){let bi=0;b.guns.forEach((g,i)=>{if(GUNS[g.t].v>GUNS[b.guns[bi].t].v||g.a>0&&b.guns[bi].a<=0)bi=i});if(b.tg&&bi!=b.cur)swap(b,bi)}}
 let tx=0,ty=0,mvx=0,mvy=0;const safeX=Zn.shr||Zn.t<14?Zn.tx:Zn.x,safeY=Zn.shr||Zn.t<14?Zn.ty:Zn.y,safeR=Zn.shr||Zn.t<14?Zn.tr:Zn.r,out=Math.hypot(b.x-safeX,b.y-safeY)>safeR-70;
 const flee=b.tg&&b.hp+b.sh<30&&b.li;
-if(out){tx=safeX+Math.cos(b.oa)*safeR*.5;ty=safeY+Math.sin(b.oa)*safeR*.5}else if(flee||(!b.tg&&b.li)){tx=b.li.x;ty=b.li.y}else if(b.tg){const p=b.tg,w=GUNS[b.guns[b.cur].t];let a=Math.atan2(p.y-b.y,p.x-b.x),dd=b.td;
+if(out){tx=safeX+Math.cos(b.oa)*safeR*.5;ty=safeY+Math.sin(b.oa)*safeR*.5}else if(flee||(!b.tg&&b.li)){tx=b.li.x;ty=b.li.y}else if(b.tg){const p=b.tg,w=b.rouletteKnife?{...GUNS[b.guns[b.cur].t],rg:70}:GUNS[b.guns[b.cur].t];let a=Math.atan2(p.y-b.y,p.x-b.x),dd=b.td;
 b.ang+=Math.atan2(Math.sin(a-b.ang),Math.cos(a-b.ang))*Math.min(1,dt*9);b.sdt=(b.sdt||0)-dt;if(b.sdt<=0){b.sd=R()<.5?1:-1;b.sdt=.6+R()*1.2}
 const style=b.botStyle||'balanced',f=dd<w.rg*(style==='aggressive'?.2:style==='cautious'?.48:.35)?-1:dd>w.rg*(style==='aggressive'?.55:style==='cautious'?.88:.75)?1:0;mvx=Math.cos(a)*f+Math.cos(a+1.57)*b.sd*.8;mvy=Math.sin(a)*f+Math.sin(a+1.57)*b.sd*.8;
-b.rx-=dt;b.bt=(b.bt||0)-dt;if(b.bt<0){b.bf=!b.bf;b.bt=b.bf?.6+R()*.7:.5+R()}if(b.rx<0&&b.bf&&Math.abs(Math.atan2(Math.sin(a-b.ang),Math.cos(a-b.ang)))<.3&&dd<w.rg+40&&los(b,p))fire(b)}
+b.rx-=dt;b.bt=(b.bt||0)-dt;if(b.bt<0){b.bf=!b.bf;b.bt=b.bf?.6+R()*.7:.5+R()}if(b.rx<0&&b.bf&&Math.abs(Math.atan2(Math.sin(a-b.ang),Math.cos(a-b.ang)))<.3&&dd<(b.rouletteKnife?82:w.rg+40)&&los(b,p))fire(b)}
 else{if(!b.wp||Math.hypot(b.wp[0]-b.x,b.wp[1]-b.y)<50||(b.wt-=dt)<0){const a=R()*7,d=120+R()*220;let wx=b.x+Math.cos(a)*d,wy=b.y+Math.sin(a)*d;const dz=Math.hypot(wx-safeX,wy-safeY),mr=safeR*.85;if(dz>mr){wx=safeX+(wx-safeX)/dz*mr;wy=safeY+(wy-safeY)/dz*mr}b.wp=[wx,wy];b.wt=6}tx=b.wp[0];ty=b.wp[1]}
 if(tx||ty){const a=Math.atan2(ty-b.y,tx-b.x);mvx=Math.cos(a);mvy=Math.sin(a);if(!b.tg||out)b.ang+=Math.atan2(Math.sin(a-b.ang),Math.cos(a-b.ang))*Math.min(1,dt*6)}
 // Avoid the old half-second direction flip that made bots jitter in place.
