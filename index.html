@@ -1528,7 +1528,7 @@ $('x2').classList.remove('d');$('lg2').style.display=user||!(sdkReady&&CG&&CG.us
 $('x2').onclick=()=>ad('rewarded').then(ok=>{if(ok){S.coins+=G.c;save();$('x2').classList.add('d');$('ec').innerHTML+='<br>Doubled!'}else if(window.PixelProgress)window.PixelProgress.notify('No reward was granted. Ads may be unavailable or on cooldown.',false)});
 let last=0,frameGate=0;function getRenderSize(){return{w:Math.max(1,Math.round(innerWidth)),h:Math.max(1,Math.round(innerHeight))}}
 let fpsWindowStart=0,fpsFrames=0,fpsLast=0;
-function scheduleGameFrame(){if(!G||!G.run)return;if(S.settings&&S.settings.vsync===false){const cap=Number(S.settings.fpsLimit)||60;setTimeout(()=>loop(performance.now()),1000/Math.max(15,cap))}else requestAnimationFrame(loop)}
+function scheduleGameFrame(){if(!G||!G.run)return;if(S.settings&&S.settings.vsync===false){const cap=Number(S.settings.fpsLimit)||240;setTimeout(()=>loop(performance.now()),1000/Math.max(15,cap))}else requestAnimationFrame(loop)}
 function loop(t){if(!G)return;const cap=Number(S.settings&&S.settings.fpsLimit)||0;if(cap>0&&t-frameGate<1000/cap){scheduleGameFrame();return}frameGate=t;const dt=Math.min(.05,(t-last)/1e3);last=t;if(G.run&&(!G.paused||mpOnline)){upd(dt)}if(S.settings.showFps){fpsFrames++;if(t-fpsWindowStart>=500){fpsLast=Math.round(fpsFrames*1000/Math.max(1,t-fpsWindowStart));fpsFrames=0;fpsWindowStart=t}$('fps').textContent='FPS: '+(fpsLast||'--');$('fps').classList.remove('h')}else $('fps').classList.add('h');draw();scheduleGameFrame()}
 function drawWall(o,ghost=false,valid=true){
  cx.save();cx.globalAlpha=ghost?.38:1;
