@@ -1459,7 +1459,7 @@ const splashSlot=b.guns.findIndex(g=>GUNS[g.t]&&GUNS[g.t].pulseSplash);if(splash
 if(b.shardType&&G.T>=(b.shardCooldownUntil||0)&&G.T>=(b.shardActiveUntil||0)){const bossClose=(G.B||[]).some(q=>q.alive&&Math.hypot(q.x-b.x,q.y-b.y)<560),targetClose=b.tg&&Math.hypot(b.tg.x-b.x,b.tg.y-b.y)<650;if(bossClose||targetClose||b.hp<b.mh*.5)activateShard(b)}
 b.th-=dt;b.bc-=dt;
 if(!b.use&&!b.tg&&G.T-b.lh>4){const nearby=G.P.some(p=>p!==b&&p.alive&&Math.hypot(p.x-b.x,p.y-b.y)<330);if(!nearby&&b.hp<b.mh*.4&&b.med>0&&G.T-(b.healAt??-999)>10){useI(b,'h');if(b.use)b.healAt=G.T}else if(!nearby&&b.sh<35&&b.shd>0&&G.T-(b.shieldAt??-999)>8){useI(b,'s');if(b.use)b.shieldAt=G.T}}if(b.use)return;
-if(G.T-b.lh<1&&b.hp<85&&b.bc<=0&&b.wc<=0){build(b,b.la);b.bc=3+R()*3}
+if(G.T-b.lh<1&&b.hp<85&&b.bc<=0&&b.wc<=0){const face=Math.atan2(Math.sin(b.la-b.ang),Math.cos(b.la-b.ang));if(Math.abs(face)>.17){b.ang+=face*Math.min(1,dt*9)}else{build(b,b.la);b.bc=3+R()*3}}
 if(b.th<=0){b.th=.25+R()*.2;let bt=0,bd=1e9;for(const p of G.P){if(p===b||!p.alive)continue;const d=Math.hypot(p.x-b.x,p.y-b.y);if(G.T>15&&d<bd&&d<(b.guns[b.cur].t?Math.min(650,GUNS[b.guns[b.cur].t].rg*.8):240)&&los(b,p)){bd=d;bt=p}}if(G.B){let bossTarget=null,bossD=1e9;for(const boss of G.B){if(!boss.alive)continue;const d=Math.hypot(boss.x-b.x,boss.y-b.y),range=Math.min(1180,Math.max(540,GUNS[b.guns[b.cur].t].rg));if(d<bossD&&d<range){bossTarget=boss;bossD=d}}if(bossTarget&&(!bt||bossD<bd*1.12||bossD<560)){bt=bossTarget;bd=bossD}}/* Keep a valid target unless a new one is meaningfully better. Re-picking
    the nearest target every AI tick made bots snap between nearby opponents. */
 if(b.tg&&b.tg.alive){
