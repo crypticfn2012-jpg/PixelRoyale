@@ -414,3 +414,19 @@ canvas#g{
   }
   #mn #cn{padding:5px 6px;font-size:9px}
 }
+
+
+/* Keep the currency display in the open lower-right corner of the lobby panel. */
+#mn #top{
+  top:auto !important;
+  right:calc(26px + env(safe-area-inset-right,0px));
+  bottom:calc(20px + env(safe-area-inset-bottom,0px));
+  left:auto;
+  z-index:14;
+}
+@media(max-width:760px){
+  #mn #top{
+    right:calc(12px + env(safe-area-inset-right,0px));
+    bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  }
+}
