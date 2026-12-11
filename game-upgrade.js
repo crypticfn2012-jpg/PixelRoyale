@@ -27,6 +27,7 @@
   const rp = () => Math.max(0, Number(S.rankPoints ?? (Number.isFinite(S.mmr) ? S.mmr - 400 : 0)) || 0);
   const rankInfo = points => { let r=RANKS[0]; for(const x of RANKS) if(points>=x.min) r=x; return r; };
   const nextRank = points => RANKS.find(r=>r.min>points)||null;
+  let adMatches = 0, adLast = 0;
   const _ms = matchSkill;
   matchSkill = function () { return clamp(.7 * (mmr() - 1000) / 160 + .3 * _ms(), -3, 3); }; // bot difficulty follows SR
   const _rec = recordMatchResult;
