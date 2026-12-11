@@ -433,20 +433,28 @@
   pz=function(){delete tc['pr-pad-move'];delete tc['pr-pad-aim'];touchFire=0;ms.b=0;originalPause()};
   const soundViz=document.createElement('canvas');soundViz.id='prSoundViz';document.body.appendChild(soundViz);const soundCtx=soundViz.getContext('2d');
   function renderVisualSoundEffects(){
-    const w=innerWidth,h=innerHeight,dpr=Math.min(2,devicePixelRatio||1);
+    const w=innerWidth,h=innerHeight,dpr=Math.min(1.5,devicePixelRatio||1);
     if(!G||!G.run||G.paused||!G.u){soundCtx.clearRect(0,0,soundViz.width,soundViz.height);soundViz.style.display='none';return}
     soundViz.style.display='block';
     if(soundViz.width!==Math.round(w*dpr)||soundViz.height!==Math.round(h*dpr)){soundViz.width=Math.round(w*dpr);soundViz.height=Math.round(h*dpr)}
     soundCtx.setTransform(dpr,0,0,dpr,0,0);soundCtx.clearRect(0,0,w,h);
     if(S.settings.visualSoundEffects){
       const now=performance.now(),events=G.visualSoundEvents||[],cx=w/2,cy=h/2;
-      G.visualSoundEvents=events.filter(e=>now-e.t<900);
+      G.visualSoundEvents=events.filter(e=>now-e.t<1050);
       for(const e of G.visualSoundEvents){
-        const age=Math.max(0,now-e.t),fade=1-age/900,dx=e.x-G.u.x,dy=e.y-G.u.y,angle=Math.atan2(dy,dx),radius=92;
-        soundCtx.save();soundCtx.translate(cx,cy);soundCtx.rotate(angle);soundCtx.globalAlpha=fade;
-        soundCtx.strokeStyle='#ffad62';soundCtx.lineWidth=4;soundCtx.lineCap='round';soundCtx.shadowColor='#ff754d';soundCtx.shadowBlur=10;
-        soundCtx.beginPath();soundCtx.arc(0,0,radius,-.23,.23);soundCtx.stroke();
-        soundCtx.fillStyle='#ffe1b7';soundCtx.beginPath();soundCtx.moveTo(radius+12,0);soundCtx.lineTo(radius-1,-8);soundCtx.lineTo(radius-1,8);soundCtx.closePath();soundCtx.fill();
+        const age=Math.max(0,now-e.t),foot=e.type==='footstep',life=foot?1050:850,fade=Math.max(0,1-age/life),dx=e.x-G.u.x,dy=e.y-G.u.y,angle=Math.atan2(dy,dx),dist=Math.hypot(dx,dy),radius=foot?108:94,pulse=1+Math.sin(age*.018)*.035;
+        if(dist>1100)continue;
+        soundCtx.save();soundCtx.translate(cx,cy);soundCtx.rotate(angle);soundCtx.globalAlpha=fade*(foot?.9:1);
+        soundCtx.strokeStyle=foot?'#69e7d1':'#ffad62';soundCtx.fillStyle=foot?'#bafff0':'#ffe1b7';soundCtx.lineWidth=foot?3:4;soundCtx.lineCap='round';
+        soundCtx.beginPath();soundCtx.arc(0,0,radius*pulse,foot?-.17:-.24,foot?.17:.24);soundCtx.stroke();
+        soundCtx.beginPath();soundCtx.moveTo(radius+11,0);soundCtx.lineTo(radius-2,foot?-7:-9);soundCtx.lineTo(radius-2,foot?7:9);soundCtx.closePath();soundCtx.fill();
+        if(foot){
+          soundCtx.globalAlpha*=.9;soundCtx.lineWidth=2.2;
+          soundCtx.beginPath();soundCtx.arc(radius+20,-5,4,0,Math.PI*2);soundCtx.arc(radius+27,5,3,0,Math.PI*2);soundCtx.stroke();
+        }else{
+          soundCtx.globalAlpha*=.92;soundCtx.lineWidth=2;
+          soundCtx.beginPath();soundCtx.arc(radius+21,0,5,-.9,.9);soundCtx.stroke();
+        }
         soundCtx.restore();
       }
     }
@@ -457,7 +465,7 @@
     }
     if(S.settings.showHitMarkers&&G.lastHitMarker&&G.T<G.lastHitMarker.until){
       const hit=G.lastHitMarker,x=(hit.x-cam.x)*Z,y=(hit.y-cam.y)*Z;
-      if(x>=-30&&x<=w+30&&y>=-30&&y<=h+30){const s=8; soundCtx.save();soundCtx.globalAlpha=Math.max(0,Math.min(1,(hit.until-G.T)/.2));soundCtx.strokeStyle='#fff';soundCtx.lineWidth=2.5;soundCtx.lineCap='round';soundCtx.shadowColor='#000';soundCtx.shadowBlur=2;soundCtx.beginPath();soundCtx.moveTo(x-s,y-s);soundCtx.lineTo(x-s*.25,y-s*.25);soundCtx.moveTo(x+s,y-s);soundCtx.lineTo(x+s*.25,y-s*.25);soundCtx.moveTo(x-s,y+s);soundCtx.lineTo(x-s*.25,y+s*.25);soundCtx.moveTo(x+s,y+s);soundCtx.lineTo(x+s*.25,y+s*.25);soundCtx.stroke();soundCtx.restore()}
+      if(x>=-30&&x<=w+30&&y>=-30&&y<=h+30){const s=8;soundCtx.save();soundCtx.globalAlpha=Math.max(0,Math.min(1,(hit.until-G.T)/.2));soundCtx.strokeStyle='#fff';soundCtx.lineWidth=2.5;soundCtx.lineCap='round';soundCtx.shadowColor='#000';soundCtx.shadowBlur=2;soundCtx.beginPath();soundCtx.moveTo(x-s,y-s);soundCtx.lineTo(x-s*.25,y-s*.25);soundCtx.moveTo(x+s,y-s);soundCtx.lineTo(x+s*.25,y-s*.25);soundCtx.moveTo(x-s,y+s);soundCtx.lineTo(x-s*.25,y+s*.25);soundCtx.moveTo(x+s,y+s);soundCtx.lineTo(x+s*.25,y+s*.25);soundCtx.stroke();soundCtx.restore()}
     }
   }
   const originalDraw=draw;
