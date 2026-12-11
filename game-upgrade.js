@@ -170,6 +170,7 @@
     return [t._vx, t._vy];
   }
   function botEdit(b) {
+    b.actionFaceAngle = null;
     const t = b.tg;
     if (t && t.alive && b.td < 300 && b.bc <= 0 && b.wc <= 0 && G.mode !== 'box' && b.hp < b.mh * .8 && !G.W.some(w => w.o === b && Math.hypot(w.x - b.x, w.y - b.y) < 100)) {
       const angle = Math.atan2(t.y - b.y, t.x - b.x);
@@ -177,7 +178,7 @@
       build(b, angle); b.actionFaceAngle = null; b.bc = 3 + R() * 2; return;
     }
     const own = G.W.filter(w => w.o === b); if (!own.length) return;
-    for (const w of own) if (w.grp && (G.T - w.grp.t > 3.2 || b.hp < b.mh * .4)) { if (resetEdit(w, b)) return; }
+    for (const w of own) if (w.grp && (G.T - w.grp.t > 3.2 || b.hp < b.mh * .4)) { const angle=Math.atan2(w.y+w.h/2-b.y,w.x+w.w/2-b.x); if(Math.abs(Math.atan2(Math.sin(angle-b.ang),Math.cos(angle-b.ang)))>.17){b.actionFaceAngle=angle;return} if (resetEdit(w, b)) return; }
     if (!t || !t.alive || (b.edCd || 0) > G.T || b.hp < b.mh * .5) return;
     const d = Math.hypot(t.x - b.x, t.y - b.y); if (d > 520 || d < 1) return;
     const ux = (t.x - b.x) / d, uy = (t.y - b.y) / d;
