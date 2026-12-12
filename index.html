@@ -1101,7 +1101,7 @@ function body(col,hat,ang,gt,fl,rarity=0,rouletteKnife=false,overlordStage=1){
  cx.fillStyle='rgba(255,255,255,.46)';cx.fillRect(7,-3,1.8,1.4);
  cx.save();cx.translate(5,0);hatd(hat);cx.restore();
 }
-function pchar(c2,col,hat,ang,sc,gt){const o=cx;cx=c2;cx.save();cx.translate(c2.canvas.width/2-4*sc,c2.canvas.height/2);cx.scale(sc,sc);body(col,hat,ang,gt,0);cx.restore();cx=o}
+function pchar(c2,col,hat,ang,sc,gt,stage=1){const o=cx;cx=c2;cx.save();cx.translate(c2.canvas.width/2-4*sc,c2.canvas.height/2);cx.scale(sc,sc);body(col,hat,ang,gt,0,0,false,stage);cx.restore();cx=o}
 function lootD(l,t,u){const x=l.x,y=l.y+Math.sin(t*3+l.x)*2,col=l.k==='g'?(l.bossDrop?GUNS[l.t].c:(TIERS[l.r||0]||TIERS[0]).c):ITEM_BY_KEY[l.k]?ITEM_BY_KEY[l.k].color:l.k==='shard'?(SHARD_CONFIG.find(q=>q.id===l.shardType)||SHARD_CONFIG[0]).color:'#4dc9ff';cx.fillStyle='rgba(0,0,0,.28)';cx.beginPath();cx.ellipse(x,l.y+12,12,5,0,0,7);cx.fill();
 cx.globalAlpha=.28;cx.fillStyle=col;cx.beginPath();cx.arc(x,y,11,0,7);cx.fill();cx.globalAlpha=1;cx.fillStyle='#1b2338';cx.strokeStyle=col;cx.lineWidth=1.8;cx.beginPath();cx.roundRect(x-11,y-9,22,18,4);cx.fill();cx.stroke();
 const art=l.k==='g'?ART.guns[l.t]:l.k==='shard'?null:ART.items[l.k];if(art&&art.complete&&art.naturalWidth){cx.save();cx.globalAlpha=1;cx.drawImage(art,x-15,y-12,30,24);cx.restore()}else if(l.k=='g'){cx.save();cx.translate(x-9,y);cx.scale(.55,.55);gunD(l.t,l.r||0);cx.restore()}else if(l.k==='h'){cx.fillStyle='#fff';cx.fillRect(x-7,y-5,14,10);cx.fillStyle='#e03a3a';cx.fillRect(x-1.5,y-4,3,8);cx.fillRect(x-5,y-1.5,10,3)}else if(l.k==='shard'){const sc=SHARD_CONFIG.find(q=>q.id===l.shardType)||SHARD_CONFIG[0];cx.save();cx.shadowColor=sc.color;cx.shadowBlur=S.settings.graphicsQuality==='low'?0:12;cx.fillStyle=sc.color;cx.beginPath();cx.moveTo(x,y-9);cx.lineTo(x+8,y-2);cx.lineTo(x+5,y+8);cx.lineTo(x-5,y+8);cx.lineTo(x-8,y-2);cx.closePath();cx.fill();cx.fillStyle='#fff';cx.fillRect(x-1,y-5,2,9);cx.restore()}else if(l.k==='j'){cx.fillStyle='#54d6a8';cx.beginPath();cx.roundRect(x-7,y-8,14,16,4);cx.fill();cx.fillStyle='#e8fff5';cx.fillRect(x-4,y-4,8,8);cx.fillStyle='#54d6a8';cx.fillRect(x-1.5,y-6,3,12);cx.fillRect(x-6,y-1.5,12,3)}else{cx.fillStyle='#4dc9ff';cx.beginPath();cx.moveTo(x-6,y-6);cx.lineTo(x+6,y-6);cx.lineTo(x+6,y+1);cx.lineTo(x,y+7);cx.lineTo(x-6,y+1);cx.closePath();cx.fill();cx.fillStyle='#bfeaff';cx.fillRect(x-4,y-5,3,6)}
@@ -1778,6 +1778,12 @@ function profileLockerMarkup(){
  return '<h3 class="settings-section">PROFILE COSMETICS</h3><div class="locker-profile-loadout"><label>Name title<select data-pp-equip="title">'+titles+'</select></label><label>Profile banner<select data-pp-equip="banner">'+banners+'</select></label><label>Emote<select data-pp-equip="emote">'+emotes+'</select></label></div>';
 }
 function lockerEquip(category,i){const c=CO[category];if(!c||!(S[c[2]]&&S[c[2]][i]))return;if(S[c[3]]===i&&i!==0)S[c[3]]=0;else S[c[3]]=i;save();pn('locker')}
+function drawPassRewardPreview(){
+ const canvas=document.getElementById('ppSelectedCanvas');if(!canvas||!window.PixelProgress)return;
+ const label=document.querySelector('.pp-preview-copy>small'),match=label&&label.textContent.match(/TIER (\d+)/),tier=match?Number(match[1]):1;
+ const r=window.PixelProgress.getTierReward(tier,'free');if(!r||r.kind!=='skin'||!SK[r.index])return;
+ const ctx=canvas.getContext('2d');if(!ctx)return;ctx.clearRect(0,0,canvas.width,canvas.height);pchar(ctx,SK[r.index][1],0,0,3.6,0,r.index===41?4:1);
+}
 function pn(t){if((t==='pass'||t==='challenges')&&window.PixelProgress){window.PixelProgress.render(t);return}const h=$('pc');h.classList.remove('pixelpass-panel');let s='';
 if(t=='settings')s=settingsMarkup();
 if(t=='locker')s=lockerMarkup();
