@@ -161,8 +161,10 @@ if(S.games>0&&!window._f){ad('midgame').then(go)}else go();window._f=0}
 function menu(){$('en').classList.add('h');$('hud').classList.add('h');$('mn').classList.remove('h');ui()}
 function dmg(p,d,o){if(!p.alive||G.over&&p===G.u)return;const d0=d;p.fl=.1;p.use=0;if(o&&o!==p){p.lh=G.T;p.la=Math.atan2(o.y-p.y,o.x-p.x)}const s=Math.min(p.sh,d);p.sh-=s;d-=s;p.hp-=d;if(p===G.u)G.hurt=.3;
 if((o===G.u||p===G.u)&&G.fx.length<300)G.fx.push({x:p.x+(R()-.5)*14,y:p.y-18,vx:0,vy:-50,l:.7,c:o===G.u?'#ffe28a':'#ff7a6a',t:d0|0});if(p.hp<=0)kill(p,o)}
-function build(p,a){if(!G||!G.run||!p||!p.alive||!Array.isArray(G.P)||!Array.isArray(G.W)||p.wc>0)return;try{if(!Number.isFinite(a))a=p.ang||0;const v=Math.abs(Math.cos(a))>Math.abs(Math.sin(a)),w=v?16:76,h=v?76:16,x=p.x+Math.cos(a)*50-w/2,y=p.y+Math.sin(a)*50-h/2;if(![x,y,w,h].every(Number.isFinite))return;
-for(const q of G.P)if(q&&q!==p&&q.alive&&q.x>x-16&&q.x<x+w+16&&q.y>y-16&&q.y<y+h+16)return;if(hit(x+w/2,y+h/2,0,p)||hit(x+3,y+3,0,p)||hit(x+w-3,y+h-3,0,p))return;
+function build(p,a){if(!G||!G.run||!p||!p.alive||!Array.isArray(G.P)||!Array.isArray(G.W)||p.wc>0)return;try{if(!Number.isFinite(a))a=p.ang||0;const vertical=Math.abs(Math.cos(a))>Math.abs(Math.sin(a)),w=vertical?16:76,h=vertical?76:16,GRID=76,targetX=p.x+Math.cos(a)*50,targetY=p.y+Math.sin(a)*50,cx=Math.round(targetX/GRID)*GRID,cy=Math.round(targetY/GRID)*GRID,x=cx-w/2,y=cy-h/2;if(![x,y,w,h].every(Number.isFinite))return;
+for(const q of G.P)if(q&&q!==p&&q.alive&&q.x>x-16&&q.x<x+w+16&&q.y>y-16&&q.y<y+h+16)return;
+for(const o of OB)if(cx>o.x-8&&cx<o.x+o.w+8&&cy>o.y-8&&cy<o.y+o.h+8)return;
+if(G.W.some(o=>o&&o.w===w&&o.h===h&&Math.abs(o.x-x)<1&&Math.abs(o.y-y)<1))return;
 const owned=G.W.filter(o=>o&&o.o===p);if(owned.length>=5){const oldest=owned[0],at=G.W.indexOf(oldest);if(at>=0)G.W.splice(at,1)}G.W.push({x,y,w,h,hp:250,maxHp:250,type:'wall',o:p});p.wc=.6;snd(180,.08,'square',.05)}catch(err){console.error('OG wall placement failed safely:',err);G.tip='Wall placement failed — try again';G.tt=1.2}}
 function useI(p,k){if(p.use||(k=='h'?p.med<1||p.hp>=p.mh:p.shd<1||p.sh>=100))return;p.use={k,t:k=='h'?2.2:1.6}}
 function kill(p,o){p.alive=0;if(o&&o!==p){o.k++;G.feed.push([o.n+' eliminated '+p.n,G.T])}else G.feed.push([p.n+' was lost to the storm',G.T]);
