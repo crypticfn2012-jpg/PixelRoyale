@@ -1073,6 +1073,7 @@ function drawPassSkinDetails(index,t,stage){
  cx.restore();
 }
 function body(col,hat,ang,gt,fl,rarity=0,rouletteKnife=false,overlordStage=1){
+ const skinIndex=SK.findIndex(v=>v[1]===col),passLook=PR_COSMETICS.PASS_SKIN_LOOKS&&PR_COSMETICS.PASS_SKIN_LOOKS[skinIndex-32],isOverlord=skinIndex===41,stage=Math.max(1,Math.min(4,overlordStage||1));
  cx.rotate(ang);cx.lineJoin='round';cx.lineCap='round';cx.strokeStyle='rgba(7,12,20,.88)';cx.lineWidth=1.8;
  const sk='#f1c9a0';
  cx.fillStyle='rgba(0,0,0,.22)';cx.beginPath();cx.ellipse(-2,3,17,11,0,0,7);cx.fill();
@@ -1081,7 +1082,7 @@ function body(col,hat,ang,gt,fl,rarity=0,rouletteKnife=false,overlordStage=1){
  cx.fillStyle=shade(col,-.62);cx.beginPath();cx.roundRect(-13,-4.5,5,9,2);cx.fill();
  for(const side of[-1,1]){cx.fillStyle='#28313d';cx.beginPath();cx.roundRect(-10,side*4-2,10,4,2);cx.fill();cx.stroke();cx.fillStyle='#79818b';cx.fillRect(-5,side*4-1,3,1)}
  // Jacket, light shoulder panels and a simple chest rig.
- const skinIndex=SK.findIndex(v=>v[1]===col),clock=cosmeticClock(),animatedSkin=skinIndex>=16;
+ const clock=cosmeticClock(),animatedSkin=skinIndex>=16;
  const coat=paintCosmeticSkin(col);
  cx.fillStyle=animatedSkin?coat:shade(col,.22);cx.beginPath();cx.roundRect(-12,-8,19,16,5);cx.fill();cx.stroke();
  if(animatedSkin){const pal=cosmeticPalette(skinIndex,clock);cx.save();cx.beginPath();cx.roundRect(-12,-8,19,16,5);cx.clip();cx.globalCompositeOperation='lighter';cx.globalAlpha=.9;cx.strokeStyle=pal[0];cx.lineWidth=2;cx.shadowColor=pal[1];cx.shadowBlur=S.settings.graphicsQuality==='low'?0:7;const phase=clock*13+skinIndex;for(let n=0;n<4;n++){const x=-15+((phase+n*8)%30);cx.beginPath();cx.moveTo(x,-10);cx.lineTo(x+9,10);cx.stroke()}cx.fillStyle=pal[2];for(let n=0;n<4;n++){const x=Math.sin(clock*1.9+n*2.2+skinIndex)*8,y=Math.cos(clock*1.5+n*2.8)*6;cx.beginPath();cx.arc(x,y,1.5,0,Math.PI*2);cx.fill()}cx.restore();drawSkinSigil(skinIndex,clock)}
@@ -1096,9 +1097,16 @@ function body(col,hat,ang,gt,fl,rarity=0,rouletteKnife=false,overlordStage=1){
  // Head and face point in the same direction as the weapon.
  cx.fillStyle=shade(sk,-.22);cx.beginPath();cx.arc(6,0,7.7,0,7);cx.fill();cx.stroke();
  cx.fillStyle=sk;cx.beginPath();cx.arc(6,0,6.5,0,7);cx.fill();
- if(!hat){cx.fillStyle='#4a3020';cx.beginPath();cx.arc(5.5,0,6.8,1.55,4.8);cx.fill()}
- cx.fillStyle='#20252b';cx.fillRect(9.2,-3,2,2.2);cx.fillRect(9.2,1,2,2.2);
- cx.fillStyle='rgba(255,255,255,.46)';cx.fillRect(7,-3,1.8,1.4);
+ const hair=isOverlord?["#39205f","#9c3cff","#d65cff","#f2f5ff"][stage-1]:(passLook?passLook.hair:"#4a3020"),eyes=isOverlord?["#a66aff","#f04bff","#54efff","#ffffff"][stage-1]:(passLook?passLook.eyes:"#20252b");
+ if(passLook||isOverlord||!hat){cx.save();cx.fillStyle=hair;cx.strokeStyle=shade(hair,-.38);cx.lineWidth=1;const style=isOverlord?(stage>=4?"crown":stage>=3?"glitch":stage===2?"mohawk":"swept"):passLook?passLook.style:"classic";cx.beginPath();
+ if(style==="twin"){cx.moveTo(-1,-4);cx.quadraticCurveTo(-7,-14,0,-12);cx.lineTo(5,-16);cx.lineTo(10,-5);cx.lineTo(5,-2);cx.closePath();cx.fill();cx.fillRect(-5,0,3,9);cx.fillRect(7,-1,3,8)}
+ else if(style==="long"){cx.moveTo(-1,-5);cx.quadraticCurveTo(-6,-14,4,-13);cx.quadraticCurveTo(14,-13,13,-3);cx.lineTo(14,10);cx.lineTo(10,7);cx.lineTo(8,0);cx.lineTo(3,-3);cx.closePath();cx.fill()}
+ else if(style==="swept"||style==="fringe"){cx.moveTo(-1,-4);cx.quadraticCurveTo(-3,-13,5,-12);cx.quadraticCurveTo(12,-12,14,-5);cx.lineTo(7,-3);cx.lineTo(4,1);cx.lineTo(2,-3);cx.closePath();cx.fill()}
+ else{cx.moveTo(-1,-5);cx.lineTo(-5,-12);cx.lineTo(1,-9);cx.lineTo(5,-16);cx.lineTo(7,-8);cx.lineTo(12,-12);cx.lineTo(12,-3);cx.lineTo(2,-4);cx.closePath();cx.fill()}
+ cx.stroke();if(isOverlord&&stage>=3){cx.strokeStyle=stage>=4?"#f5ffff":"#54efff";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(-3,-7);cx.lineTo(-8,-13);cx.moveTo(9,-7);cx.lineTo(15,-12);cx.stroke()}cx.restore()}
+ cx.save();cx.fillStyle=eyes;cx.shadowColor=eyes;cx.shadowBlur=isOverlord&&stage>=2?(stage>=4?10:5):0;cx.fillRect(9.1,-3.1,2.4,2.3);cx.fillRect(9.1,.8,2.4,2.3);cx.restore();
+ cx.fillStyle='rgba(255,255,255,.65)';cx.fillRect(7,-3,1.5,1.4);
+ if(isOverlord&&stage>=2){cx.save();cx.strokeStyle=eyes;cx.globalAlpha=.75;cx.beginPath();cx.arc(6,0,8+Math.sin(clock*5)*.7,1.2,2.2);cx.stroke();cx.restore()}
  cx.save();cx.translate(5,0);hatd(hat);cx.restore();
 }
 function pchar(c2,col,hat,ang,sc,gt,stage=1){const o=cx;cx=c2;cx.save();cx.translate(c2.canvas.width/2-4*sc,c2.canvas.height/2);cx.scale(sc,sc);body(col,hat,ang,gt,0,0,false,stage);cx.restore();cx=o}
