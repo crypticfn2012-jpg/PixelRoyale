@@ -991,6 +991,7 @@ h1 span{color:#edf3fc;text-shadow:none;letter-spacing:.13em;font-size:.72em;marg
 <div id="en" class="s h" style="background:#000c"><h1 id="et"></h1><div class="p" id="ec" style="text-align:center;line-height:1.8"></div>
 <button class="b g" id="x2">WATCH AD: DOUBLE COINS</button><button class="b g" id="lg2" onclick="login()">LOG IN TO SAVE PROGRESS</button><button class="b" onclick="play(G&amp;&amp;G.mode||'br')">PLAY AGAIN</button><button class="b g" onclick="menu()">MENU</button></div>
 <script src="weapons.js"></script>
+<script src="items.js"></script>
 <script>
 const $=i=>document.getElementById(i),R=Math.random,CG=window.CrazyGames&&window.CrazyGames.SDK;
 let sdkReady=false;
@@ -1060,9 +1061,9 @@ function body(col,hat,ang,gt,fl,rarity=0,rouletteKnife=false){
  cx.save();cx.translate(5,0);hatd(hat);cx.restore();
 }
 function pchar(c2,col,hat,ang,sc,gt){const o=cx;cx=c2;cx.save();cx.translate(c2.canvas.width/2-4*sc,c2.canvas.height/2);cx.scale(sc,sc);body(col,hat,ang,gt,0);cx.restore();cx=o}
-function lootD(l,t,u){const x=l.x,y=l.y+Math.sin(t*3+l.x)*2,col=l.k==='g'?(l.bossDrop?GUNS[l.t].c:(TIERS[l.r||0]||TIERS[0]).c):l.k==='h'?'#ff5a5a':l.k==='j'?'#54d6a8':l.k==='shard'?(SHARD_CONFIG.find(q=>q.id===l.shardType)||SHARD_CONFIG[0]).color:'#4dc9ff';cx.fillStyle='rgba(0,0,0,.28)';cx.beginPath();cx.ellipse(x,l.y+12,12,5,0,0,7);cx.fill();
+function lootD(l,t,u){const x=l.x,y=l.y+Math.sin(t*3+l.x)*2,col=l.k==='g'?(l.bossDrop?GUNS[l.t].c:(TIERS[l.r||0]||TIERS[0]).c):ITEM_BY_KEY[l.k]?ITEM_BY_KEY[l.k].color:l.k==='shard'?(SHARD_CONFIG.find(q=>q.id===l.shardType)||SHARD_CONFIG[0]).color:'#4dc9ff';cx.fillStyle='rgba(0,0,0,.28)';cx.beginPath();cx.ellipse(x,l.y+12,12,5,0,0,7);cx.fill();
 cx.globalAlpha=.28;cx.fillStyle=col;cx.beginPath();cx.arc(x,y,11,0,7);cx.fill();cx.globalAlpha=1;cx.fillStyle='#1b2338';cx.strokeStyle=col;cx.lineWidth=1.8;cx.beginPath();cx.roundRect(x-11,y-9,22,18,4);cx.fill();cx.stroke();
-const art=l.k==='g'?ART.guns[l.t]:l.k==='h'?ART.medkit:l.k==='j'||l.k==='shard'?null:ART.shield;if(art&&art.complete&&art.naturalWidth){cx.save();cx.globalAlpha=1;cx.drawImage(art,x-15,y-12,30,24);cx.restore()}else if(l.k=='g'){cx.save();cx.translate(x-9,y);cx.scale(.55,.55);gunD(l.t,l.r||0);cx.restore()}else if(l.k==='h'){cx.fillStyle='#fff';cx.fillRect(x-7,y-5,14,10);cx.fillStyle='#e03a3a';cx.fillRect(x-1.5,y-4,3,8);cx.fillRect(x-5,y-1.5,10,3)}else if(l.k==='shard'){const sc=SHARD_CONFIG.find(q=>q.id===l.shardType)||SHARD_CONFIG[0];cx.save();cx.shadowColor=sc.color;cx.shadowBlur=S.settings.graphicsQuality==='low'?0:12;cx.fillStyle=sc.color;cx.beginPath();cx.moveTo(x,y-9);cx.lineTo(x+8,y-2);cx.lineTo(x+5,y+8);cx.lineTo(x-5,y+8);cx.lineTo(x-8,y-2);cx.closePath();cx.fill();cx.fillStyle='#fff';cx.fillRect(x-1,y-5,2,9);cx.restore()}else if(l.k==='j'){cx.fillStyle='#54d6a8';cx.beginPath();cx.roundRect(x-7,y-8,14,16,4);cx.fill();cx.fillStyle='#e8fff5';cx.fillRect(x-4,y-4,8,8);cx.fillStyle='#54d6a8';cx.fillRect(x-1.5,y-6,3,12);cx.fillRect(x-6,y-1.5,12,3)}else{cx.fillStyle='#4dc9ff';cx.beginPath();cx.moveTo(x-6,y-6);cx.lineTo(x+6,y-6);cx.lineTo(x+6,y+1);cx.lineTo(x,y+7);cx.lineTo(x-6,y+1);cx.closePath();cx.fill();cx.fillStyle='#bfeaff';cx.fillRect(x-4,y-5,3,6)}
+const art=l.k==='g'?ART.guns[l.t]:l.k==='shard'?null:ART.items[l.k];if(art&&art.complete&&art.naturalWidth){cx.save();cx.globalAlpha=1;cx.drawImage(art,x-15,y-12,30,24);cx.restore()}else if(l.k=='g'){cx.save();cx.translate(x-9,y);cx.scale(.55,.55);gunD(l.t,l.r||0);cx.restore()}else if(l.k==='h'){cx.fillStyle='#fff';cx.fillRect(x-7,y-5,14,10);cx.fillStyle='#e03a3a';cx.fillRect(x-1.5,y-4,3,8);cx.fillRect(x-5,y-1.5,10,3)}else if(l.k==='shard'){const sc=SHARD_CONFIG.find(q=>q.id===l.shardType)||SHARD_CONFIG[0];cx.save();cx.shadowColor=sc.color;cx.shadowBlur=S.settings.graphicsQuality==='low'?0:12;cx.fillStyle=sc.color;cx.beginPath();cx.moveTo(x,y-9);cx.lineTo(x+8,y-2);cx.lineTo(x+5,y+8);cx.lineTo(x-5,y+8);cx.lineTo(x-8,y-2);cx.closePath();cx.fill();cx.fillStyle='#fff';cx.fillRect(x-1,y-5,2,9);cx.restore()}else if(l.k==='j'){cx.fillStyle='#54d6a8';cx.beginPath();cx.roundRect(x-7,y-8,14,16,4);cx.fill();cx.fillStyle='#e8fff5';cx.fillRect(x-4,y-4,8,8);cx.fillStyle='#54d6a8';cx.fillRect(x-1.5,y-6,3,12);cx.fillRect(x-6,y-1.5,12,3)}else{cx.fillStyle='#4dc9ff';cx.beginPath();cx.moveTo(x-6,y-6);cx.lineTo(x+6,y-6);cx.lineTo(x+6,y+1);cx.lineTo(x,y+7);cx.lineTo(x-6,y+1);cx.closePath();cx.fill();cx.fillStyle='#bfeaff';cx.fillRect(x-4,y-5,3,6)}
 if(Math.abs(x-u.x)<44&&Math.abs(l.y-u.y)<44){const n=l.k==='g'?GUNS[l.t].n+' · '+(TIERS[l.r||0]||TIERS[0]).n:l.k==='h'?'Medkit':l.k==='j'?'Chug Jug':l.k==='shard'?(SHARD_CONFIG.find(q=>q.id===l.shardType)||SHARD_CONFIG[0]).name:'Shield';drawWorldLabel(cx,n,x,y-17,'bold 11px Segoe UI,Arial','#fff','rgba(7,14,25,.9)',6,18)}}
 const UP=[['Vitality','+10 max HP'],['Agility','+4% speed'],['Firepower','+6% damage']],RW=[[1,50],[3,100],[6,150],[10,250],[15,350],[25,600,'hat',5,'Wizard Hat'],[40,800],[60,1200,'tr',5,'Rainbow Trail'],[90,1800],[120,3000,'skin',7,'Frost Skin']];
 const GUNS=PR_WEAPON_CATALOG.main.all;
@@ -1071,25 +1072,7 @@ const PULSE_WEAPONS=PR_WEAPON_CATALOG.main.pulse;
 // ---------- PULSE BOSSES & SHARDS (Season 1) ----------
 const BOSS_CONFIG={
  enabled:false,bossesPerMatch:0,weaponDropChance:.8,shardPerBoss:true,soloScale:.78,
- bossHealth:760,phaseTwoAt:.5,attackTelegraph:1.05,attackCooldown:3.25,attackDamage:11,attackRadius:104,
- shardCooldown:18,
- shards:[
-  {id:'overdrive',name:'Overdrive Shard',color:'#42efff',duration:6,cooldown:18,damageMult:1.18,incomingDamageMult:1.1,tradeoff:'Deal 18% more damage, but take 10% more damage'},
-  {id:'phase',name:'Phase Shard',color:'#ff4bc8',duration:2.5,cooldown:16,speedMult:1.45,damageMult:.9,tradeoff:'Move 45% faster, deal 10% less damage'},
-  {id:'aegis',name:'Aegis Shard',color:'#9d8cff',duration:5,cooldown:20,shield:24,speedMult:.88,tradeoff:'Gain 24 shield, move 12% slower'},
-  {id:'vitalflow',name:'Vitalflow Shard',color:'#6cffb1',duration:8,cooldown:24,healPerSec:3,shieldPerSec:2,tradeoff:'Regenerate health and shield over 8 seconds'},
-  {id:'dashcore',name:'Dashcore Shard',duration:0,cooldown:0,color:'#d88bff',dashRecharge:5,tradeoff:'Hold up to 3 Pulse Dashes; recharge one every 5 seconds'},
-  {id:'pulseSurge',name:'Pulse Surge Shard',color:'#48eaff',duration:7,cooldown:21,pulseDamageMult:1.16,tradeoff:'Pulse weapons deal 16% more damage'},
-  {id:'quickcycle',name:'Quickcycle Shard',color:'#ffd166',duration:7,cooldown:20,reloadMult:.78,tradeoff:'Reload 22% faster'},
-  {id:'deadeye',name:'Deadeye Shard',color:'#ff9b68',duration:6,cooldown:20,accuracyMult:.72,tradeoff:'Weapon spread reduced by 28%'},
-  {id:'kinetic',name:'Kinetic Shard',color:'#70d9ff',duration:5,cooldown:19,speedMult:1.2,tradeoff:'Move 20% faster'},
-  {id:'bulwark',name:'Bulwark Shard',color:'#a6b6ff',duration:6,cooldown:22,incomingDamageMult:.82,tradeoff:'Take 18% less damage'},
-  {id:'capacitor',name:'Capacitor Shard',color:'#ffdf70',duration:6,cooldown:20,fireRateMult:.88,tradeoff:'Fire 12% faster'},
-  {id:'medwave',name:'Medwave Shard',color:'#8dffcf',duration:0,cooldown:24,instantHeal:30,tradeoff:'Instantly restore 30 health'},
-  {id:'shieldwave',name:'Shieldwave Shard',color:'#78caff',duration:0,cooldown:24,shield:35,tradeoff:'Instantly restore up to 35 shield'},
-  {id:'pulseguard',name:'Pulseguard Shard',color:'#bd8bff',duration:6,cooldown:22,pulseDamageMult:1.1,incomingDamageMult:.92,tradeoff:'Pulse weapons deal 10% more damage; take 8% less damage'},
-  {id:'riftstep',name:'Riftstep Shard',color:'#ff70d2',duration:0,cooldown:18,grantDash:1,tradeoff:'Instantly gain one Pulse Dash, up to 3'},
-  {id:'overclock',name:'Overclock Shard',color:'#ffb15e',duration:5,cooldown:23,fireRateMult:.92,reloadMult:.9,tradeoff:'Fire and reload 8–10% faster'}
+ bossHealth:760,phaseTwoAt:.5,attackTelegraph:1.05,attackCooldown:3.25,attackDamage:11,atta shards:window.PR_ITEM_CATALOG.shardsire and reload 8–10% faster'}
  ],
  bosses:[
   {id:'warden',name:'THE WARDEN',title:'Containment Unit',x:1680,y:1680,color:'#42efff',attack:'ring'},
@@ -1098,7 +1081,9 @@ const BOSS_CONFIG={
  ],
  uniqueWeapons:window.PR_WEAPON_CATALOG.main.boss
 };
-const SHARD_CONFIG=BOSS_CONFIG.shards;
+const ITEM_CATALOG=window.PR_ITEM_CATALOG;
+const ITEM_BY_KEY=ITEM_CATALOG.byLootKey;
+const SHARD_CONFIG=ITEM_CATALOG.shards;
 const PULSE_SPLASH_INDEX=GUNS.findIndex(weapon=>weapon.id==='pulse-splash');
 const ROULETTE_KNIFE_INDEX=GUNS.findIndex(weapon=>weapon.id==='roulette-knife');
 function initPulseBosses(){
@@ -1156,7 +1141,7 @@ function updatePulseBosses(dt){
 const TIERS=[{n:'Field-Tested',c:'#a9b7c8',mult:1},{n:'Tuned',c:'#75dfcb',mult:1.08},{n:'Overclocked',c:'#62a7ff',mult:1.17},{n:'Prototype',c:'#c58cff',mult:1.28},{n:'Blacksite',c:'#ffbd67',mult:1.42}];
 const tierRoll=()=>{const q=R();return q<.5?0:q<.79?1:q<.93?2:q<.985?3:4};
 const WEAPON_ICON_FILES=PR_WEAPON_CATALOG.main.all.map(weapon=>weapon.icon||'Pistol.png');
-const ART={guns:WEAPON_ICON_FILES.map(src=>{const im=new Image();im.src=src;im.onerror=()=>{im.onerror=null;im.src='PulseRifle.png'};return im}),medkit:new Image(),shield:new Image(),chug:new Image()};ART.medkit.src='Medkit.png';ART.shield.src='ShieldPotion.png';ART.chug.src='Chug%20Jug.png';
+const ART={guns:WEAPON_ICON_FILES.map(src=>{const im=new Image();im.src=src;im.onerror=()=>{im.onerror=null;im.src='PulseRifle.png'};return im}),items:{}};for(const item of ITEM_CATALOG.consumables){const im=new Image();im.src=encodeURI(item.icon);ART.items[item.lootKey]=im;ART[item.id]=im;}
 function save(){const j=JSON.stringify(S);try{if(sdkReady&&CG&&CG.environment!=='disabled'&&CG.data&&typeof CG.data.setItem==='function')CG.data.setItem('pr',j)}catch(e){console.warn('CrazyGames data save unavailable; using browser storage',e)}try{localStorage.setItem('pr',j)}catch(e){}}
 function ad(t){return new Promise(resolve=>{if(!sdkReady||!CG||CG.environment==='disabled'||!CG.ad||typeof CG.ad.requestAd!=='function')return resolve(false);const now=Date.now(),progress=S.progression&&typeof S.progression==='object'?S.progression:null,until=Math.max(Number(S.rewardedCooldownUntil)||0,progress?Number(progress.adBonusReadyAt)||0:0);if(t==='rewarded'&&now<until)return resolve(false);if(t==='rewarded'){S.rewardedCooldownUntil=now+180000;if(progress)progress.adBonusReadyAt=S.rewardedCooldownUntil;save()}let settled=false;const finish=ok=>{if(settled)return;settled=true;muted=0;clearTimeout(timeout);if(t==='rewarded'){const next=Date.now()+(ok?180000:30000);S.rewardedCooldownUntil=next;if(S.progression&&typeof S.progression==='object')S.progression.adBonusReadyAt=next;save();if(ok&&window.PixelProgress&&typeof window.PixelProgress.onRewardedAdComplete==='function'){try{window.PixelProgress.onRewardedAdComplete()}catch(e){console.warn('PixelPass rewarded-ad tracking failed',e)}}}resolve(!!ok)};const timeout=setTimeout(()=>finish(false),120000);try{CG.ad.requestAd(t,{adStarted:()=>{muted=1},adFinished:()=>finish(true),adError:()=>finish(false)})}catch(e){finish(false)}})}
 const gp=s=>{try{if(sdkReady&&CG&&CG.environment!=='disabled'&&CG.game){const method=s?'gameplayStart':'gameplayStop';if(typeof CG.game[method]==='function')CG.game[method]()}}catch(e){}};
@@ -1260,7 +1245,7 @@ function ring(a){for(let d=IR-110;;d-=8){const x=C+Math.cos(a)*d,y=C+Math.sin(a)
 function spot(){for(let n=0;n<500;n++){const a=R()*Math.PI*2,d=Math.sqrt(R())*(IR-120),x=C+Math.cos(a)*d,y=C+Math.sin(a)*d;if(!hit(x,y,24))return[x,y]}return[C,C]}
 function lootSpot(minDistance=190){for(let n=0;n<120;n++){const p=spot();if(!G.L.some(l=>Math.hypot(l.x-p[0],l.y-p[1])<minDistance))return p}return spot()}
 function lootNear(px,py,radius,minDistance=175){for(let n=0;n<100;n++){const a=R()*Math.PI*2,d=Math.sqrt(R())*radius,x=px+Math.cos(a)*d,y=py+Math.sin(a)*d;if(Math.hypot(x-C,y-C)>IR-35||hit(x,y,18))continue;if(!G.L.some(l=>Math.hypot(l.x-x,l.y-y)<minDistance))return[x,y]}return lootSpot(minDistance)}
-function mkLoot(x,y,boost){if(hit(x,y,6))return;const q=R();let o={x,y,ok:0,dropped:false,createdAt:G?G.T:0};if(q<.63||boost>1){let t=wt();if(boost)t=Math.max(t,wt());o.k='g';o.t=t;o.r=tierRoll()}else o.k=q<.75?'h':q<.88?'s':'j';G.L.push(o)}
+function mkLoot(x,y,boost){if(hit(x,y,6))return;const q=R();let o={x,y,ok:0,dropped:false,createdAt:G?G.T:0};if(q<.63||boost>1){let t=wt();if(boost)t=Math.max(t,wt());o.k='g';o.t=t;o.r=tierRoll()}else{const item=ITEM_CATALOG.pickLoot(G&&G.mode==='box'?'box':'br',R);o.k=item.lootKey;o.itemId=item.id}G.L.push(o)}
 const wt=()=>PR_WEAPON_CATALOG.pickIndex(G.mode==='box'?'box':'br',R);
 function buildBoxArena(){BOX_MAP=document.createElement('canvas');BOX_MAP.width=BOX_MAP.height=W;const a=BOX_MAP.getContext('2d');a.fillStyle='#101724';a.fillRect(0,0,W,W);const l=C-620,t=C-380,w=1240,h=760;
 a.fillStyle='#283548';a.fillRect(l,t,w,h);for(let y=t,i=0;y<t+h;y+=56,i++)for(let x=l,j=0;x<l+w;x+=56,j++){a.fillStyle=(i+j)%2?'#2a3749':'#2d3b4e';a.fillRect(x,y,Math.min(56,l+w-x),Math.min(56,t+h-y))}
@@ -1375,7 +1360,7 @@ function wallSections(w){const horizontal=w.w>=w.h,span=horizontal?w.w:w.h,part=
 function beginEdit(wx,wy){if(!G||!G.run||G.paused)return;G.buildMode=false;$('bw').textContent='BUILD';$('bf').textContent='FIRE';touchFire=0;const u=G.u,owned=G.W.filter(w=>w.o===u);let target=null,best=Infinity;for(const w of owned){const x=w.x+w.w/2,y=w.y+w.h/2,dCursor=Math.hypot(x-wx,y-wy),dPlayer=Math.hypot(x-u.x,y-u.y);if(dPlayer>290)continue;const score=dCursor<110?dCursor:dPlayer+100;if(score<best){best=score;target=w}}if(!target||best>205){G.tip='Aim at one of your walls to edit it';G.tt=1.4;return}G.edit={wall:target,selected:[]};editReleasePending=false;G.tip=MOB?'Tap one tile or two touching tiles, then tap EDIT to confirm':'Select one tile or two touching tiles, then press '+controlKey('edit','v').toUpperCase();G.tt=2}
 function editTileAt(wx,wy){if(!G||!G.edit)return;const e=G.edit,parts=wallSections(e.wall),i=parts.findIndex(p=>wx>=p.x-3&&wx<=p.x+p.w+3&&wy>=p.y-3&&wy<=p.y+p.h+3);if(i<0)return;let sel=e.selected.slice();if(sel.includes(i))sel=sel.filter(n=>n!==i);else if(sel.length<2&&(!sel.length||Math.abs(sel[0]-i)===1))sel.push(i);else{G.tip='Choose touching tiles only';G.tt=1.1;return}e.selected=sel;G.tip=sel.length?(MOB?'Tap EDIT to confirm edit':'Press '+controlKey('edit','v').toUpperCase()+' to confirm edit'):(MOB?'Tap a tile to remove':'Select a tile to remove');G.tt=1.2}
 function finishEdit(){if(!G||!G.edit)return;editReleasePending=false;const e=G.edit,selected=e.selected.slice(),w=e.wall;G.edit=null;if(!selected.length){G.tip='Edit cancelled';G.tt=1;return}const pieces=wallSections(w).filter(p=>!selected.includes(p.index));const at=G.W.indexOf(w);if(at>=0)G.W.splice(at,1,...pieces.map(p=>({...p,hp:w.hp,maxHp:w.maxHp,o:w.o,type:'wall',ang:w.ang})));G.tip='Wall edit confirmed';G.tt=1.2;snd(320,.07,'triangle',.04)}
-function useI(p,k){const invalid=k==='h'?p.med<1||p.hp>=p.mh:k==='s'?p.shd<1||p.sh>=100:k==='j'?p.chug<1||p.hp>=p.mh&&p.sh>=100:true;if(p.use||invalid)return;p.use={k,t:k==='h'?2.2:k==='s'?1.6:12.5}}
+function useI(p,k){const item=ITEM_BY_KEY[k];if(!item||p.use)return;const count=k==='h'?p.med:k==='s'?p.shd:p.chug;const invalid=count<1||(item.heal>0&&p.hp>=p.mh&&item.shield<=0)||(item.shield>0&&p.sh>=100&&item.heal<=0)||(item.fullRestore&&p.hp>=p.mh&&p.sh>=100);if(invalid)return;p.use={k,t:item.useTime}}
 function kill(p,o){if(!p.alive)return;p.alive=0;if(o&&o!==p){o.k++;G.feed.push([o.n+' eliminated '+p.n,G.T]);if(o===G.u&&window.PixelProgress)window.PixelProgress.onEvent('elims',1)}else G.feed.push([p.n+' was lost to the storm',G.T]);
 if(G.mode==='box'){if(!G.box||G.box.roundEndedAt!=null)return;G.box.roundWinner=p===G.u?'BOT':'YOU';if(p===G.u)G.box.botScore++;else{G.box.playerScore++;G.box.totalKills++}G.box.roundEndedAt=G.T;G.tip=G.box.roundWinner==='YOU'?'Round won!':'Round lost';G.tt=1.4;G.alive=G.P.filter(q=>q.alive).length;snd(120,.25,'sawtooth',.06);return}
 for(const g of p.guns)G.L.push({x:p.x+(R()-.5)*90,y:p.y+(R()-.5)*90,k:'g',t:g.t,r:g.r||0,ok:0,dropped:true,droppedAt:G.T});for(let i=0;i<p.med;i++)G.L.push({x:p.x+(R()-.5)*90,y:p.y+(R()-.5)*90,k:'h',ok:0,dropped:true,droppedAt:G.T});for(let i=0;i<p.shd;i++)G.L.push({x:p.x+(R()-.5)*90,y:p.y+(R()-.5)*90,k:'s',ok:0,dropped:true,droppedAt:G.T});for(let i=0;i<p.chug;i++)G.L.push({x:p.x+(R()-.5)*90,y:p.y+(R()-.5)*90,k:'j',ok:0,dropped:true,droppedAt:G.T});
@@ -1393,9 +1378,9 @@ function rld(p){const g=p.guns[p.cur];if(p.rl>0||g.a>=GUNS[g.t].m)return;const s
 function swap(p,i){if(i<0||i>=p.guns.length||i==p.cur)return;p.cur=i;p.rl=0}
 function want(b,l){
 if(l.k==='shard')return !b.shardType;
-if(l.k==='h')return b.med<3;
-if(l.k==='s')return b.shd<3;
-if(l.k==='j')return b.chug<1;
+if(l.k==='h')return b.med<ITEM_BY_KEY.h.maxStack;
+if(l.k==='s')return b.shd<ITEM_BY_KEY.s.maxStack;
+if(l.k==='j')return b.chug<ITEM_BY_KEY.j.maxStack;
 if(l.k!=='g'||!Number.isInteger(l.t)||!GUNS[l.t])return false;
 if(GUNS[l.t].pulseSplash)return !b.guns.some(g=>GUNS[g.t]&&GUNS[g.t].pulseSplash)&&(b.hp<b.mh*.85||b.botStyle==='looter'||R()<.035);
 const rank=g=>GUNS[g.t].v+(g.r||0)*.12;
@@ -1408,7 +1393,7 @@ function pick(p,manual=false){
  let chosen=-1,bestD=Infinity;const radius=manual?46:24;
  for(let i=G.L.length;i--;){const l=G.L[i],d=Math.hypot(l.x-p.x,l.y-p.y);if(l.ok>G.T||d>radius||(!manual&&!want(p,l)))continue;if(d<bestD){chosen=i;bestD=d}}
  if(chosen<0)return;const l=G.L[chosen];
- if((l.k==='h'&&p.med>=3)||(l.k==='s'&&p.shd>=3)||(l.k==='j'&&p.chug>=1)||l.k==='g'&&(!Number.isInteger(l.t)||!GUNS[l.t])||l.k==='shard'&&p.shardType)return;
+ if((l.k==='h'&&p.med>=ITEM_BY_KEY.h.maxStack)||(l.k==='s'&&p.shd>=ITEM_BY_KEY.s.maxStack)||(l.k==='j'&&p.chug>=ITEM_BY_KEY.j.maxStack)||l.k==='g'&&(!Number.isInteger(l.t)||!GUNS[l.t])||l.k==='shard'&&p.shardType)return;
  if(l.k==='h')p.med++;
  else if(l.k==='s')p.shd++;
  else if(l.k==='j')p.chug++;
@@ -1420,10 +1405,10 @@ function pick(p,manual=false){
   }
   p.guns[slot]=n;p.cur=slot;p.rl=0;
  }
- if(p===G.u){snd(660,.1,'triangle');if(l.k!=='shard'){G.tip='Picked up '+(l.k==='g'?GUNS[l.t].n+' · '+(TIERS[l.r||0]||TIERS[0]).n:l.k==='h'?'Medkit (H to use)':l.k==='j'?'Chug Jug (K to use)':'Shield potion (J to use)');G.tt=2}}
+ if(p===G.u){snd(660,.1,'triangle');if(l.k!=='shard'){G.tip='Picked up '+(l.k==='g'?GUNS[l.t].n+' · '+(TIERS[l.r||0]||TIERS[0]).n:ITEM_BY_KEY[l.k]?ITEM_BY_KEY[l.k].tip:'Item');G.tt=2}}
  G.L.splice(chosen,1);
 }
-function autoPickupHealing(p){if(!G||!G.run||G.paused||!p||!p.alive)return;for(let i=G.L.length-1;i>=0;i--){const l=G.L[i];if(!['h','s','j'].includes(l.k)||l.ok>G.T||Math.hypot(l.x-p.x,l.y-p.y)>24)continue;if((l.k==='h'&&p.med>=3)||(l.k==='s'&&p.shd>=3)||(l.k==='j'&&p.chug>=1))continue;if(l.k==='h')p.med++;else if(l.k==='s')p.shd++;else p.chug++;G.L.splice(i,1);if(p===G.u){snd(660,.08,'triangle');G.tip='Auto-picked up '+(l.k==='h'?'Medkit':l.k==='s'?'Shield potion':'Chug Jug');G.tt=1.25}break}}
+function autoPickupHealing(p){if(!G||!G.run||G.paused||!p||!p.alive)return;for(let i=G.L.length-1;i>=0;i--){const l=G.L[i];if(!ITEM_BY_KEY[l.k]||l.ok>G.T||Math.hypot(l.x-p.x,l.y-p.y)>24)continue;if((l.k==='h'&&p.med>=ITEM_BY_KEY.h.maxStack)||(l.k==='s'&&p.shd>=ITEM_BY_KEY.s.maxStack)||(l.k==='j'&&p.chug>=ITEM_BY_KEY.j.maxStack))continue;if(l.k==='h')p.med++;else if(l.k==='s')p.shd++;else p.chug++;G.L.splice(i,1);if(p===G.u){snd(660,.08,'triangle');G.tip='Auto-picked up '+(ITEM_BY_KEY[l.k]?ITEM_BY_KEY[l.k].name:'Item');G.tt=1.25}break}}
 function nearestLoot(p,radius=46){if(!G||!p)return null;let found=null,dist=radius;for(const l of G.L){const d=Math.hypot(l.x-p.x,l.y-p.y);if(l.ok<=G.T&&d<=dist){found=l;dist=d}}return found}
 function pickupNearby(p){if(!G||!G.run||G.paused||!p||!p.alive)return;const l=nearestLoot(p,46);if(!l){G.tip='No items nearby';G.tt=1;return}pick(p,true)}
 function mv(p,dx,dy){
@@ -1498,7 +1483,7 @@ updatePulseBosses(dt);for(const p of G.P){if(!p.alive)continue;if(p.shardActiveU
 if(p.shardType==='dashcore'&&(p.pulseDashes||0)<3&&G.T>=(p.shardDashChargeAt||G.T+5)){p.pulseDashes=Math.min(3,(p.pulseDashes||0)+1);p.shardDashChargeAt=G.T+5;if(p===G.u){G.tip='DASH RECHARGED · '+p.pulseDashes+' LEFT';G.tt=.9}}
 const activeShard=p.shardType&&p.shardActiveUntil>G.T?SHARD_CONFIG.find(q=>q.id===p.shardType):null;
 if(activeShard&&activeShard.healPerSec)p.hp=Math.min(p.mh,p.hp+activeShard.healPerSec*dt);
-if(activeShard&&activeShard.shieldPerSec)p.sh=Math.min(100,p.sh+activeShard.shieldPerSec*dt);if(p.pulseRampUntil&&G.T>p.pulseRampUntil){p.pulseRamp=0;p.pulseRampUntil=0}p.cd-=dt;p.fl-=dt;p.wc-=dt;if(p.use){p.use.t-=dt;if(p.use.t<=0){const k=p.use.k;if(k==='h'){p.med--;p.hp=Math.min(p.mh,p.hp+60)}else if(k==='s'){p.shd--;p.sh=Math.min(100,p.sh+50)}else if(k==='j'){p.chug--;p.hp=p.mh;p.sh=100}for(let j=0;j<8;j++)G.fx.push({x:p.x,y:p.y,vx:(R()-.5)*60,vy:-30-R()*40,l:.7,c:k==='h'?'#5be35b':k==='j'?'#54d6a8':'#4dc9ff',t:'+'});p.use=0;snd(k==='j'?360:520,.15,'triangle')}}if(p.rl>0){p.rl-=dt;if(p.rl<=0)p.guns[p.cur].a=GUNS[p.guns[p.cur].t].m}if(p.bot){ai(p,dt);p.pickTimer=(p.pickTimer||0)-dt;if(p.pickTimer<=0){p.pickTimer=.12;pick(p)}}
+if(activeShard&&activeShard.shieldPerSec)p.sh=Math.min(100,p.sh+activeShard.shieldPerSec*dt);if(p.pulseRampUntil&&G.T>p.pulseRampUntil){p.pulseRamp=0;p.pulseRampUntil=0}p.cd-=dt;p.fl-=dt;p.wc-=dt;if(p.use){p.use.t-=dt;if(p.use.t<=0){const k=p.use.k;const item=ITEM_BY_KEY[k];if(item){if(k==='h')p.med--;else if(k==='s')p.shd--;else if(k==='j')p.chug--;p.hp=Math.min(p.mh,p.hp+item.heal);p.sh=Math.min(100,p.sh+item.shield);for(let j=0;j<8;j++)G.fx.push({x:p.x,y:p.y,vx:(R()-.5)*60,vy:-30-R()*40,l:.7,c:item.particleColor,t:'+'});}p.use=0;snd(k==='j'?360:520,.15,'triangle')}}if(p.rl>0){p.rl-=dt;if(p.rl<=0)p.guns[p.cur].a=GUNS[p.guns[p.cur].t].m}if(p.bot){ai(p,dt);p.pickTimer=(p.pickTimer||0)-dt;if(p.pickTimer<=0){p.pickTimer=.12;pick(p)}}
 if(G.mode!=='box'&&Math.hypot(p.x-z.x,p.y-z.y)>z.r){p.hp-=(1+z.ph*1.5)*dt;if(p.hp<=0)kill(p,0)}}
 if(G.mode!=='box'){if(!z.shr){z.t-=dt;if(z.t<=0){z.shr=1;z.t=z.T=24+z.ph*2;z.sx=z.x;z.sy=z.y;z.sr=z.r;G.tip='The storm is closing!';G.tt=3}}
 else{z.t-=dt;const k=1-z.t/z.T;z.x=z.sx+(z.tx-z.sx)*k;z.y=z.sy+(z.ty-z.sy)*k;z.r=z.sr+(z.tr-z.sr)*k;if(z.t<=0){z.shr=0;z.ph++;z.t=Math.max(10,22-z.ph*3);const nr=[720,500,320,180,80,35][Math.min(z.ph,5)],a=R()*7,d=Math.max(0,z.r-nr)*.6*R();z.tr=z.ph>5?30:nr;z.tx=z.x+Math.cos(a)*d;z.ty=z.y+Math.sin(a)*d}}}
