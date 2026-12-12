@@ -1781,7 +1781,7 @@ function lockerEquip(category,i){const c=CO[category];if(!c||!(S[c[2]]&&S[c[2]][
 function drawPassRewardPreview(){
  if(!window.PixelProgress)return;
  const pass=window.PixelProgress,track=pass.getActiveTrack(),selectedLabel=document.querySelector('.pp-reward-info>small'),m=selectedLabel&&selectedLabel.textContent.match(/TIER (\d+)/),selected=m?Number(m[1]):1;
- const section=pass.getSection(),hero= document.getElementById('ppHeroCanvas'),heroReward=pass.getTierReward((section+1)*10,track);
+ const section=pass.getSection(),hero= document.getElementById('ppHeroCanvas'),heroReward=pass.getTierReward((section+1)*10,"premium");
  const draw=(canvas,r,scale)=>{if(!canvas||!r)return;const ctx=canvas.getContext('2d');if(!ctx)return;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
  if(r.kind==='skin'&&SK[r.index])pchar(ctx,SK[r.index][1],0,0,scale,0,r.index===41?4:1);
  else if(r.kind==='hat'){pchar(ctx,SK[0][1],r.index,0,scale,0);ctx.fillStyle='#effbff';ctx.font='900 10px Arial';ctx.fillText(HT[r.index]&&HT[r.index][1]||'✦',canvas.width/2,12)}
