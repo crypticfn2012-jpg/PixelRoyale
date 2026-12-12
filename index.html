@@ -1786,8 +1786,8 @@ function drawPassRewardPreview(){
  if(r.kind==='skin'&&SK[r.index])pchar(ctx,SK[r.index][1],0,0,3.6,0,r.index===41?4:1);
  else if(r.kind==='hat'){pchar(ctx,SK[0][1],r.index,0,3.6,0);ctx.fillStyle='#eaf7ff';ctx.font='900 11px Arial';ctx.fillText(HT[r.index]&&HT[r.index][1]||'✦',90,18)}
  else if(r.kind==='build'&&WL[r.index]){ctx.fillStyle='#172638';ctx.fillRect(35,25,110,82);ctx.fillStyle=WL[r.index][1];ctx.fillRect(42,32,96,68);ctx.strokeStyle='#07111d';ctx.lineWidth=3;for(let x=42;x<=138;x+=24){ctx.beginPath();ctx.moveTo(x,32);ctx.lineTo(x,100);ctx.stroke()}for(let y=32;y<=100;y+=17){ctx.beginPath();ctx.moveTo(42,y);ctx.lineTo(138,y);ctx.stroke()}}
- else if(r.kind==='banner'){const b=BANNERS[r.index];ctx.fillStyle='#142338';ctx.fillRect(24,28,132,76);ctx.fillStyle=b?b.color:'#66dff0';ctx.fillRect(29,33,122,66);ctx.globalAlpha=.35;ctx.strokeStyle='#fff';ctx.lineWidth=3;for(let x=32;x<150;x+=18){ctx.beginPath();ctx.moveTo(x,34);ctx.lineTo(x+35,98);ctx.stroke()}ctx.globalAlpha=1}
- else{ctx.fillStyle='#eaf7ff';ctx.font='900 15px Arial';const label=r.kind==='title'?TITLES[r.index]:r.kind==='emote'?(EMOTES[r.index]&&EMOTES[r.index].text):r.kind==='coins'?'+'+r.amount+' COINS':'REWARD';ctx.fillText(String(label||'REWARD'),90,66)}
+ else if(r.kind==='banner'){const b=PR_COSMETICS.BANNERS[r.index];ctx.fillStyle='#142338';ctx.fillRect(24,28,132,76);ctx.fillStyle=b?b.color:'#66dff0';ctx.fillRect(29,33,122,66);ctx.globalAlpha=.35;ctx.strokeStyle='#fff';ctx.lineWidth=3;for(let x=32;x<150;x+=18){ctx.beginPath();ctx.moveTo(x,34);ctx.lineTo(x+35,98);ctx.stroke()}ctx.globalAlpha=1}
+ else{ctx.fillStyle='#eaf7ff';ctx.font='900 15px Arial';const label=r.kind==='title'?PR_COSMETICS.TITLES[r.index]:r.kind==='emote'?(PR_COSMETICS.EMOTES[r.index]&&PR_COSMETICS.EMOTES[r.index].text):r.kind==='coins'?'+'+r.amount+' COINS':'REWARD';ctx.fillText(String(label||'REWARD'),90,66)}
  ctx.restore();
 }
 function pn(t){if((t==='pass'||t==='challenges')&&window.PixelProgress){window.PixelProgress.render(t);return}const h=$('pc');h.classList.remove('pixelpass-panel');let s='';
