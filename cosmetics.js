@@ -17,6 +17,7 @@ BANNERS.push({id:"pass-contact",name:"First Contact",color:"#68dff1"},{id:"pass-
 const EMOTES=[
 {id:"gg",name:"GG!",text:"GG!"},{id:"nice",name:"Nice!",text:"NICE!"},{id:"oops",name:"Oops",text:"OOPS"},{id:"royal",name:"Royal",text:"ROYAL!"},{id:"clutch",name:"Clutch",text:"CLUTCH!"},{id:"hype",name:"Hype",text:"LET'S GO!"},{id:"lol",name:"LOL",text:"LOL"},{id:"brb",name:"BRB",text:"BRB"},{id:"ez",name:"EZ",text:"EZ"},{id:"wow",name:"Wow",text:"WOW!"},{id:"ggwp",name:"GGWP",text:"GGWP"},{id:"crown",name:"Crown",text:"CROWN UP!"},{id:"wave",name:"Wave",text:"HEY!"}];
 EMOTES.push({id:"pass-salute",name:"Elite Salute",text:"SALUTE!"},{id:"pass-rift",name:"Rift Step",text:"RIFT WALK!"},{id:"pass-glitch",name:"Glitch Out",text:"SYSTEM ERROR"},{id:"pass-overdrive",name:"Overdrive",text:"FULL THROTTLE!"},{id:"pass-crown",name:"Crown Up",text:"BOW DOWN!"},{id:"pass-ascend",name:"Ascension",text:"ASCENDED!"});
+const PASS_SKIN_LOOKS=[{hair:"#e4f5ff",eyes:"#42eaff",style:"spikes"},{hair:"#ef8a63",eyes:"#ffe09a",style:"swept"},{hair:"#e9b4ff",eyes:"#ff62e8",style:"twin"},{hair:"#b98b55",eyes:"#f4c56b",style:"rough"},{hair:"#a8afd7",eyes:"#a58aff",style:"fringe"},{hair:"#ffb35b",eyes:"#ff5b3f",style:"mohawk"},{hair:"#f4d88c",eyes:"#fff0a5",style:"crest"},{hair:"#73ffe0",eyes:"#50ffe0",style:"glitch"},{hair:"#a8d9ff",eyes:"#80cfff",style:"long"},{hair:"#32175d",eyes:"#c36bff",style:"crown"}];
 const PLAYTIME_MINUTES=[2,5,8,12,16,22,30,45];
 function dayKey(date){const d=date||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0}
@@ -27,5 +28,5 @@ function dailyPlaytimeRewards(date){
  for(let i=pool.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
  return pool.slice(0,8).map((item,i)=>({...item,minutes:PLAYTIME_MINUTES[i],id:key+'-'+item.kind+'-'+item.index}));
 }
-root.PR_COSMETICS={SK,HT,TR,WL,TITLES,BANNERS,EMOTES,PLAYTIME_MINUTES,dayKey,dailyPlaytimeRewards};
+root.PR_COSMETICS={SK,HT,TR,WL,TITLES,BANNERS,EMOTES,PASS_SKIN_LOOKS,PLAYTIME_MINUTES,dayKey,dailyPlaytimeRewards};
 })(window);
