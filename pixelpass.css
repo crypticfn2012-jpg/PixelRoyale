@@ -158,3 +158,36 @@
  .pp-section-switch{grid-row:4;margin:5px 0 2px}.pp-section-switch button{width:30px;height:27px}
 }
 @media(max-width:390px){#pc.pixelpass-panel .pp-showcase{padding-left:8px;padding-right:8px}.pp-left-rail h2{font-size:23px}.pp-reward-track{gap:3px}.pp-reward-card{flex-basis:72px;padding:3px}.pp-reward-thumb{height:34px}.pp-reward-claim{height:15px;font-size:5px}.pp-reward-info h3{font-size:15px}}
+
+/* Pixel Pass shared tracks and overflow-safe labels */
+.pp-reward-info{gap:0;box-sizing:border-box;padding-top:clamp(18px,3.4vw,48px);padding-bottom:14px}
+.pp-reward-info h3,.pp-reward-info>p,.pp-reward-status{max-width:100%;overflow-wrap:anywhere}
+.pp-reward-info h3{line-height:1.08}
+.pp-info-divider{flex:0 0 1px;margin:14px 0}
+.pp-main-claim{flex:0 0 auto;margin-top:13px}
+.pp-next-skin{flex:0 0 auto;min-width:0;max-width:100%;margin-top:14px;padding-top:12px;line-height:1.3;overflow-wrap:anywhere}
+.pp-next-skin b{font-size:clamp(12px,1.1vw,15px);line-height:1.2}
+.pp-next-skin span{display:block;max-width:100%;font-size:clamp(9px,.8vw,11px);line-height:1.35;overflow-wrap:anywhere}
+.pp-account-progress{box-sizing:border-box;min-width:0;line-height:1.3}
+.pp-account-progress strong{line-height:1.25;overflow-wrap:anywhere}
+.pp-account-progress small{line-height:1.35}
+.pp-track-top{min-height:24px;line-height:1.3;flex-wrap:wrap}
+.pp-track-top>div{min-width:0;flex-wrap:wrap;row-gap:3px}
+.pp-track-top b{overflow-wrap:anywhere}
+.pp-reward-track{align-items:stretch}
+.pp-reward-card{min-height:142px;display:flex;flex-direction:column;justify-content:space-between}
+.pp-reward-select{min-height:0;flex:1}
+.pp-reward-select strong{min-height:2.4em;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-overflow:ellipsis}
+.pp-reward-select small{min-height:1.2em;line-height:1.2}
+.pp-reward-claim{flex:0 0 21px}
+.pp-reward-card.no-track-reward{opacity:.46;background:#0b1422;border-style:dashed}
+.pp-reward-card.no-track-reward .pp-reward-thumb{filter:grayscale(1);opacity:.4}
+.pp-reward-card.no-track-reward .pp-reward-claim{color:#7e8da1;border-color:#34465b}
+@media(max-width:760px){
+ .pp-reward-info{min-height:0;padding-top:5px;padding-bottom:4px}
+ .pp-next-skin{display:grid;margin-top:8px;padding-top:7px;gap:3px}
+ .pp-next-skin b{font-size:11px}
+ .pp-next-skin span{font-size:8px;line-height:1.2}
+ .pp-reward-card{min-height:126px}
+}
+@media(max-width:420px){.pp-next-skin{display:none}.pp-reward-card{min-height:118px}}
