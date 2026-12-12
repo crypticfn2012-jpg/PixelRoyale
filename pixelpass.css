@@ -69,7 +69,7 @@
 .pp-preview-art canvas{display:block;width:100%;height:100%;object-fit:contain}
 
 /* Pixel Pass showcase layout: character centre, concise details, single ten-tier strip. */
-#pc.pixelpass-panel{width:min(1440px,98vw);height:min(900px,96dvh);max-height:96dvh;overflow:hidden;padding:0;border:1px solid #315e89;border-radius:12px;background:#07142c url("./assets/pulse-pass-bg.png") center/cover no-repeat;box-shadow:0 24px 80px #000d;color:#f5f8ff}
+#pc.pixelpass-panel{width:min(1440px,98vw);height:min(900px,96dvh);max-height:96dvh;overflow:hidden;padding:0;border:1px solid #315e89;border-radius:12px;background:radial-gradient(ellipse at 50% 42%,#142f67 0%,#0a1735 43%,#071126 100%);box-shadow:0 24px 80px #000d;color:#f5f8ff}
 #pc.pixelpass-panel:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 51% 38%,#164b9c55,transparent 42%),linear-gradient(90deg,#080f27ed 0%,#080f27a8 29%,#08163055 51%,#080f27b8 75%,#080f27ee 100%);z-index:0}
 #pc.pixelpass-panel>*{position:relative;z-index:1}
 #pc.pixelpass-panel .pp-showcase{height:100%;min-height:0;display:grid;grid-template-columns:minmax(205px,25%) minmax(260px,1fr) minmax(210px,24%);grid-template-rows:minmax(0,1fr) auto;column-gap:clamp(8px,1.8vw,24px);padding:clamp(15px,2.2vw,32px);box-sizing:border-box}
