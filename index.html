@@ -1779,7 +1779,7 @@ function profileLockerMarkup(){
 }
 function lockerEquip(category,i){const c=CO[category];if(!c||!(S[c[2]]&&S[c[2]][i]))return;if(S[c[3]]===i&&i!==0)S[c[3]]=0;else S[c[3]]=i;save();pn('locker')}
 function drawPassRewardPreview(){
- const canvas=document.getElementById('ppSelectedCanvas');if(!canvas||!window.PixelProgress)return;
+ const hero=document.getElementById('ppHeroCanvas');if(hero&&window.PixelProgress){const heroLabel=document.querySelector('.pp-hero-copy small'),hm=heroLabel&&heroLabel.textContent.match(/TIER (\\d+)/),ht=hm?Number(hm[1]):100,hr=window.PixelProgress.getTierReward(ht,'free');if(hr&&hr.kind==='skin'&&SK[hr.index]){const hc=hero.getContext('2d');if(hc){hc.clearRect(0,0,hero.width,hero.height);pchar(hc,SK[hr.index][1],0,0,3,0,hr.index===41?4:1)}}}const canvas=document.getElementById('ppSelectedCanvas');if(!canvas||!window.PixelProgress)return;
  const label=document.querySelector('.pp-preview-copy>small'),match=label&&label.textContent.match(/TIER (\d+)/),tier=match?Number(match[1]):1;
  const r=window.PixelProgress.getTierReward(tier,window.PixelProgress.getActiveTrack());if(!r)return;
  const ctx=canvas.getContext('2d');if(!ctx)return;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
