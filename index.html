@@ -1266,7 +1266,7 @@ b.boxAimTimer-=dt;if(b.boxAimTimer<=0){b.boxAimTimer=.32+R()*.28;b.boxAimOffset=
 const aim=targetA+(b.boxAimOffset||0);b.ang+=Math.atan2(Math.sin(aim-b.ang),Math.cos(aim-b.ang))*Math.min(1,dt*7);
 if(b.wc<=0&&b.bc<=0&&d<450&&(G.T-b.lh<2.5||G.T>=b.boxBuildAt)){const buildAngle=targetA,turn=Math.atan2(Math.sin(buildAngle-b.ang),Math.cos(buildAngle-b.ang));if(Math.abs(turn)>.16){b.ang+=turn*Math.min(1,dt*9)}else{build(b,buildAngle);b.bc=1.05+R()*.8;b.boxBuildAt=G.T+1.7+R()*1.6}}
 b.boxStrafeTimer=(b.boxStrafeTimer||0)-dt;if(b.boxStrafeTimer<=0){b.botStrafe*=-1;b.boxStrafeTimer=1.1+R()*1.2}
-const approach=d>300?.72:d<105?-.45:0,strafe=d<420?.62:.34;let vx=dx/d*approach-dy/d*strafe*b.botStrafe,vy=dy/d*approach+dx/d*strafe*b.botStrafe;const m=Math.hypot(vx,vy)||1;mv(b,vx/m*b.sp*dt,vy/m*b.sp*dt);
+const approach=d>300?.72:d<105?-.45:0,strafe=d<420?.62:.34;let vx=dx/d*approach-dy/d*strafe*b.botStrafe,vy=dy/d*approach+dx/d*strafe*b.botStrafe;const m=Math.hypot(vx,vy)||1;mvBot(b,vx/m*b.sp*dt,vy/m*b.sp*dt);
 const g=b.guns[b.cur],w=GUNS[g.t];if(g.a<=0&&b.rl<=0)rld(b);if(d<w.rg*.82&&los(b,p)&&Math.abs(Math.atan2(Math.sin(aim-b.ang),Math.cos(aim-b.ang)))<(b.cur===1?.22:.14))fire(b);}
 function advanceBoxRound(){if(!G||!G.box||G.over)return;const bx=G.box;const partyMatch=mpOnline&&mpPrivate&&!!mpMatchId;if(bx.playerScore>=5||bx.botScore>=5){if(partyMatch&&!mpLobbyHost)return;if(partyMatch)mpSend({type:"box_match_end",matchId:mpMatchId,round:mpRoundId,playerScore:bx.playerScore,botScore:bx.botScore});finishBoxMatch();return}if(partyMatch&&!mpLobbyHost)return;bx.round++;startBoxRound();if(partyMatch){mpRoundId=bx.round;mpSend({type:"box_round_start",matchId:mpMatchId,round:mpRoundId});}}
 function finishBoxMatch(){if(!G||!G.box||G.over)return;const bx=G.box,win=bx.playerScore>=5;G.over=1;G.run=0;gp(0);const c=bx.playerScore*35+(win?120:20);G.c=c;S.games++;S.kills+=bx.totalKills;if(win)S.wins++;S.coins+=c;recordMatchResult(win);if(window.PixelProgress)window.PixelProgress.finishMatch({mode:'box',win:win,kills:bx.totalKills,duration:G.T});$('et').textContent=win?'BOX FIGHTS VICTORY':'BOX FIGHTS DEFEAT';$('et').style.color=win?'#ffd447':'#ff777d';$('ec').innerHTML='<div style="font-size:32px;color:#ffbd67">'+bx.playerScore+' — '+bx.botScore+'</div>Rounds won · first to 5<br>Opponent: '+bx.botName+'<br><span style="color:#ffd447">+'+c+' <i class="co"></i></span>';$('x2').classList.remove('d');$('lg2').style.display=user||!(sdkReady&&CG&&CG.user&&CG.user.isUserAccountAvailable)?'none':'';$('en').classList.remove('h');$('hud').classList.add('h');if(win)try{CG.game.happytime()}catch(e){}}
@@ -1412,16 +1412,35 @@ function autoPickupHealing(p){if(!G||!G.run||G.paused||!p||!p.alive)return;for(l
 function nearestLoot(p,radius=46){if(!G||!p)return null;let found=null,dist=radius;for(const l of G.L){const d=Math.hypot(l.x-p.x,l.y-p.y);if(l.ok<=G.T&&d<=dist){found=l;dist=d}}return found}
 function pickupNearby(p){if(!G||!G.run||G.paused||!p||!p.alive)return;const l=nearestLoot(p,46);if(!l){G.tip='No items nearby';G.tt=1;return}pick(p,true)}
 function mv(p,dx,dy){
-  // Swept movement with dominant-axis-first resolution keeps wall sliding
-  // stable and avoids trapping every fighter on the same side of corners.
-  const steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/4));
-  const sx=dx/steps,sy=dy/steps,xFirst=Math.abs(dx)>=Math.abs(dy);
-  for(let i=0;i<steps;i++){const ox=p.x,oy=p.y;
-    if(xFirst){if(!hit(p.x+sx,p.y,13))p.x+=sx;if(!hit(p.x,p.y+sy,13))p.y+=sy}
-    else{if(!hit(p.x,p.y+sy,13))p.y+=sy;if(!hit(p.x+sx,p.y,13))p.x+=sx}
-    if(p.x===ox&&p.y===oy&&!hit(ox+sx,oy+sy,13)){p.x=ox+sx;p.y=oy+sy}
+  // Sub-stepped axis resolution gives players reliable wall sliding without
+  // allowing a diagonal corner-cut when both axes are blocked.
+  const steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/3));
+  const sx=dx/steps,sy=dy/steps;
+  for(let i=0;i<steps;i++){
+    const ox=p.x,oy=p.y;
+    const canX=!hit(ox+sx,oy,13),canY=!hit(ox,oy+sy,13);
+    if(Math.abs(sx)>=Math.abs(sy)){if(canX)p.x+=sx;if(canY)p.y+=sy}
+    else{if(canY)p.y+=sy;if(canX)p.x+=sx}
   }
   const d=Math.hypot(p.x-C,p.y-C);if(d>IR){p.x=C+(p.x-C)*IR/d;p.y=C+(p.y-C)*IR/d}
+}
+function mvBot(p,dx,dy){
+  const speed=Math.hypot(dx,dy);if(speed<.001){mv(p,dx,dy);return}
+  const base=Math.atan2(dy,dx),radius=13;
+  const blocked=()=>{for(let d=18;d<=78;d+=12)if(hit(p.x+Math.cos(base)*d,p.y+Math.sin(base)*d,radius))return true;return false};
+  if(!blocked()){p.navBlockedSince=0;mv(p,dx,dy);return}
+  const offsets=[-.45,.45,-.9,.9,-1.35,1.35,-1.8,1.8,-2.35,2.35,Math.PI];
+  let bestAngle=base,bestScore=-Infinity,bestSide=p.navSide||1;
+  for(const offset of offsets){
+    const a=base+offset;let clear=0;
+    for(let d=18;d<=132;d+=12){if(hit(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d,radius))break;clear=d}
+    const side=Math.sign(offset)||bestSide;
+    const score=clear+Math.cos(offset)*30+(side===bestSide?5:0);
+    if(score>bestScore){bestScore=score;bestAngle=a;bestSide=side}
+  }
+  p.navSide=bestSide;p.navBlockedSince=(p.navBlockedSince||0)+1;
+  const scale=Math.min(1,speed/Math.max(1,speed));
+  mv(p,Math.cos(bestAngle)*speed*scale,Math.sin(bestAngle)*speed*scale);
 }
 function ai(b,dt){if(!b||!b.alive||!G)return;if(G.mode==='box'){aiBox(b,dt);return}if(!Array.isArray(b.guns)||!b.guns.length){const fallback=GUNS[0];b.guns=[{t:0,a:fallback.m,r:0}];b.cur=0}b.cur=Math.max(0,Math.min(b.guns.length-1,Number.isInteger(b.cur)?b.cur:0));if(!b.guns[b.cur]||!GUNS[b.guns[b.cur].t]){b.guns[b.cur]={t:0,a:GUNS[0].m,r:0}}if(b.tg&&(!b.tg.alive||(!G.P.includes(b.tg)&&!(G.B||[]).includes(b.tg)))){b.tg=null;b.td=1e9;b.bf=false;b.bt=0}const Zn=G.z;
 const splashSlot=b.guns.findIndex(g=>GUNS[g.t]&&GUNS[g.t].pulseSplash);if(splashSlot>=0&&b.hp<b.mh*.72&&G.T>(b.splashUseAt||0)&&!b.use&&b.cd<=0&&b.rl<=0){b.splashUseAt=G.T+5;const prev=b.cur;swap(b,splashSlot);b.pulseSplashSelfUse=true;fire(b);b.pulseSplashSelfUse=false;if(b.guns.length)swap(b,Math.min(prev,b.guns.length-1))}
@@ -1469,7 +1488,7 @@ if(tx||ty){const a=Math.atan2(ty-b.y,tx-b.x);mvx=Math.cos(a);mvy=Math.sin(a);if(
 // Avoid the old half-second direction flip that made bots jitter in place.
 const desiredMove=Math.hypot(mvx,mvy),beforeX=b.x,beforeY=b.y;
 if((b.obstacleAvoidUntil||0)>G.T){const side=b.obstacleAvoidSide||1,a=side*.72,c=Math.cos(a),sn=Math.sin(a),vx=mvx;mvx=vx*c-mvy*sn;mvy=vx*sn+mvy*c}
-mvx+=(b.sx||0)*.7;mvy+=(b.sy||0)*.7;const m=Math.hypot(mvx,mvy)||1;let botShardSpeed=1;if(b.shardType&&b.shardActiveUntil>G.T){const activeShard=SHARD_CONFIG.find(q=>q.id===b.shardType);if(activeShard&&activeShard.speedMult)botShardSpeed=activeShard.speedMult;if(activeShard&&activeShard.id==='aegis')botShardSpeed=.88}mv(b,mvx/m*b.sp*botShardSpeed*dt,mvy/m*b.sp*botShardSpeed*dt);
+mvx+=(b.sx||0)*.7;mvy+=(b.sy||0)*.7;const m=Math.hypot(mvx,mvy)||1;let botShardSpeed=1;if(b.shardType&&b.shardActiveUntil>G.T){const activeShard=SHARD_CONFIG.find(q=>q.id===b.shardType);if(activeShard&&activeShard.speedMult)botShardSpeed=activeShard.speedMult;if(activeShard&&activeShard.id==='aegis')botShardSpeed=.88}mvBot(b,mvx/m*b.sp*botShardSpeed*dt,mvy/m*b.sp*botShardSpeed*dt);
 if(desiredMove>.15){const moved=Math.hypot(b.x-beforeX,b.y-beforeY);if(moved<Math.max(.35,b.sp*dt*.12)){b.stuckTime=(b.stuckTime||0)+dt;if(b.stuckTime>.38){b.obstacleAvoidSide=-(b.obstacleAvoidSide||(R()<.5?-1:1));b.obstacleAvoidUntil=G.T+.62;b.stuckTime=0;if(!b.tg)b.wp=null}}else{b.stuckTime=Math.max(0,(b.stuckTime||0)-dt*2);if((b.obstacleAvoidUntil||0)<G.T)b.obstacleAvoidUntil=0}}
 if(Math.hypot(b.x-(b.footstepX??b.x),b.y-(b.footstepY??b.y))>25&&G.T>=(b.footstepAt||0)){b.footstepX=b.x;b.footstepY=b.y;b.footstepAt=G.T+.42;if(Math.hypot(b.x-G.u.x,b.y-G.u.y)<820){if(!G.visualSoundEvents)G.visualSoundEvents=[];G.visualSoundEvents.push({x:b.x,y:b.y,t:performance.now(),type:'footstep'});if(G.visualSoundEvents.length>18)G.visualSoundEvents.shift()}}
 if(b.pulseDashes>0&&b.tg&&G.T>=(b.pulseDashCooldown||0)&&b.td>150&&b.td<390)usePulseDash(b);
