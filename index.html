@@ -1074,7 +1074,7 @@ function drawPassSkinDetails(index,t,stage){
 }
 function body(col,hat,ang,gt,fl,rarity=0,rouletteKnife=false,overlordStage=1){
  const skinIndex=SK.findIndex(v=>v[1]===col),passLook=PR_COSMETICS.PASS_SKIN_LOOKS&&PR_COSMETICS.PASS_SKIN_LOOKS[skinIndex-32],isOverlord=skinIndex===41,stage=Math.max(1,Math.min(4,overlordStage||1));
- const facingLeft=Math.cos(ang)<0;cx.scale(facingLeft?-1:1,1);cx.rotate(facingLeft?(ang>0?ang-Math.PI:ang+Math.PI):ang);cx.lineJoin='round';cx.lineCap='round';cx.strokeStyle='rgba(7,12,20,.88)';cx.lineWidth=1.8;
+ const facingLeft=Math.cos(ang)<0;cx.scale(facingLeft?-1:1,1);cx.rotate(facingLeft?ang-Math.PI:ang);cx.lineJoin='round';cx.lineCap='round';cx.strokeStyle='rgba(7,12,20,.88)';cx.lineWidth=1.8;
  const sk='#f1c9a0';
  cx.fillStyle='rgba(0,0,0,.22)';cx.beginPath();cx.ellipse(-2,3,17,11,0,0,7);cx.fill();
  // Backpack and boots give the tiny top-down fighters a readable silhouette.
@@ -1310,7 +1310,7 @@ a.fillStyle='#916b43';a.fillRect(l-18,t-18,w+36,18);a.fillRect(l-18,t+h,w+36,18)
 BOX_OB=[{x:l-18,y:t-18,w:18,h:h+36},{x:l+w,y:t-18,w:18,h:h+36},{x:l-18,y:t-18,w:w+36,h:18},{x:l-18,y:t+h,w:w+36,h:18}];}
 function startBoxRound(){const bx=G.box;bx.transitioning=false;bx.roundEndedAt=null;bx.roundWinner='';G.W=[];G.L=[];G.bl=[];G.fx=[];G.feed=[];G.dead=0;G.fin=0;G.buildMode=false;G.edit=null;G.preventFireUntil=G.T+.65;
 const localLeft=mpOnline?(mpPrivate?!!mpLobbyHost:(!mpOpponentId||mpClientId<mpOpponentId)):true;const userX=C+(localLeft?-475:475);const botX=C+(localLeft?475:-475);
-const skill=matchSkill();const u=mk('You',0,userX,C,SK[S.skin][1]);u.c=SK[S.skin][1];u.hat=S.hat;u.ang=localLeft?0:Math.PI;u.mh=u.hp=100;u.sh=100;u.shd=0;u.med=0;u.chug=0;u.sp=178;u.buildPiece='wall';u.dm=1;u.err=0;u.guns=[{t:5,a:GUNS[5].m,r:1},{t:2,a:GUNS[2].m,r:0}];u.cur=0;
+const skill=matchSkill();const u=mk('You',0,userX,C,SK[S.skin][1]);u.c=SK[S.skin][1];u.hat=0;u.ang=localLeft?0:Math.PI;u.mh=u.hp=100;u.sh=100;u.shd=0;u.med=0;u.chug=0;u.sp=178;u.buildPiece='wall';u.dm=1;u.err=0;u.guns=[{t:5,a:GUNS[5].m,r:1},{t:2,a:GUNS[2].m,r:0}];u.cur=0;
 const b=mk(bx.botName,1,botX,C,PC[2]);b.ang=localLeft?Math.PI:0;b.mh=b.hp=100;b.sh=100;b.shd=0;b.med=0;b.chug=0;b.sp=Math.max(132,Math.min(165,146+skill*2+(R()-.5)*12));b.dm=Math.max(.4,Math.min(.76,.58+skill*.035+(R()-.5)*.12));b.err=Math.max(.07,Math.min(.24,.11-skill*.018+(R()-.5)*.05));b.buildPiece='wall';b.guns=[{t:5,a:GUNS[5].m,r:1},{t:2,a:GUNS[2].m,r:0}];b.cur=0;b.bc=0;b.botStrafe=R()<.5?-1:1;b.boxAimOffset=0;b.boxAimTimer=.1;b.boxBuildAt=G.T+.65+R()*.55;
 G.P=[u,b];G.P.forEach(player=>{player.overlordKills=0;player.overlordStage=1});G.u=u;G.alive=2;G.buildMode=false;G.buildPiece='wall';$('bw').textContent='BUILD';$('bt').textContent='EDIT';}
 function aiBox(b,dt){const p=G.u;if(!p||!p.alive||!b.alive)return;b.bc-=dt;const dx=p.x-b.x,dy=p.y-b.y,d=Math.max(1,Math.hypot(dx,dy)),targetA=Math.atan2(dy,dx);
@@ -1383,7 +1383,7 @@ window.addEventListener('message',function(event){
 function play(mode=selectedMode){if(mode!=='box'&&mode!=='br'&&!selectedMode){$('modePicker').classList.remove('h');$('selectedModeName').textContent='SELECT A GAMEMODE';$('selectedModeDesc').textContent='Choose a mode below to get started.';return}const chosen=mode==='box'?'box':'br';selectedMode=chosen;selectMode(chosen);if(window.PixelProgress)window.PixelProgress.startMatch();cl();$('en').classList.add('h');$('mn').classList.add('h');const go=()=>{G={P:[],L:[],W:[],bl:[],fx:[],feed:[],B:[],eb:[],T:0,run:1,over:0,buildMode:false,buildPiece:'wall',edit:null,preventFireUntil:0,mode:chosen,box:chosen==='box'?{round:1,playerScore:0,botScore:0,totalKills:0,botName:makeBotName(new Set()),roundEndedAt:null,roundWinner:'',transitioning:false}:null,z:{x:C,y:C,r:IR+60,sx:C,sy:C,sr:IR+60,tx:C,ty:C,tr:720,ph:0,t:40,shr:0},tip:MOB?'Loot nearby · Use the touch buttons to build and heal':'Loot near your spawn. F = wall, H = medkit, J = shield',tt:5};
 if(chosen==='box'){startBoxRound();Z=Math.min(1,Math.min(innerWidth/1320,innerHeight/820));cam.x=G.u.x-innerWidth/2/Z;cam.y=G.u.y-innerHeight/2/Z;ms.x=innerWidth/2;ms.y=innerHeight/2;$('hud').classList.remove('h');$('mb').style.display=MOB?'grid':'none';syncMobileOrientation();gp(1);last=performance.now();requestAnimationFrame(loop);return}
 const usedBotNames=new Set();const botNames=Array.from({length:23},()=>makeBotName(usedBotNames));
-const sl=[...Array(24).keys()].sort(()=>R()-.5),u=mk('You',0,0,0,SK[S.skin][1]);u.hat=S.hat;u.mh=u.hp=100+10*S.up[0];u.sp=170*(1+.04*S.up[1]);u.dm=1+.06*S.up[2];G.P.push(u);G.u=u;
+const sl=[...Array(24).keys()].sort(()=>R()-.5),u=mk('You',0,0,0,SK[S.skin][1]);u.hat=0;u.mh=u.hp=100+10*S.up[0];u.sp=170*(1+.04*S.up[1]);u.dm=1+.06*S.up[2];G.P.push(u);G.u=u;
 const skill=matchSkill();for(let i=0;i<23;i++){const b=mk(botNames[i],1,0,0,PC[i%8]);/* Adaptive difficulty is gentle, and each bot gets a different profile per match. */const style=R();b.err=Math.max(.075,Math.min(.38,.16+R()*.2-skill*.022+(style<.25?.055:style>.78?-.035:0)));b.dm=Math.max(.34,Math.min(.76,.50+skill*.035+(R()-.5)*.13));b.sp=Math.max(125,Math.min(170,142+R()*16+skill*2+(R()-.5)*9));b.th=R()*.22;b.hat=R()<.5?0:1+(R()*5|0);b.botStyle=style<.25?'aggressive':style<.55?'looter':style<.8?'cautious':'balanced';G.P.push(b)}
 let onlineSpawnAngle=0;if(mpOnline&&mpClientId){for(let i=0;i<mpClientId.length;i++)onlineSpawnAngle=(onlineSpawnAngle*31+mpClientId.charCodeAt(i))>>>0;onlineSpawnAngle=onlineSpawnAngle/4294967296*Math.PI*2}G.P.forEach((p,i)=>{p.overlordKills=0;p.overlordStage=1;p.oa=mpOnline?(onlineSpawnAngle+i*6.2832/24):sl[i]*6.2832/24+(R()-.5)*.08;[p.x,p.y]=ring(p.oa);p.lx=p.x;p.ly=p.y;p.ang=p.oa+3.14});
 for(const p of POI){const count=p[4]>7?5:3;for(let i=0;i<count;i++){const [x,y]=lootNear(p[1],p[2],p[4]>7?205:140,175);mkLoot(x,y,0)}}for(let i=0;i<32;i++){const[x,y]=lootSpot(190);mkLoot(x,y,0)}
@@ -1395,6 +1395,7 @@ initPulseBosses();
 $('hud').classList.remove('h');$('mb').style.display=MOB?'grid':'none';syncMobileOrientation();gp(1);last=performance.now();requestAnimationFrame(loop)};
 go();window._f=0}
 function menu(){
+ document.getElementById('prEmoteToggle')?.remove();document.getElementById('prEmoteWheel')?.remove();
  $('en').classList.add('h');$('hud').classList.add('h');$('pl').classList.add('h');$('pz').classList.add('h');
  const ogLayer=$('ogModeLayer'),ogFrame=$('ogModeFrame');if(ogLayer)ogLayer.classList.add('h');if(ogFrame)ogFrame.src='about:blank';
  $('mb').style.display='none';$('mn').classList.remove('h');
