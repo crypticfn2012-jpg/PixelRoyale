@@ -1097,22 +1097,13 @@ function body(col,hat,ang,gt,fl,rarity=0,rouletteKnife=false,overlordStage=1){
  // Head and face point in the same direction as the weapon.
  cx.fillStyle=shade(sk,-.22);cx.beginPath();cx.arc(6,0,7.7,0,7);cx.fill();cx.stroke();
  cx.fillStyle=sk;cx.beginPath();cx.arc(6,0,6.5,0,7);cx.fill();
- const hair=isOverlord?["#39205f","#9c3cff","#d65cff","#f2f5ff"][stage-1]:(passLook?passLook.hair:"#4a3020"),eyes=isOverlord?["#a66aff","#f04bff","#54efff","#ffffff"][stage-1]:(passLook?passLook.eyes:"#20252b");
- if(passLook||isOverlord||!hat){cx.save();cx.fillStyle=hair;cx.strokeStyle=shade(hair,-.38);cx.lineWidth=1;const style=isOverlord?(stage>=4?"crown":stage>=3?"glitch":stage===2?"mohawk":"swept"):passLook?passLook.style:"classic";cx.beginPath();
- if(style==="twin"){cx.moveTo(-1,-4);cx.quadraticCurveTo(-7,-14,0,-12);cx.lineTo(5,-16);cx.lineTo(10,-5);cx.lineTo(5,-2);cx.closePath();cx.fill();cx.fillRect(-5,0,3,9);cx.fillRect(7,-1,3,8)}
- else if(style==="long"){cx.moveTo(-1,-5);cx.quadraticCurveTo(-6,-14,4,-13);cx.quadraticCurveTo(14,-13,13,-3);cx.lineTo(14,10);cx.lineTo(10,7);cx.lineTo(8,0);cx.lineTo(3,-3);cx.closePath();cx.fill()}
- else if(style==="swept"||style==="fringe"){cx.moveTo(-1,-4);cx.quadraticCurveTo(-3,-13,5,-12);cx.quadraticCurveTo(12,-12,14,-5);cx.lineTo(7,-3);cx.lineTo(4,1);cx.lineTo(2,-3);cx.closePath();cx.fill()}
- else if(style==="rough"){cx.moveTo(-1,-4);cx.lineTo(-6,-9);cx.lineTo(-3,-13);cx.lineTo(1,-9);cx.lineTo(4,-15);cx.lineTo(7,-9);cx.lineTo(12,-11);cx.lineTo(12,-3);cx.lineTo(3,-2);cx.closePath();cx.fill();for(let q=0;q<3;q++){cx.beginPath();cx.arc(-3+q*5,-8-(q%2)*3,2.8,0,Math.PI*2);cx.fill()}}
- else if(style==="mohawk"){cx.fillRect(2,-16,5,13);cx.fillRect(4,-19,2,4);cx.fillRect(0,-5,10,3)}
- else if(style==="crest"){cx.moveTo(-1,-4);cx.lineTo(-5,-11);cx.lineTo(0,-9);cx.lineTo(4,-17);cx.lineTo(7,-9);cx.lineTo(12,-12);cx.lineTo(13,-3);cx.closePath();cx.fill();cx.fillStyle="#fff2c2";cx.fillRect(3,-13,2,4)}
- else if(style==="glitch"){cx.fillRect(-2,-12,5,4);cx.fillRect(5,-16,5,5);cx.fillRect(10,-9,4,4);cx.fillRect(0,-6,9,3);cx.fillStyle="#fff";cx.fillRect(7,-14,2,2)}
- else if(style==="crown"){cx.moveTo(-2,-3);cx.lineTo(-5,-13);cx.lineTo(0,-9);cx.lineTo(5,-18);cx.lineTo(8,-9);cx.lineTo(13,-13);cx.lineTo(12,-3);cx.closePath();cx.fill();cx.fillStyle="#f7e6ff";cx.fillRect(3,-13,3,2)}
- else{cx.moveTo(-1,-5);cx.lineTo(-5,-12);cx.lineTo(1,-9);cx.lineTo(5,-16);cx.lineTo(7,-8);cx.lineTo(12,-12);cx.lineTo(12,-3);cx.lineTo(2,-4);cx.closePath();cx.fill()}
- cx.stroke();if(isOverlord&&stage>=3){cx.strokeStyle=stage>=4?"#f5ffff":"#54efff";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(-3,-7);cx.lineTo(-8,-13);cx.moveTo(9,-7);cx.lineTo(15,-12);cx.stroke()}cx.restore()}
- cx.save();cx.fillStyle=eyes;cx.shadowColor=eyes;cx.shadowBlur=isOverlord&&stage>=2?(stage>=4?10:5):0;cx.fillRect(9.1,-3.1,2.4,2.3);cx.fillRect(9.1,.8,2.4,2.3);cx.restore();
+ // Original PixelRoyale hair: a small arc painted directly on the face.
+ if(!hat){cx.fillStyle=passLook?passLook.hair:"#4a3020";cx.beginPath();cx.arc(6,0,6.5,1.7,4.6);cx.fill()}
+ // Keep the original simple face eyes; pass skins may tint them without adding protruding hair.
+ cx.fillStyle=passLook?passLook.eyes:"#20252b";cx.fillRect(9.1,-2.6,2.1,1.9);cx.fillRect(9.1,.8,2.1,1.9);
  cx.fillStyle='rgba(255,255,255,.65)';cx.fillRect(7,-3,1.5,1.4);
- if(isOverlord&&stage>=2){cx.save();cx.strokeStyle=eyes;cx.globalAlpha=.75;cx.beginPath();cx.arc(6,0,8+Math.sin(clock*5)*.7,1.2,2.2);cx.stroke();cx.restore()}
- /* Player headwear disabled: clear the old pass hat glitch from every skin. */
+ /* Player headwear intentionally disabled to prevent the old pass hat glitch. */
+
 }
 function pchar(c2,col,hat,ang,sc,gt,stage=1){const o=cx;cx=c2;cx.save();cx.translate(c2.canvas.width/2-4*sc,c2.canvas.height/2);cx.scale(sc,sc);body(col,hat,ang,gt,0,0,false,stage);cx.restore();cx=o}
 function lootD(l,t,u){const x=l.x,y=l.y+Math.sin(t*3+l.x)*2,col=l.k==='g'?(l.bossDrop?GUNS[l.t].c:(TIERS[l.r||0]||TIERS[0]).c):ITEM_BY_KEY[l.k]?ITEM_BY_KEY[l.k].color:l.k==='shard'?(SHARD_CONFIG.find(q=>q.id===l.shardType)||SHARD_CONFIG[0]).color:'#4dc9ff';cx.fillStyle='rgba(0,0,0,.28)';cx.beginPath();cx.ellipse(x,l.y+12,12,5,0,0,7);cx.fill();
