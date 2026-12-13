@@ -1074,7 +1074,7 @@ function drawPassSkinDetails(index,t,stage){
 }
 function body(col,hat,ang,gt,fl,rarity=0,rouletteKnife=false,overlordStage=1){
  const skinIndex=SK.findIndex(v=>v[1]===col),passLook=PR_COSMETICS.PASS_SKIN_LOOKS&&PR_COSMETICS.PASS_SKIN_LOOKS[skinIndex-32],isOverlord=skinIndex===41,stage=Math.max(1,Math.min(4,overlordStage||1));
- const facingLeft=Math.cos(ang)<0;cx.scale(facingLeft?-1:1,1);cx.rotate(facingLeft?ang-Math.PI:ang);cx.lineJoin='round';cx.lineCap='round';cx.strokeStyle='rgba(7,12,20,.88)';cx.lineWidth=1.8;
+ const facingLeft=Math.cos(ang)<0;cx.scale(facingLeft?-1:1,1);cx.rotate(facingLeft?(ang>0?ang-Math.PI:ang+Math.PI):ang);cx.lineJoin='round';cx.lineCap='round';cx.strokeStyle='rgba(7,12,20,.88)';cx.lineWidth=1.8;
  const sk='#f1c9a0';
  cx.fillStyle='rgba(0,0,0,.22)';cx.beginPath();cx.ellipse(-2,3,17,11,0,0,7);cx.fill();
  // Backpack and boots give the tiny top-down fighters a readable silhouette.
