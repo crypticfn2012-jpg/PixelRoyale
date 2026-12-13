@@ -132,7 +132,8 @@ const PASS_REWARDS=Array.from({length:100},(_,i)=>{
  let item;
  if(offset===10)item={kind:"skin",index:32+section,exclusive:true,premium:true};
  else if(offset===3||offset===7){const special=PASS_SPECIAL[section*2+(offset===3?0:1)];item={...special,exclusive:true,premium:true};}
- else if(offset===1)item={kind:"hat",index:HT.length-20+section,premium:false};\n else if(offset===6)item={kind:"hat",index:HT.length-10+section,premium:false};
+ else if(offset===1)item={kind:"hat",index:HT.length-20+section,premium:false};
+ else if(offset===6)item={kind:"hat",index:HT.length-10+section,premium:false};
  else if(offset===4)item={kind:"build",index:10+section,premium:false};
  else item={kind:"coins",amount:(offset===2?90:offset===5?130:offset===8?180:240)+section*45,premium:false};
  return Object.freeze({tier:level,section:section+1,...item});
