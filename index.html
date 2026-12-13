@@ -1074,7 +1074,14 @@ function drawPassSkinDetails(index,t,stage){
 }
 function body(col,hat,ang,gt,fl,rarity=0,rouletteKnife=false,overlordStage=1){
  const skinIndex=SK.findIndex(v=>v[1]===col),passLook=PR_COSMETICS.PASS_SKIN_LOOKS&&PR_COSMETICS.PASS_SKIN_LOOKS[skinIndex-32],isOverlord=skinIndex===41,stage=Math.max(1,Math.min(4,overlordStage||1));
- cx.rotate(Number.isFinite(ang)?ang:0);cx.lineJoin='round';cx.lineCap='round';cx.strokeStyle='rgba(7,12,20,.88)';cx.lineWidth=1.8;
+ // Keep the character upright in all four directions. Left is mirrored (not rotated 180°),
+ // while up/down use quarter-turns; snap to the nearest cardinal direction.
+ const facing=((Number.isFinite(ang)?ang:0)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+ const direction=Math.round(facing/(Math.PI/2))%4;
+ if(direction===1)cx.rotate(Math.PI/2);       // down
+ else if(direction===2)cx.scale(-1,1);        // left: mirror to avoid upside-down sprite
+ else if(direction===3)cx.rotate(-Math.PI/2); // up
+ cx.lineJoin='round';cx.lineCap='round';cx.strokeStyle='rgba(7,12,20,.88)';cx.lineWidth=1.8;
  const sk='#f1c9a0';
  cx.fillStyle='rgba(0,0,0,.22)';cx.beginPath();cx.ellipse(-2,3,17,11,0,0,7);cx.fill();
  // Backpack and boots give the tiny top-down fighters a readable silhouette.
