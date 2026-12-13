@@ -1794,7 +1794,7 @@ function lockerEquip(category,i){const c=CO[category];if(!c||!(S[c[2]]&&S[c[2]][
 function drawPassRewardPreview(){
  if(!window.PixelProgress)return;
  const pass=window.PixelProgress,selectedLabel=document.querySelector('.pp-reward-info>small'),m=selectedLabel&&selectedLabel.textContent.match(/TIER (\d+)/),selected=m?Number(m[1]):1;
- const section=pass.getSection(),hero=document.getElementById('ppHeroCanvas'),premium=pass.getTierReward(selected,"premium"),free=pass.getTierReward(selected,"free"),heroReward=premium.kind!=="none"?premium:free;
+ const section=pass.getSection(),hero=document.getElementById('ppHeroCanvas'),heroReward=pass.getTierReward(selected,"free").kind!=="none"?pass.getTierReward(selected,"free"):pass.getTierReward(selected,"premium");
  const draw=(canvas,r,scale)=>{if(!canvas||!r)return;const ctx=canvas.getContext('2d');if(!ctx)return;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
  if(r.kind==='skin'&&SK[r.index])pchar(ctx,SK[r.index][1],0,0,scale,0,r.index===41?4:1);
  else if(r.kind==='hat'){pchar(ctx,SK[32][1],r.index,0,Math.max(scale,3.2),0);ctx.fillStyle='#effbff';ctx.font='900 9px Arial';ctx.fillText(HT[r.index]&&HT[r.index][0]||'HEADWEAR',canvas.width/2,canvas.height-7)}
@@ -1808,9 +1808,8 @@ function drawPassRewardPreview(){
  ctx.restore()};
  if(hero&&heroReward){const saved={skin:S.skin,hat:S.hat,trail:S.tr,build:S.wl};try{draw(hero,heroReward,heroReward.kind==='skin'?6.3:heroReward.kind==='hat'?4.6:4.2)}finally{S.skin=saved.skin;S.hat=saved.hat;S.tr=saved.trail;S.wl=saved.build}}
  for(let n=(section*10)+1;n<=section*10+10;n++){
-  const free=pass.getTierReward(n,"free"),premium=pass.getTierReward(n,"premium");
-  draw(document.getElementById('ppRewardCanvasF'+n),free,free.kind==='skin'?1.35:1.05);
-  draw(document.getElementById('ppRewardCanvasP'+n),premium,premium.kind==='skin'?1.35:1.05);
+  const r=pass.getTierReward(n,"premium").kind!=="none"?pass.getTierReward(n,"premium"):pass.getTierReward(n,"free");
+  draw(document.getElementById('ppRewardCanvas'+n),r,r.kind==='skin'?1.35:1.05);
  }
 }
 function pn(t){if((t==='pass'||t==='challenges')&&window.PixelProgress){window.PixelProgress.render(t);return}const h=$('pc');h.classList.remove('pixelpass-panel');let s='';
