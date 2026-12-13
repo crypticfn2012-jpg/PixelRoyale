@@ -215,3 +215,5 @@
 .pp-next-skin{overflow-wrap:anywhere}
 .pp-track-toggle{display:none!important}
 @media(max-width:760px){.pp-reward-card{flex-basis:176px}.pp-tier-reward{grid-template-columns:34px minmax(0,1fr) auto;gap:4px;padding:4px}.pp-tier-reward canvas{width:34px;height:30px}.pp-tier-reward-copy strong{font-size:7px}.pp-tier-reward-claim{font-size:6px;padding:4px}}
+
+.pp-reward-track{display:flex;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:3px 3px 8px}.pp-reward-card{flex:0 0 clamp(168px,18vw,205px);scroll-snap-align:start}
