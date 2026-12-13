@@ -191,3 +191,27 @@
  .pp-reward-card{min-height:126px}
 }
 @media(max-width:420px){.pp-next-skin{display:none}.pp-reward-card{min-height:118px}}
+
+/* Unified free + premium rewards shown together on every Pixel Pass tier */
+.pp-tier-reward-stack{display:grid;gap:5px;margin-top:5px}
+.pp-tier-reward{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:6px;padding:5px;border:1px solid #2c4964;border-radius:6px;background:#0c1a2b;min-width:0}
+.pp-tier-reward canvas{width:42px;height:34px;object-fit:contain;background:#142940;border-radius:4px}
+.pp-tier-reward-copy{display:grid;gap:2px;min-width:0}
+.pp-tier-reward-copy small{font-size:7px;letter-spacing:.12em;color:#7ce7f4;font-weight:1000}
+.pp-tier-reward-copy strong{font-size:8px;line-height:1.2;overflow-wrap:anywhere;color:#edf5ff}
+.pp-tier-reward-copy em{font-size:7px;font-style:normal;color:#92a9c4}
+.pp-tier-reward-claim{padding:5px 6px;border:1px solid #4d8296;border-radius:4px;background:#14364a;color:#8ff4f5;font-size:7px;font-weight:1000;cursor:pointer}
+.pp-tier-reward-claim:disabled{opacity:.58;cursor:default;background:#111d2a;color:#8494a8;border-color:#34465b}
+.pp-tier-reward.premium{border-color:#7155a0;background:#17142d}
+.pp-tier-reward.premium .pp-tier-reward-copy small{color:#d0a0ff}
+.pp-tier-reward.premium .pp-tier-reward-claim{border-color:#8d6bc0;background:#2a2043;color:#e5c9ff}
+.pp-tier-reward.is-premium-locked{opacity:.75}
+.pp-tier-progress{display:block;margin-top:4px;text-align:center;color:#829bb2;font-size:7px;font-weight:900;letter-spacing:.06em}
+.pp-reward-card{flex:0 0 184px}
+.pp-reward-card .pp-reward-select{width:100%;text-align:center;background:transparent;border:0;color:inherit;cursor:pointer;padding:3px}
+.pp-reward-card .pp-reward-tier{font-size:10px}
+.pp-main-claim.pp-premium-claim{border-color:#a27bd2;background:#291d43;color:#e8d4ff;margin-top:6px}
+.pp-main-claim.pp-free-claim{margin-top:6px}
+.pp-next-skin{overflow-wrap:anywhere}
+.pp-track-toggle{display:none!important}
+@media(max-width:760px){.pp-reward-card{flex-basis:176px}.pp-tier-reward{grid-template-columns:34px minmax(0,1fr) auto;gap:4px;padding:4px}.pp-tier-reward canvas{width:34px;height:30px}.pp-tier-reward-copy strong{font-size:7px}.pp-tier-reward-claim{font-size:6px;padding:4px}}
