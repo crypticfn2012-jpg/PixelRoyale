@@ -1807,8 +1807,11 @@ function drawPassRewardPreview(){
  else{ctx.fillStyle='#eaf7ff';ctx.font='900 12px Arial';ctx.fillText('REWARD',canvas.width/2,canvas.height/2)}
  ctx.restore()};
  if(hero&&heroReward&&heroReward.kind==='skin'&&SK[heroReward.index])draw(hero,heroReward,6.3);
- const selectedReward=pass.getTierReward(selected,track);draw(document.getElementById('ppSelectedCanvas'),selectedReward,4);
- for(let n=(section*10)+1;n<=section*10+10;n++){const r=pass.getTierReward(n,track);draw(document.getElementById('ppRewardCanvas'+n),r,r.kind==='skin'?1.75:1.35)}
+ for(let n=(section*10)+1;n<=section*10+10;n++){
+  const free=pass.getTierReward(n,"free"),premium=pass.getTierReward(n,"premium");
+  draw(document.getElementById('ppRewardCanvasF'+n),free,free.kind==='skin'?1.35:1.05);
+  draw(document.getElementById('ppRewardCanvasP'+n),premium,premium.kind==='skin'?1.35:1.05);
+ }
 }
 function pn(t){if((t==='pass'||t==='challenges')&&window.PixelProgress){window.PixelProgress.render(t);return}const h=$('pc');h.classList.remove('pixelpass-panel');let s='';
 if(t=='settings')s=settingsMarkup();
