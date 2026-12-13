@@ -383,3 +383,11 @@
 #pc.pixelpass-panel .pp-reward-select canvas,#pc.pixelpass-panel #ppHeroCanvas{display:block!important;visibility:visible!important;opacity:1!important}
 #pc.pixelpass-panel .pp-reward-info h3{overflow-wrap:anywhere!important;max-width:100%!important}
 #pc.pixelpass-panel .pp-reward-track{min-width:0!important}
+
+
+/* Pixel Pass text visibility hardening: keep reward names readable on every browser. */
+#pc.pixelpass-panel .pp-reward-info h3{display:block!important;visibility:visible!important;opacity:1!important;color:#f5f8ff!important}
+#pc.pixelpass-panel .pp-card-name{display:block!important;visibility:visible!important;opacity:1!important;color:#f5f8ff!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;-webkit-box-orient:initial!important}
+#pc.pixelpass-panel .pp-card-state,#pc.pixelpass-panel .pp-reward-tier{display:block!important;visibility:visible!important;opacity:1!important;color:#d6e4f5!important}
+#pc.pixelpass-panel .pp-reward-select canvas,#pc.pixelpass-panel #ppHeroCanvas{display:block!important;visibility:visible!important;opacity:1!important}
+#prEmoteToggle,#prEmoteWheel,[id*="emote-toggle" i],[id*="emote-wheel" i]{display:none!important;visibility:hidden!important;pointer-events:none!important}
