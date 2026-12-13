@@ -57,12 +57,9 @@
 @media(max-width:420px){.pp-rework-head{align-items:flex-start}.pp-head-level{padding:7px}.pp-head-level strong{font-size:14px}.pp-hero-strip{padding:10px}.pp-hero-figure{width:68px;height:78px;flex-basis:68px}.pp-section-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.pp-tier-track{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.pp-node{padding:6px}.pp-node-art{width:36px;height:36px}.pp-node strong{font-size:8px}.pp-selected-preview{grid-template-columns:88px minmax(0,1fr);gap:8px;padding:8px}.pp-preview-copy h3{font-size:14px}.pp-preview-copy p{font-size:9px}}
 
 .locker-profile-loadout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 14px}.locker-profile-loadout label{display:grid;gap:5px;color:#8fa8bf;font-size:9px;text-transform:uppercase;letter-spacing:.08em}.locker-profile-loadout select{min-width:0;width:100%;padding:8px;background:#101e30;border:1px solid #35516a;border-radius:6px;color:#eef7ff;font-size:11px}
-#prEmoteToggle{position:fixed;z-index:72;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));display:none;padding:9px 12px;border:1px solid #56d8e8;border-radius:7px;background:#0b1a2bef;color:#bffaff;font:900 10px "Segoe UI",Arial,sans-serif;letter-spacing:.08em;box-shadow:0 4px 18px #0008}
-.pr-emote-wheel{position:fixed;z-index:90;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(3,minmax(90px,130px));gap:8px;width:min(440px,92vw);max-height:80dvh;overflow:auto;padding:14px;border:1px solid #4ccfe0;border-radius:12px;background:#081421f5;box-shadow:0 18px 60px #000c}
-.pr-emote-wheel-head{grid-column:1/-1;color:#a8f3fa;font-size:12px;font-weight:1000;letter-spacing:.12em}.pr-emote-wheel-head small{display:block;margin-top:4px;color:#7d9fb4;font-size:9px;font-weight:500;letter-spacing:0}
-.pr-emote-wheel button{min-height:62px;padding:8px;border:1px solid #29475c;border-radius:7px;background:#102438;color:#eaf8ff;cursor:pointer}.pr-emote-wheel button span{display:block;font-size:12px;font-weight:1000}.pr-emote-wheel button small{display:block;margin-top:4px;color:#89a9be;font-size:9px}.pr-emote-wheel .pr-emote-close{grid-column:1/-1;min-height:34px;color:#9fb3c5}
+
 #ppSelectedCanvas{display:block;width:100%;height:100%;object-fit:contain}
-@media(max-width:600px){.locker-profile-loadout{grid-template-columns:1fr}.pr-emote-wheel{grid-template-columns:repeat(2,minmax(0,1fr));width:min(340px,94vw);gap:6px;padding:10px}.pr-emote-wheel button{min-height:54px}#prEmoteToggle{right:8px;bottom:calc(10px + env(safe-area-inset-bottom));font-size:9px}}
+@media(max-width:600px){.locker-profile-loadout{grid-template-columns:1fr}.pr-emote-wheel{grid-template-columns:repeat(2,minmax(0,1fr));width:min(340px,94vw);gap:6px;padding:10px}.pr-emote-wheel button{min-height:54px}}
 
 .pp-hero-figure:before,.pp-hero-figure:after,.pp-preview-art:before,.pp-preview-art:after{display:none}
 .pp-hero-figure canvas{display:block;width:100%;height:100%;object-fit:contain}
@@ -375,3 +372,14 @@
  .pp-card-state{font-size:5px!important}
  .pp-section-switch{margin-top:2px!important}
 }
+
+/* Pixel Pass visibility hotfix. */
+#pc.pixelpass-panel .pp-showcase{color:#f5f8ff!important}
+#pc.pixelpass-panel .pp-left-rail,#pc.pixelpass-panel .pp-character-stage,#pc.pixelpass-panel .pp-reward-info,#pc.pixelpass-panel .pp-bottom-track{visibility:visible!important;opacity:1!important;min-width:0!important}
+#pc.pixelpass-panel .pp-reward-info{overflow:visible!important;align-self:center!important}
+#pc.pixelpass-panel .pp-reward-info h3,#pc.pixelpass-panel .pp-reward-info>small,#pc.pixelpass-panel .pp-reward-info>p,#pc.pixelpass-panel .pp-reward-status{display:block!important;visibility:visible!important;color:#f5f8ff!important;opacity:1!important}
+#pc.pixelpass-panel .pp-reward-card,#pc.pixelpass-panel .pp-reward-select{visibility:visible!important;opacity:1!important;min-width:0!important}
+#pc.pixelpass-panel .pp-card-name,#pc.pixelpass-panel .pp-card-state,#pc.pixelpass-panel .pp-reward-tier{display:-webkit-box!important;visibility:visible!important;color:#f5f8ff!important;opacity:1!important}
+#pc.pixelpass-panel .pp-reward-select canvas,#pc.pixelpass-panel #ppHeroCanvas{display:block!important;visibility:visible!important;opacity:1!important}
+#pc.pixelpass-panel .pp-reward-info h3{overflow-wrap:anywhere!important;max-width:100%!important}
+#pc.pixelpass-panel .pp-reward-track{min-width:0!important}
