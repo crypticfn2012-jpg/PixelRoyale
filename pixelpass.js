@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 const LEVELS=100,PREMIUM_PRICE=8000,tierXP=n=>250+(n-1)*18;
-const {TITLES,BANNERS,EMOTES}=window.PR_COSMETICS;
+const {SK,HT,TR,WL,TITLES,BANNERS,EMOTES}=window.PR_COSMETICS;
 const DAILY=[
 {type:"elims",title:"First Contact",desc:"Eliminate 2 opponents",goal:2,xp:150,coins:120},
 {type:"elims",title:"Clear the Area",desc:"Get 4 eliminations",goal:4,xp:230,coins:180},
@@ -202,6 +202,6 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-pp-action]
 document.addEventListener("change",e=>{const el=e.target.closest("[data-pp-equip]");if(el)equip(el.dataset.ppEquip,el.value)});
 setInterval(()=>{const b=document.querySelector('[data-pp-action="watch-ad"]');if(!b)return;const p=state(),wait=Math.max(0,p.adBonusReadyAt-Date.now());b.disabled=adBusy||wait>0;b.textContent=adBusy?"WAITING FOR AD":wait>0?"AVAILABLE IN "+cooldownLabel(wait):"WATCH AD · +1 XP BOOST"},1000);
 window.addEventListener("keydown",e=>{if(e.code==="Escape"&&document.getElementById("prEmoteWheel")){closeEmoteWheel();return}if(e.code!=="KeyB"||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable))return;triggerEmote()});
-window.PixelProgress={init:init,state:state,accountInfo:()=>accountInfo(state().xp),passInfo:()=>passInfo(state().passXP),awardXP:awardXP,startMatch:startMatch,finishMatch:finishMatch,onEvent:onEvent,onBuild:onBuild,onUpdate:onUpdate,onRewardedAdComplete:onRewardedAdComplete,render:render,setTrack:setTrack,claim:claim,unlockPremiumCoins:unlockPremiumCoins,watchPremiumAd:watchPremiumAd,claimChallenge:claimChallenge,equip:equip,refreshMenu:refreshMenu,updateChallengeUI:updateChallengeUI,notify:notify,getBannerColor:bannerColor,getEquippedTitle:()=>state().equippedTitle,getEquippedBanner:()=>state().equippedBanner,getSection:()=>activeSection,passSections:PASS_SECTIONS,getTierReward:(level,track)=>reward(level,track),getActiveTrack:()=>activeTrack,getOverlordStage:k=>Math.min(4,1+(k>=2?1:0)+(k>=5?1:0)+(k>=9?1:0)),playEmote:playEmote,openEmoteWheel:triggerEmote};
+window.PixelProgress={init:init,state:state,accountInfo:()=>accountInfo(state().xp),passInfo:()=>passInfo(state().passXP),awardXP:awardXP,startMatch:startMatch,finishMatch:finishMatch,onEvent:onEvent,onBuild:onBuild,onUpdate:onUpdate,onRewardedAdComplete:onRewardedAdComplete,render:render,setTrack:setTrack,claim:claim,unlockPremiumCoins:unlockPremiumCoins,watchPremiumAd:watchPremiumAd,claimChallenge:claimChallenge,equip:equip,refreshMenu:refreshMenu,updateChallengeUI:updateChallengeUI,notify:notify,getBannerColor:bannerColor,getEquippedTitle:()=>state().equippedTitle,getEquippedBanner:()=>state().equippedBanner,getSection:()=>activeSection,getSelectedTier:()=>selectedTier,passSections:PASS_SECTIONS,getTierReward:(level,track)=>reward(level,track),getActiveTrack:()=>activeTrack,getOverlordStage:k=>Math.min(4,1+(k>=2?1:0)+(k>=5?1:0)+(k>=9?1:0)),playEmote:playEmote,openEmoteWheel:triggerEmote};
 init();
 })();
