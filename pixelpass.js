@@ -114,40 +114,32 @@ const PASS_SECTIONS=[
 {name:"Final Frontier",sub:"The last expedition begins.",accent:"#80a9e8"},
 {name:"Ultimate Evolution",sub:"Become something greater.",accent:"#a86cff"}
 ];
+// One immutable catalogue entry per tier. Premium rewards remain visible but locked until Premium is owned.
 const PASS_SPECIAL=[
-{offset:3,kind:"title",index:12},{offset:7,kind:"banner",index:13},
-{offset:3,kind:"banner",index:14},{offset:7,kind:"emote",index:13},
-{offset:3,kind:"emote",index:14},{offset:7,kind:"title",index:13},
-{offset:3,kind:"title",index:14},{offset:7,kind:"banner",index:15},
-{offset:3,kind:"banner",index:16},{offset:7,kind:"emote",index:15},
-{offset:3,kind:"emote",index:16},{offset:7,kind:"title",index:15},
-{offset:3,kind:"title",index:16},{offset:7,kind:"banner",index:17},
-{offset:3,kind:"banner",index:18},{offset:7,kind:"emote",index:17},
-{offset:3,kind:"emote",index:18},{offset:7,kind:"title",index:17},
-{offset:3,kind:"title",index:18},{offset:7,kind:"banner",index:19}
+ {kind:"title",index:12},{kind:"banner",index:13},
+ {kind:"banner",index:14},{kind:"emote",index:13},
+ {kind:"emote",index:14},{kind:"title",index:13},
+ {kind:"title",index:14},{kind:"banner",index:15},
+ {kind:"banner",index:16},{kind:"emote",index:15},
+ {kind:"emote",index:16},{kind:"title",index:15},
+ {kind:"title",index:16},{kind:"banner",index:17},
+ {kind:"banner",index:18},{kind:"emote",index:17},
+ {kind:"emote",index:18},{kind:"title",index:17},
+ {kind:"title",index:18},{kind:"banner",index:19}
 ];
-function passReward(level){
- const section=Math.floor((level-1)/10),offset=(level-1)%10+1;
- if(offset===10)return{kind:"skin",index:32+section,exclusive:true};
- const special=PASS_SPECIAL[section*2+(offset===3?0:1)];
- if(offset===3||offset===7)return{kind:special.kind,index:special.index,exclusive:true};
- if(offset===1||offset===6)return{kind:"hat",index:26+section*2+(offset===6?1:0),exclusive:true};
- if(offset===4)return{kind:"build",index:18+section,exclusive:true};
- return{kind:"coins",amount:(offset===2?90:offset===5?130:offset===8?180:240)+section*45};
-}
-function premiumTier(level) {
- const offset = (level - 1) % 10 + 1;
- return offset === 1 || offset === 3 || offset === 4 || offset === 10;
-}
-function reward(level, track) {
- const base = passReward(level), section = Math.floor((level - 1) / 10);
- if (premiumTier(level)) {
-  if (track === "premium") return base;
-  return {kind:"coins", amount:180 + section * 45, bonusForPremium:true};
- }
- if (track === "premium") return {kind:"none", name:"Standard reward tier"};
- return base;
-}
+const PASS_REWARDS=Array.from({length:100},(_,i)=>{
+ const level=i+1,section=Math.floor(i/10),offset=i%10+1;
+ let item;
+ if(offset===10)item={kind:"skin",index:32+section,exclusive:true,premium:true};
+ else if(offset===3||offset===7){const special=PASS_SPECIAL[section*2+(offset===3?0:1)];item={...special,exclusive:true,premium:true};}
+ else if(offset===1||offset===6)item={kind:"hat",index:18+section,premium:false};
+ else if(offset===4)item={kind:"build",index:10+section,premium:false};
+ else item={kind:"coins",amount:(offset===2?90:offset===5?130:offset===8?180:240)+section*45,premium:false};
+ return Object.freeze({tier:level,section:section+1,...item});
+});
+function passReward(level){return PASS_REWARDS[Math.max(0,Math.min(99,Number(level)-1))]}
+function premiumTier(level){return !!passReward(level).premium}
+function reward(level,track){const item=passReward(level);return track==="premium"&&!item.premium?{kind:"none",name:"No Premium reward"}:track==="free"&&item.premium?{kind:"none",name:"Premium reward"}:{...item}}
 function rewardName(r){if(r.kind==="none")return"Standard reward tier";if(r.kind==="coins")return r.amount+" Coins";if(r.kind==="boost")return"XP Boost · +50% match XP";if(r.kind==="skin")return"Skin · "+((SK[r.index]&&SK[r.index][0])||"Special Skin");if(r.kind==="hat")return"Headwear · "+((HT[r.index]&&HT[r.index][0])||"Special Headwear");if(r.kind==="trail")return"Trail · "+((TR[r.index]&&TR[r.index][0])||"Special Trail");if(r.kind==="build")return"Build style · "+((WL[r.index]&&WL[r.index][0])||"Special Build");if(r.kind==="title")return"Title · "+(TITLES[r.index]||"Royal Title");if(r.kind==="banner")return"Profile banner · "+((BANNERS[r.index]&&BANNERS[r.index].name)||"Special Banner");if(r.kind==="emote")return"Quick emote · "+((EMOTES[r.index]&&EMOTES[r.index].name)||"Special Emote");return"PixelPass reward"}
 function applyReward(r,level){const p=state();if(r.kind==="none")return"No Premium reward on this tier";if(r.kind==="coins"){S.coins+=r.amount;return r.amount+" coins added"}if(r.kind==="boost"){p.xpBoosts+=r.amount||1;return"XP Boost added to your inventory"}
 if(r.kind==="skin"){if(S.own[r.index]){const n=100+level*3;S.coins+=n;return"Already owned — converted to "+n+" coins"}S.own[r.index]=1;return(SK[r.index]&&SK[r.index][0]||"Skin")+" unlocked"}
@@ -172,33 +164,25 @@ function selector(kind,owned,current,label){const opts=owned.map(id=>{let name=i
 function icon(r){return{coins:"◉",boost:"XP",skin:"●",hat:"♛",trail:"〰",title:"T",banner:"▰",emote:"☺"}[r.kind]||"★"}
 function renderPass(){
  const p=state(),a=accountInfo(p.xp),pass=passInfo(p.passXP);
- activeTrack="free";
- activeSection=Math.max(0,Math.min(9,activeSection));const first=activeSection*10+1,section=PASS_SECTIONS[activeSection];
+ activeTrack="free";activeSection=Math.max(0,Math.min(9,activeSection));
+ const first=activeSection*10+1,section=PASS_SECTIONS[activeSection];
  if(selectedTier<first||selectedTier>first+9)selectedTier=Math.max(first,Math.min(first+9,pass.unlocked+1));
- const freeReward=reward(selectedTier,"free"),premiumReward=reward(selectedTier,"premium");
- const freeClaimed=p.freeClaims.includes(selectedTier),premiumClaimed=p.premiumClaims.includes(selectedTier),unlocked=pass.unlocked>=selectedTier;
- const selected=premiumReward.kind!=="none"?premiumReward:freeReward;
- const nextSkin=(activeSection+1)*10,skinReward=reward(nextSkin,"premium");
+ const selected=passReward(selectedTier),claimed=(selected.premium?p.premiumClaims:p.freeClaims).includes(selectedTier),unlocked=pass.unlocked>=selectedTier;
+ const canClaim=unlocked&&!claimed&&(!selected.premium||p.premium);
+ const nextSkin=(activeSection+1)*10,skinReward=passReward(nextSkin);
  const previewDesc=selected.kind==="skin"?(selected.index===41?"THE OVERLORD · Evolves through four stages as you eliminate opponents.":"Exclusive Pixel Pass character with a unique outfit and animated details."):selected.kind==="coins"?"Currency added to your account when claimed.":selected.kind==="build"?"A new material style for your builds.":selected.kind==="hat"?"Exclusive headwear. Equip it from your locker after claiming.":selected.kind==="title"?"A profile title shown beside your player identity.":selected.kind==="banner"?"An exclusive profile banner for your account.":"An emote you can use in matches.";
- const premiumAction=p.premium?'<div class="pp-premium-state">PREMIUM UNLOCKED · ALL PREMIUM REWARDS AVAILABLE</div>':'<button class="pp-premium-cta" data-pp-action="premium-coins">GET PREMIUM · '+PREMIUM_PRICE.toLocaleString()+' COINS</button><button class="pp-ad-link" data-pp-action="watch-ad" '+(adBusy||Date.now()<p.adBonusReadyAt?'disabled':'')+'>EARN PREMIUM WITH ADS · '+p.premiumAds+'/20</button>';
- const rewardLine=(level,r,track,claimed,cls)=>{
-  if(r.kind==="none")return "";
-  const owned=p.premium;
-  const canClaim=unlocked&&!claimed&&(track!=="premium"||owned);
-  const label=track==="premium"?"PREMIUM":"FREE";
-  const stateLabel=claimed?"CLAIMED":!unlocked?"TIER "+level+" LOCKED":track==="premium"&&!owned?"PREMIUM LOCKED":"READY";
-  return '<div class="pp-tier-reward '+cls+'"><canvas id="ppRewardCanvas'+(track==="premium"?"P":"F")+level+'" width="48" height="36"></canvas><div class="pp-tier-reward-copy"><small>'+label+'</small><strong>'+esc(rewardName(r))+'</strong><em>'+stateLabel+'</em></div><button class="pp-tier-reward-claim" data-pp-action="claim" data-track="'+track+'" data-level="'+level+'" '+(canClaim?'':'disabled')+'>'+(claimed?'✓':track==="premium"&&!owned?'🔒':!unlocked?'🔒':'CLAIM')+'</button></div>';
- };
+ const premiumAction=p.premium?'<div class="pp-premium-state">PREMIUM UNLOCKED</div>':'<button class="pp-premium-cta" data-pp-action="premium-coins">GET PREMIUM · '+PREMIUM_PRICE.toLocaleString()+' COINS</button><button class="pp-ad-link" data-pp-action="watch-ad" '+(adBusy||Date.now()<p.adBonusReadyAt?'disabled':'')+'>EARN PREMIUM WITH ADS · '+p.premiumAds+'/20</button>';
  const tierCards=Array.from({length:10},(_,i)=>{
-  const n=first+i,fr=reward(n,"free"),pr=reward(n,"premium"),isSelected=n===selectedTier,fu=p.freeClaims.includes(n),pu=p.premiumClaims.includes(n),u=pass.unlocked>=n;
-  return '<article class="pp-reward-card '+(isSelected?'selected ':'')+(pr.kind==="skin"?'skin-card ':'')+'"><button class="pp-reward-select" data-pp-action="select-tier" data-level="'+n+'"><span class="pp-reward-tier">TIER '+n+'</span></button><div class="pp-tier-reward-stack">'+rewardLine(n,fr,"free",fu,"free")+(pr.kind!=="none"?rewardLine(n,pr,"premium",pu,"premium "+(!p.premium?"is-premium-locked":"")):'')+'</div><small class="pp-tier-progress">'+(u?'TIER UNLOCKED':'UNLOCKS AT TIER '+n)+'</small></article>';
+  const n=first+i,r=passReward(n),isSelected=n===selectedTier,done=(r.premium?p.premiumClaims:p.freeClaims).includes(n),tierOpen=pass.unlocked>=n,ready=tierOpen&&!done&&(!r.premium||p.premium);
+  const status=done?"CLAIMED":!tierOpen?"TIER LOCKED":r.premium&&!p.premium?"PREMIUM LOCKED":"READY";
+  return '<article class="pp-reward-card '+(isSelected?'selected ':'')+(r.kind==="skin"?'skin-card ':'')+(r.premium&&!p.premium?'is-locked':'')+'"><button class="pp-reward-select" data-pp-action="select-tier" data-level="'+n+'"><span class="pp-reward-tier">TIER '+n+'</span><canvas id="ppRewardCanvas'+n+'" width="72" height="54"></canvas><strong class="pp-card-name">'+esc(rewardName(r))+'</strong><small class="pp-card-state">'+status+'</small></button><button class="pp-tier-reward-claim" data-pp-action="claim" data-track="'+(r.premium?'premium':'free')+'" data-level="'+n+'" '+(ready?'':'disabled')+'>'+(done?'✓ CLAIMED':r.premium&&!p.premium?'🔒 PREMIUM':!tierOpen?'🔒 LOCKED':'CLAIM')+'</button></article>';
  }).join("");
- const freeSelected=freeReward.kind!=="none",premiumSelected=premiumReward.kind!=="none";
- const mainClaims=(freeSelected?'<button class="pp-main-claim pp-free-claim" data-pp-action="claim" data-track="free" data-level="'+selectedTier+'" '+(freeClaimed||!unlocked?'disabled':'')+'>'+(freeClaimed?'FREE REWARD CLAIMED':!unlocked?'UNLOCK AT TIER '+selectedTier:'CLAIM FREE REWARD')+'</button>':'')+(premiumSelected?'<button class="pp-main-claim pp-premium-claim" data-pp-action="claim" data-track="premium" data-level="'+selectedTier+'" '+(premiumClaimed||!unlocked||!p.premium?'disabled':'')+'>'+(premiumClaimed?'PREMIUM REWARD CLAIMED':!p.premium?'🔒 PREMIUM REQUIRED':!unlocked?'UNLOCK AT TIER '+selectedTier:'CLAIM PREMIUM REWARD')+'</button>':'');
+ const mainClaim='<button class="pp-main-claim '+(selected.premium?'pp-premium-claim':'pp-free-claim')+'" data-pp-action="claim" data-track="'+(selected.premium?'premium':'free')+'" data-level="'+selectedTier+'" '+(canClaim?'':'disabled')+'>'+(claimed?'REWARD CLAIMED':!unlocked?'UNLOCK AT TIER '+selectedTier:selected.premium&&!p.premium?'🔒 PREMIUM REQUIRED':'CLAIM REWARD')+'</button>';
+ const status=claimed?"REWARD CLAIMED":!unlocked?"UNLOCKS AT TIER "+selectedTier:selected.premium&&!p.premium?"PREMIUM REWARD · LOCKED":selected.premium?"PREMIUM REWARD · READY TO CLAIM":"FREE REWARD · READY TO CLAIM";
  return '<div class="pp-showcase">'+
  '<aside class="pp-left-rail"><div class="pp-brand-mark">✦</div><div class="pp-kicker">SEASON 1 · PULSE</div><h2>PIXEL<br>PASS</h2><p>Unlock exclusive rewards and progress through 100 tiers.</p>'+premiumAction+'<div class="pp-account-progress"><small>ACCOUNT LEVEL '+a.level+'</small><strong>'+p.xp.toLocaleString()+' XP</strong>'+bar(a.progress*100)+'<small>PIXEL PASS · '+pass.unlocked+'/100 TIERS</small><strong>'+Math.floor(pass.progress*100)+'% TO NEXT TIER</strong>'+bar(pass.progress*100)+'</div></aside>'+
  '<section class="pp-character-stage" style="--section-accent:'+section.accent+'"><div class="pp-stage-glow"></div><div class="pp-stage-caption"><span>SECTION '+String(activeSection+1).padStart(2,"0")+'</span><b>'+esc(section.name.toUpperCase())+'</b></div><canvas id="ppHeroCanvas" width="300" height="340"></canvas><div class="pp-preview-only">PREVIEW ONLY · DOES NOT EQUIP</div><div class="pp-stage-floor"></div></section>'+
- '<aside class="pp-reward-info"><div class="pp-reward-rarity">'+(selected.kind==="skin"?"EPIC":selected.exclusive?"EXCLUSIVE":"REWARD")+'</div><small>SELECTED TIER · '+selectedTier+'</small><h3>'+esc(rewardName(selected))+'</h3><p>'+esc(previewDesc)+'</p><div class="pp-info-divider"></div><div class="pp-reward-status"><span>'+(premiumSelected?(premiumClaimed?'✓':!p.premium?'🔒':unlocked?'✦':'🔒'):(freeClaimed?'✓':unlocked?'✦':'🔒'))+'</span>'+(premiumSelected?(premiumClaimed?'PREMIUM REWARD CLAIMED':!p.premium?'PREMIUM REWARD · LOCKED':unlocked?'PREMIUM REWARD · READY TO CLAIM':'UNLOCKS AT TIER '+selectedTier):(freeClaimed?'FREE REWARD CLAIMED':unlocked?'FREE REWARD · READY TO CLAIM':'UNLOCKS AT TIER '+selectedTier))+'</div>'+(selected.exclusive?'<strong class="pp-exclusive-tag">PIXEL PASS EXCLUSIVE</strong>':'')+mainClaims+'<div class="pp-next-skin">NEXT SKIN <b>TIER '+nextSkin+'</b><span>'+esc(rewardName(skinReward))+'</span></div></aside>'+
+ '<aside class="pp-reward-info"><div class="pp-reward-rarity">'+(selected.kind==="skin"?"EPIC":selected.exclusive?"EXCLUSIVE":selected.kind==="coins"?"CURRENCY":"REWARD")+'</div><small>SELECTED TIER · '+selectedTier+'</small><h3>'+esc(rewardName(selected))+'</h3><p>'+esc(previewDesc)+'</p><div class="pp-info-divider"></div><div class="pp-reward-status"><span>'+(claimed?'✓':!unlocked||selected.premium&&!p.premium?'🔒':'✦')+'</span>'+status+'</div>'+(selected.exclusive?'<strong class="pp-exclusive-tag">PIXEL PASS EXCLUSIVE</strong>':'')+mainClaim+'<div class="pp-next-skin">NEXT SKIN <b>TIER '+nextSkin+'</b><span>'+esc(rewardName(skinReward))+'</span></div></aside>'+
  '<div class="pp-bottom-track"><div class="pp-track-top"><div><small>YOUR REWARDS</small><b>'+esc(section.name.toUpperCase())+'</b></div><span>'+Math.max(0,Math.min(10,pass.unlocked-(first-1)))+' / 10 TIERS UNLOCKED</span></div><div class="pp-reward-track">'+tierCards+'</div><div class="pp-section-switch"><button data-pp-action="prev-section" '+(activeSection===0?'disabled':'')+' aria-label="Previous section">‹</button><span>SECTION '+(activeSection+1)+' / 10 <small>'+esc(section.name.toUpperCase())+'</small></span><button data-pp-action="next-section" '+(activeSection===9?'disabled':'')+' aria-label="Next section">›</button></div></div></div>';
 }
 function challengeSet(which,set){const rows=set.tasks.map((t,i)=>{const done=t.progress>=t.goal;return'<div class="pp-challenge"><div class="pp-challenge-top"><div><strong>'+esc(t.title)+'</strong><small>'+esc(t.description)+'</small></div><span class="pp-challenge-xp">+'+t.xp+' XP</span></div>'+bar(t.progress/t.goal*100)+'<div class="pp-challenge-bottom"><span data-challenge-count="'+which+':'+i+'">'+Math.floor(t.progress)+' / '+t.goal+'</span><span><i class="co"></i>'+t.coins+'</span><button class="b '+(done&&!t.claimed?"":"g")+'" id="chbtn-'+which+'-'+i+'" '+(!done||t.claimed?"disabled":"")+' data-pp-action="challenge" data-set="'+which+'" data-index="'+i+'">'+(t.claimed?"CLAIMED":done?"CLAIM REWARD":"IN PROGRESS")+'</button></div></div>'}).join("");return'<section class="pp-challenge-section"><div class="pp-challenge-section-head"><h3>'+which.toUpperCase()+'</h3><span>'+set.tasks.filter(t=>t.claimed).length+' / '+set.tasks.length+' claimed</span></div>'+rows+'</section>'}
