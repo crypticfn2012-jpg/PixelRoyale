@@ -132,7 +132,7 @@ const PASS_REWARDS=Array.from({length:100},(_,i)=>{
  let item;
  if(offset===10)item={kind:"skin",index:32+section,exclusive:true,premium:true};
  else if(offset===3||offset===7){const special=PASS_SPECIAL[section*2+(offset===3?0:1)];item={...special,exclusive:true,premium:true};}
- else if(offset===1||offset===6)item={kind:"hat",index:18+section,premium:false};
+ else if(offset===1)item={kind:"hat",index:HT.length-20+section,premium:false};\n else if(offset===6)item={kind:"hat",index:HT.length-10+section,premium:false};
  else if(offset===4)item={kind:"build",index:10+section,premium:false};
  else item={kind:"coins",amount:(offset===2?90:offset===5?130:offset===8?180:240)+section*45,premium:false};
  return Object.freeze({tier:level,section:section+1,...item});
@@ -167,7 +167,7 @@ function renderPass(){
  activeTrack="free";activeSection=Math.max(0,Math.min(9,activeSection));
  const first=activeSection*10+1,section=PASS_SECTIONS[activeSection];
  if(selectedTier<first||selectedTier>first+9)selectedTier=Math.max(first,Math.min(first+9,pass.unlocked+1));
- const selected=passReward(selectedTier),claimed=(selected.premium?p.premiumClaims:p.freeClaims).includes(selectedTier),unlocked=pass.unlocked>=selectedTier;
+ const selected=passReward(selectedTier)||passReward(1),claimed=(selected.premium?p.premiumClaims:p.freeClaims).includes(selectedTier),unlocked=pass.unlocked>=selectedTier;
  const canClaim=unlocked&&!claimed&&(!selected.premium||p.premium);
  const nextSkin=(activeSection+1)*10,skinReward=passReward(nextSkin);
  const previewDesc=selected.kind==="skin"?(selected.index===41?"THE OVERLORD · Evolves through four stages as you eliminate opponents.":"Exclusive Pixel Pass character with a unique outfit and animated details."):selected.kind==="coins"?"Currency added to your account when claimed.":selected.kind==="build"?"A new material style for your builds.":selected.kind==="hat"?"Exclusive headwear. Equip it from your locker after claiming.":selected.kind==="title"?"A profile title shown beside your player identity.":selected.kind==="banner"?"An exclusive profile banner for your account.":"An emote you can use in matches.";
