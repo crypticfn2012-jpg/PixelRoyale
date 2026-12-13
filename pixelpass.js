@@ -183,11 +183,11 @@ function renderPass(){
  const premiumAction=p.premium?'<div class="pp-premium-state">PREMIUM UNLOCKED · ALL PREMIUM REWARDS AVAILABLE</div>':'<button class="pp-premium-cta" data-pp-action="premium-coins">GET PREMIUM · '+PREMIUM_PRICE.toLocaleString()+' COINS</button><button class="pp-ad-link" data-pp-action="watch-ad" '+(adBusy||Date.now()<p.adBonusReadyAt?'disabled':'')+'>EARN PREMIUM WITH ADS · '+p.premiumAds+'/20</button>';
  const rewardLine=(level,r,track,claimed,cls)=>{
   if(r.kind==="none")return "";
-  const owned=track==="premium"?p.premium:p.premium;
+  const owned=p.premium;
   const canClaim=unlocked&&!claimed&&(track!=="premium"||owned);
   const label=track==="premium"?"PREMIUM":"FREE";
   const stateLabel=claimed?"CLAIMED":!unlocked?"TIER "+level+" LOCKED":track==="premium"&&!owned?"PREMIUM LOCKED":"READY";
-  return '<div class="pp-tier-reward '+cls+'"><canvas id="ppRewardCanvas'+(track==="premium"?"P":"F")+level+'" width="72" height="54"></canvas><div class="pp-tier-reward-copy"><small>'+label+'</small><strong>'+esc(rewardName(r))+'</strong><em>'+stateLabel+'</em></div><button class="pp-tier-reward-claim" data-pp-action="claim" data-track="'+track+'" data-level="'+level+'" '+(canClaim?'':'disabled')+'>'+(claimed?'✓':track==="premium"&&!owned?'🔒':!unlocked?'🔒':'CLAIM')+'</button></div>';
+  return '<div class="pp-tier-reward '+cls+'"><canvas id="ppRewardCanvas'+(track==="premium"?"P":"F")+level+'" width="48" height="36"></canvas><div class="pp-tier-reward-copy"><small>'+label+'</small><strong>'+esc(rewardName(r))+'</strong><em>'+stateLabel+'</em></div><button class="pp-tier-reward-claim" data-pp-action="claim" data-track="'+track+'" data-level="'+level+'" '+(canClaim?'':'disabled')+'>'+(claimed?'✓':track==="premium"&&!owned?'🔒':!unlocked?'🔒':'CLAIM')+'</button></div>';
  };
  const tierCards=Array.from({length:10},(_,i)=>{
   const n=first+i,fr=reward(n,"free"),pr=reward(n,"premium"),isSelected=n===selectedTier,fu=p.freeClaims.includes(n),pu=p.premiumClaims.includes(n),u=pass.unlocked>=n;
