@@ -1403,7 +1403,7 @@ function removeEmoteUI(){
   el.remove();
  });
  document.querySelectorAll('button,div,span,p,label').forEach(el=>{
-  if(el.children.length===0&&/^emote\\s*=\\s*b$/i.test((el.textContent||'').trim()))el.remove();
+  if(el.children.length===0&&/^emote\s*=\s*b$/i.test((el.textContent||'').trim()))el.remove();
  });
 }
 function menu(){
