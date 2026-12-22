@@ -18,7 +18,7 @@
       "nsis"
     ],
     "resources": {
-      "src-tauri/resources/game/**": "game/"
+      "resources/game/**": "game/"
     },
     "windows": {
       "nsis": {
