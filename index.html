@@ -935,6 +935,15 @@ h1 span{color:#edf3fc;text-shadow:none;letter-spacing:.13em;font-size:.72em;marg
   #ogReturnButton{top:calc(57px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));min-height:36px;padding:0 10px;font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){#mn #modePicker .mode-option,#mn #modeSelect .mode-play,#mn .menu-nav,#ogReturnButton{transition:none}}
+
+/* Keep Season 1 news on the left side of the menu, below the logo.
+   Override the touch-layout flow rule so it never gets inserted over the player. */
+#mn .pulse-news-toggle{position:absolute;left:clamp(12px,2.3vw,34px);top:56%;right:auto;bottom:auto;align-self:auto;order:initial;margin:0;transform:translateY(-50%);z-index:14}
+#mn .pulse-news-toggle:hover{transform:translateY(calc(-50% - 2px))}
+@media(max-width:900px),(pointer:coarse){
+  #mn .pulse-news-toggle{position:absolute;left:12px;top:56%;right:auto;bottom:auto;align-self:auto;order:initial;margin:0;transform:translateY(-50%);padding:9px 12px}
+  #mn .pulse-news-toggle:hover{transform:translateY(calc(-50% - 2px))}
+}
 </style>
 <link rel="stylesheet" href="pixelpass.css?v=20261212-sharedtracks">
 <link rel="stylesheet" href="ui-polish.css"><link rel="stylesheet" href="quality-overhaul.css?v=1">
