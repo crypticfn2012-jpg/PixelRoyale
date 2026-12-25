@@ -946,7 +946,7 @@ h1 span{color:#edf3fc;text-shadow:none;letter-spacing:.13em;font-size:.72em;marg
 }
 </style>
 <link rel="stylesheet" href="pixelpass.css?v=20261225-3">
-<link rel="stylesheet" href="ui-polish.css?v=20261225-3"><link rel="stylesheet" href="quality-overhaul.css?v=20261225-3">
+<link rel="stylesheet" href="ui-polish.css?v=20261225-3"><link rel="stylesheet" href="quality-overhaul.css?v=20261225-4">
 </head><body>
 <canvas id="g"></canvas>
 <div id="boot" aria-label="Loading PixelRoyale"><div class="boot-inner">
@@ -957,8 +957,8 @@ h1 span{color:#edf3fc;text-shadow:none;letter-spacing:.13em;font-size:.72em;marg
 <div class="boot-track"><div id="bootBar"></div></div><div class="boot-caption" id="bootCaption">Preparing your battle</div></div></div>
 <div id="mn" class="s h"><div id="pf" role="button" tabindex="0" aria-label="Sign in with CrazyGames"><img id="av" alt=""><div><b id="un">GUEST</b><small id="us">Sign in to sync progress</small><small id="lvlBadge">LVL 1 · ROOKIE</small></div><span id="loginBadge">SIGN IN</span></div>
 <div id="top"><div id="cn"></div></div>
- <button id="pulseNewsToggle" class="pulse-news-toggle" onclick="togglePulseNews(true)" aria-haspopup="dialog" aria-controls="pulseNewsPanel"><span class="pulse-news-dot"></span> SEASON 1 NEWS <b>↗</b></button>
- <section id="pulseNewsPanel" class="pulse-news-panel h" role="dialog" aria-modal="false" aria-labelledby="pulseNewsTitle"><button id="pulseNewsClose" class="pulse-news-close" type="button" onclick="togglePulseNews(false)" aria-label="Close news">×</button><div class="pulse-news-kicker" id="pulseNewsEyebrow">PIXELROYALE // SEASON 01</div><h2 id="pulseNewsTitle">PULSE</h2><p id="pulseNewsIntro"></p><div id="pulseNewsBody"></div><small id="pulseNewsFooter"></small><button class="pulse-trailer-launch" onclick="watchPulseTrailer()" type="button"><span class="trailer-play-mark">▶</span><span><b>WATCH TRAILER</b><small>35 SECONDS · SEASON 1: PULSE</small></span><span class="trailer-launch-arrow">↗</span></button></section>
+ <button id="pulseNewsToggle" class="pulse-news-toggle" onclick="togglePulseNews(true)" aria-haspopup="dialog" aria-controls="pulseNewsPanel" aria-expanded="false"><span class="pulse-news-dot"></span> SEASON 1 NEWS <b>↗</b></button>
+ <section id="pulseNewsPanel" class="pulse-news-panel h" role="dialog" aria-modal="false" aria-hidden="true" aria-labelledby="pulseNewsTitle"><button id="pulseNewsClose" class="pulse-news-close" type="button" onclick="togglePulseNews(false)" aria-label="Close news">×</button><div class="pulse-news-kicker" id="pulseNewsEyebrow">PIXELROYALE // SEASON 01</div><h2 id="pulseNewsTitle">PULSE</h2><p id="pulseNewsIntro"></p><div id="pulseNewsBody"></div><small id="pulseNewsFooter"></small><button class="pulse-trailer-launch" onclick="watchPulseTrailer()" type="button"><span class="trailer-play-mark">▶</span><span><b>WATCH TRAILER</b><small>35 SECONDS · SEASON 1: PULSE</small></span><span class="trailer-launch-arrow">↗</span></button></section>
 <img id="gameLogo" src="PixelRoyale.svg" alt="PixelRoyale" /><canvas id="pvm" width="220" height="220"></canvas>
 <div id="modeSelect" aria-label="Choose a game mode">
 <button class="mode-card battle selected-mode" onclick="toggleModePicker()"><span class="mode-kicker">GAME MODE</span><strong id="selectedModeName">SELECT A GAMEMODE</strong><small id="selectedModeDesc">Choose a mode below to get started.</small><em>CHANGE MODE <b>⌄</b></em></button>
@@ -1231,8 +1231,31 @@ const SEASON1_NEWS={eyebrow:'PIXELROYALE // SEASON 01',title:'PULSE',intro:'Some
 const GAME_CHANGELOG=[{version:'1.1',title:'Season 1: Pulse — Gameplay & UI Polish',date:'Latest update',items:['Gave the 10 Pixel Pass milestone skins more distinct outfit designs while keeping the same player size and hitbox.','Made bullets smaller and less flashy while keeping weapon trails.','Kept cosmetic weapon-trail syncing in multiplayer.','Improved the Season 1 news panel placement so it stays clear of the main menu logo and player.','Added an in-game changelog so you can read the important updates from Settings.']},{version:'1.0',title:'Season 1: Pulse — Full Release',date:'Season 1 launch',items:['Introduced the expanded Season 1 island and Pulse research-zone theme.','Launched the 100-tier Season 1 Pixel Pass with 10 exclusive milestone skins.','Added the Season 1 news panel and cinematic trailer.','Updated Battle Royale, Box Fights and Pure Weapon Roulette.','Added progression, cosmetics and gameplay improvements for the Season 1 launch.']}];
 function renderPulseNews(){const n=SEASON1_NEWS,put=(id,v)=>{const el=$(id);if(el)el.textContent=v};put('pulseNewsEyebrow',n.eyebrow);put('pulseNewsTitle',n.title);put('pulseNewsIntro',n.intro);put('pulseNewsFooter',n.footer);const body=$('pulseNewsBody');if(body)body.innerHTML=n.items.map(i=>'<article class="pulse-news-item"><b>'+escNews(i.title)+'</b><span>'+escNews(i.body)+'</span></article>').join('')}
 function escNews(v){return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
-function togglePulseNews(open){const panel=$('pulseNewsPanel');if(!panel)return;panel.classList.toggle('h',!open);const btn=$('pulseNewsToggle');if(btn)btn.setAttribute('aria-expanded',open?'true':'false');if(open){const close=$('pulseNewsClose');if(close)close.focus()}}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')togglePulseNews(false)});
+function togglePulseNews(open){
+ const panel=$('pulseNewsPanel');
+ if(!panel)return;
+ const btn=$('pulseNewsToggle');
+ const wasOpen=!panel.classList.contains('h');
+ const shouldOpen=!!open;
+ panel.classList.toggle('h',!shouldOpen);
+ panel.setAttribute('aria-hidden',shouldOpen?'false':'true');
+ if(btn)btn.setAttribute('aria-expanded',shouldOpen?'true':'false');
+ if(shouldOpen){
+  const close=$('pulseNewsClose');
+  if(close)close.focus({preventScroll:true});
+ }else if(wasOpen&&btn){
+  btn.focus({preventScroll:true});
+ }
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+  const panel=$('pulseNewsPanel');
+  if(panel&&!panel.classList.contains('h')){
+   e.preventDefault();
+   togglePulseNews(false);
+  }
+ }
+});
 // ---------- MAP ----------
 const MAP_SCALE=1.5,W=3360,C=1680,IR=1590,POI=[['Neon City',1680,1680,'#303b62',8,'#e045a5'],['Pine Hollow',945,945,'#315c45',5,'#24d6c8'],['Fort Gale',2415,945,'#4b5669',6,'#3abbe7'],['Rusty Docks',945,2415,'#56475e',6,'#ff4eaa'],['Sandy Bay',2415,2415,'#6c6485',6,'#24d6c8'],['Signal Ridge',1680,760,'#293d59',4,'#37e9ff']];
 let OB=[],MAP,BOX_MAP,BOX_OB=[],mr=1;const rnd=()=>(mr=mr*16807%2147483647)/2147483647;
@@ -1729,8 +1752,9 @@ function scheduleMenuFrame(delay){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!(G&&G.run)&&!menuFrameTimer)scheduleMenuFrame(0)});
 function mloop(t){
  if(G&&G.run){if(menuFrameTimer)clearTimeout(menuFrameTimer);menuFrameTimer=0;return}
- const mn=$('mn'),panel=$('pl'),news=$('pulseNewsPanel'),trailer=$('pulseTrailer');
- if(document.hidden||!mn||mn.classList.contains('h')||(panel&&!panel.classList.contains('h'))||(news&&!news.classList.contains('h'))||(trailer&&trailer.classList.contains('active'))){scheduleMenuFrame(document.hidden?1000:500);return}
+ const mn=$('mn'),panel=$('pl'),trailer=$('pulseTrailer');
+ // The lobby remains animated behind non-modal panels such as Season 1 news.
+ if(document.hidden||!mn||mn.classList.contains('h')||(panel&&!panel.classList.contains('h'))||(trailer&&trailer.classList.contains('active'))){scheduleMenuFrame(document.hidden?1000:500);return}
  const w=innerWidth,h=innerHeight,r=getRenderSize(),rw=r.w,rh=r.h;
  if(cv.width!==rw||cv.height!==rh){cv.width=rw;cv.height=rh}
  cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#14407a';cx.fillRect(0,0,rw,rh);
