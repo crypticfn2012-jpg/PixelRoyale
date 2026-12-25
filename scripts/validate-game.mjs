@@ -27,12 +27,18 @@ try {
   }
   const mainHtml = readFileSync(join(root, "index.html"), "utf8");
   const upgrade = readFileSync(join(root, "game-upgrade.js"), "utf8");
+  const accessibility = readFileSync(join(root, "accessibility-input.js"), "utf8");
   const desktopPackage = JSON.parse(readFileSync(join(root, "desktop/package.json"), "utf8"));
   if (!/enabled:false,bossesPerMatch:0/.test(mainHtml)) throw new Error("Pulse bosses must remain disabled.");
   if (!/G\.B=\[\];G\.eb=\[\]/.test(mainHtml)) throw new Error("Boss and boss-projectile state must start empty.");
   if (!/Collision-aware stuck recovery/.test(upgrade) || !/b\.stuckRecoverAt/.test(upgrade)) throw new Error("Bot stuck recovery is missing.");
   if (!/b\.tg= null/.test(mainHtml) && !/b\.tg=null/.test(mainHtml)) throw new Error("Bot target reset guard is missing.");
   if (!/\$\('hud'\)\.classList\.add\('h'\)/.test(mainHtml)) throw new Error("Menu must hide the gameplay HUD.");
+  if (/while\(performance\.now\(\)-t0<2400\)/.test(mainHtml)) throw new Error("The forced 2.4-second startup delay must stay removed.");
+  if (!/function scheduleMenuFrame\(delay\)/.test(mainHtml)) throw new Error("The menu renderer must remain throttled.");
+  if (!/paths\[i&3\]\.rect/.test(mainHtml)) throw new Error("Map ground texture must use batched drawing paths.");
+  if (!/BOX_MAP\.width=w\+pad\*2/.test(mainHtml)) throw new Error("Box Fights must keep its compact arena canvas.");
+  if (!/function schedulePadPoll\(delay\)/.test(accessibility)) throw new Error("Gamepad polling must remain throttled.");
   if (desktopPackage.version !== "1.0.6") throw new Error("Desktop version and portable artifact must be bumped together.");
   for (const page of ["index.html", "og/index.html"]) {
     const html = readFileSync(join(root, page), "utf8");

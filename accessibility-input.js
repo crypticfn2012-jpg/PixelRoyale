@@ -348,7 +348,7 @@
   const toast=document.createElement('div');toast.id='prInputToast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.appendChild(toast);
   let toastTimer=0;
   function notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),1700)}
-  let activePad=null,lastInput='keyboard',lastPadId='',previousButtons=[],lastRumble=0;
+  let activePad=null,lastInput='keyboard',lastPadId='',previousButtons=[],lastRumble=0,padPollTimer=0;
   const actionNames=['pickup','build','edit','reload','med','shield','chug','pause','next','previous','dash'];
   const standardMap={pickup:2,build:1,edit:3,reload:0,med:4,shield:5,chug:10,pause:9,next:15,previous:14,dash:11};
   function gamepadButton(g,name){const idx=Number(S.settings.controller.buttonMap[name]??standardMap[name]);return !!(g.buttons[idx]&&g.buttons[idx].pressed)}
@@ -402,9 +402,11 @@
     for(const name of actionNames){const down=pressed(g,name),was=!!previousButtons[name];if(down&&!was)runAction(name);previousButtons[name]=down}
     if(rt&&!previousButtons.fire){triggerRumble(g)}previousButtons.fire=rt;
   }
-  function padFrame(){sampleGamepad();requestAnimationFrame(padFrame)}
-  addEventListener('gamepadconnected',e=>{activePad=e.gamepad;lastPadId=e.gamepad.id;notify('Controller connected');});
-  addEventListener('gamepaddisconnected',()=>{activePad=null;lastPadId='';delete tc['pr-pad-move'];delete tc['pr-pad-aim'];touchFire=0;ms.b=0;previousButtons=[];if($('prGamepadStatus'))$('prGamepadStatus').textContent='No controller connected.';notify('Controller disconnected')});
+  function schedulePadPoll(delay){if(padPollTimer)clearTimeout(padPollTimer);padPollTimer=setTimeout(()=>{padPollTimer=0;padFrame()},delay)}
+  function padFrame(){sampleGamepad();schedulePadPoll(document.hidden?1000:activePad?(G&&G.run&&!G.paused?1000/30:100):750)}
+  document.addEventListener('visibilitychange',()=>schedulePadPoll(document.hidden?1000:0));
+  addEventListener('gamepadconnected',e=>{activePad=e.gamepad;lastPadId=e.gamepad.id;notify('Controller connected');schedulePadPoll(0)});
+  addEventListener('gamepaddisconnected',()=>{activePad=null;lastPadId='';delete tc['pr-pad-move'];delete tc['pr-pad-aim'];touchFire=0;ms.b=0;previousButtons=[];if($('prGamepadStatus'))$('prGamepadStatus').textContent='No controller connected.';notify('Controller disconnected');schedulePadPoll(750)});
   const originalUpd=upd;
   upd=function(dt){
     if(activePad&&G&&G.run&&!G.paused){
@@ -480,5 +482,5 @@
   const originalPn=pn;
   pn=function(t){originalPn(t);if(t==='settings')renderHudLayoutEditor()};
   applyVision();applyMobileStyle();applyHudStyle();
-  requestAnimationFrame(padFrame);
+  padFrame();
 })();
