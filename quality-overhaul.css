@@ -485,9 +485,9 @@ canvas#g{
 @media(max-height:520px) and (min-width:761px){
   #mn #pulseNewsPanel{
     left:12px;
-    top:calc(112px + var(--pr-safe-top,0px));
+    top:calc(126px + var(--pr-safe-top,0px));
     width:min(420px,calc(48vw - 18px));
-    max-height:calc(100dvh - 128px - var(--pr-safe-top,0px) - var(--pr-safe-bottom,0px));
+    max-height:calc(100dvh - 142px - var(--pr-safe-top,0px) - var(--pr-safe-bottom,0px));
     padding:16px;
   }
 }
