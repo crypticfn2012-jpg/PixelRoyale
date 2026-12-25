@@ -1,5 +1,5 @@
 @echo off
-setlocal EnableExtensions
+setlocal EnableExtensions EnableDelayedExpansion
 cd /d "%~dp0"
 
 set "REPO_URL=https://github.com/crypticfn2012-jpg/PixelRoyale.git"
@@ -36,15 +36,22 @@ if not "%CURRENT_BRANCH%"=="main" (
   exit /b 1
 )
 
-echo Checking the local checkout...
-set "HAS_CHANGES="
-for /f "delims=" %%i in ('git status --porcelain') do set "HAS_CHANGES=1"
-if defined HAS_CHANGES (
-  echo Your working tree has local changes or untracked files.
-  echo Commit or move those files before building. Nothing has been overwritten.
-  pause
-  exit /b 1
+echo Checking for local source changes...
+git diff --quiet
+if errorlevel 1 goto :dirty_tree
+git diff --cached --quiet
+if errorlevel 1 goto :dirty_tree
+
+set "HAS_UNTRACKED="
+for /f "delims=" %%i in ('git ls-files --others --exclude-standard') do (
+  set "UNTRACKED_PATH=%%i"
+  echo(!UNTRACKED_PATH!| findstr /I /B /C:"node_modules/" /C:"desktop/node_modules/" /C:"desktop/package-lock.json" /C:"desktop/dist/" /C:"desktop/build/" /C:"desktop/src-tauri/target/" /C:"desktop/src-tauri/resources/game/" /C:"desktop/src-tauri/gen/" /C:"desktop/src-tauri/Cargo.lock" >nul
+  if errorlevel 1 (
+    echo Untracked source file: !UNTRACKED_PATH!
+    set "HAS_UNTRACKED=1"
+  )
 )
+if defined HAS_UNTRACKED goto :dirty_tree
 
 echo Setting origin to the official PixelRoyale repository...
 git remote get-url origin >nul 2>nul
@@ -67,11 +74,11 @@ if not errorlevel 1 goto :fast_forward
 echo Local main has commits that do not fast-forward to the official main branch.
 echo Saving the current commit on a backup branch before updating...
 set "BACKUP_BRANCH=backup/pre-rust-build-%RANDOM%-%RANDOM%"
-git branch "%BACKUP_BRANCH%" HEAD
+git branch "!BACKUP_BRANCH!" HEAD
 if errorlevel 1 goto :update_failed
 git reset --hard origin/main
 if errorlevel 1 goto :update_failed
-echo Your previous local commit is preserved on: %BACKUP_BRANCH%
+echo Your previous local commit is preserved on: !BACKUP_BRANCH!
 goto :updated
 
 :fast_forward
@@ -103,10 +110,17 @@ explorer "%~dp0desktop\src-tauri\target\release\bundle\nsis"
 pause
 exit /b 0
 
+:dirty_tree
+echo.
+echo Your checkout contains edited source files or unrelated untracked files.
+echo Commit or move those files before building. Generated desktop build folders are ignored.
+pause
+exit /b 1
+
 :update_failed
 echo.
 echo Could not update from the official PixelRoyale repository.
-echo Check your internet connection and GitHub access. No local work was discarded.
+echo Check your internet connection and GitHub access. Your previous local commit was not deleted.
 pause
 exit /b 1
 

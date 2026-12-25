@@ -1,0 +1,11 @@
+# Node dependencies and generated package metadata
+**/node_modules/
+desktop/package-lock.json
+
+# Generated desktop builds
+desktop/dist/
+desktop/build/
+desktop/src-tauri/target/
+desktop/src-tauri/resources/game/
+desktop/src-tauri/gen/
+desktop/src-tauri/Cargo.lock
