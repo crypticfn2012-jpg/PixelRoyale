@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta name="google-site-verification" content="_H6FSXMggnwpgegV-NmCtGOS8_shBZCAJb4DrAzL11U" /><meta charset="UTF-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="pixelroyale-build" content="2026.12.22.2"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>PixelRoyale</title>
+<!DOCTYPE html><html lang="en"><head><meta name="google-site-verification" content="_H6FSXMggnwpgegV-NmCtGOS8_shBZCAJb4DrAzL11U" /><meta charset="UTF-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="pixelroyale-build" content="2026.12.25.1"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>PixelRoyale</title>
 <script>
 (function () {
   var host = location.hostname.toLowerCase();
@@ -945,8 +945,8 @@ h1 span{color:#edf3fc;text-shadow:none;letter-spacing:.13em;font-size:.72em;marg
   #mn .pulse-news-toggle:hover{transform:translateY(calc(-50% - 2px))}
 }
 </style>
-<link rel="stylesheet" href="pixelpass.css?v=20261212-sharedtracks">
-<link rel="stylesheet" href="ui-polish.css"><link rel="stylesheet" href="quality-overhaul.css?v=1">
+<link rel="stylesheet" href="pixelpass.css?v=20261225-1">
+<link rel="stylesheet" href="ui-polish.css?v=20261225-1"><link rel="stylesheet" href="quality-overhaul.css?v=20261225-1">
 </head><body>
 <canvas id="g"></canvas>
 <div id="boot" aria-label="Loading PixelRoyale"><div class="boot-inner">
@@ -1000,9 +1000,9 @@ h1 span{color:#edf3fc;text-shadow:none;letter-spacing:.13em;font-size:.72em;marg
 <div id="rotateNotice" role="status" aria-live="polite"><div class="rotate-card"><div class="rotate-symbol">↻</div><strong>ROTATE YOUR DEVICE</strong><p>PixelRoyale is designed for landscape play.</p><span>Turn your phone sideways to continue.</span></div></div><div id="pz" class="s h" style="background:#000b"><h1>PAUSED</h1><button class="b" onclick="rs()">RESUME</button><button class="b g" onclick="qt()">QUIT TO MENU</button></div>
 <div id="en" class="s h" style="background:#000c"><h1 id="et"></h1><div class="p" id="ec" style="text-align:center;line-height:1.8"></div>
 <button class="b g" id="x2">WATCH AD: DOUBLE COINS</button><button class="b g" id="lg2" onclick="login()">LOG IN TO SAVE PROGRESS</button><button class="b" onclick="play(G&amp;&amp;G.mode||'br')">PLAY AGAIN</button><button class="b g" onclick="menu()">MENU</button></div>
-<script src="weapons.js"></script>
-<script src="cosmetics.js"></script>
-<script src="items.js"></script><!-- modular item registry loaded before the game runtime -->
+<script src="weapons.js?v=20261225-1"></script>
+<script src="cosmetics.js?v=20261225-1"></script>
+<script src="items.js?v=20261225-1"></script><!-- modular item registry loaded before the game runtime -->
 <script>
 const $=i=>document.getElementById(i),R=Math.random,CG=window.CrazyGames&&window.CrazyGames.SDK;
 let sdkReady=false;
@@ -1795,7 +1795,7 @@ function settingsMarkup(){
  const keys=[['pickup','Pick up item'],['build','Build wall'],['edit','Edit wall'],['reload','Reload'],['med','Use medkit'],['shield','Use shield'],['chug','Use Chug Jug'],['pause','Pause']];
  const binds=keys.map(([id,label])=>'<div class="bind-row"><span>'+label+'</span><button class="b g" id="bind-'+id+'" data-key="'+id+'" onclick="beginRebind(this.dataset.key)">'+String(c[id]||DEFAULT_GAME_SETTINGS.controls[id]).toUpperCase()+'</button></div>').join('');
  return '<h2>SETTINGS</h2>'+
- '<div class="settings-section"><h3>Update history · v1.1</h3><p class="settings-note">See what changed in the latest PixelRoyale updates.</p><p class="settings-note">Published build: 2026.12.22.2</p><button class="b" style="width:100%;margin-top:5px" type="button" onclick="pn(\'changelog\')">VIEW CHANGELOG</button></div>'+
+ '<div class="settings-section"><h3>Update history · v1.1</h3><p class="settings-note">See what changed in the latest PixelRoyale updates.</p><p class="settings-note">Published build: 2026.12.25.1</p><button class="b" style="width:100%;margin-top:5px" type="button" onclick="pn(\'changelog\')">VIEW CHANGELOG</button></div>'+
  '<div class="settings-section"><h3>Graphics</h3>'+
 
  '<label class="setting-line"><span>Graphics quality<small>Applies immediately. Low reduces effects for slower PCs; High enables all effects.</small></span><select class="graphics-select" name="graphicsQuality" onchange="setGraphicsQuality(this.value)"><option value="low" '+(q.graphicsQuality==='low'?'selected':'')+'>Low</option><option value="medium" '+(q.graphicsQuality==='medium'?'selected':'')+'>Medium</option><option value="high" '+(q.graphicsQuality==='high'?'selected':'')+'>High</option></select></label></div>'+
@@ -2310,14 +2310,14 @@ function mpSendState() {
 }
 setInterval(mpSendState, 125);
 
-</script><script src="pixelpass.js?v=20261212-sharedtracks"></script>
+</script><script src="pixelpass.js?v=20261225-1"></script>
 <div id="ogModeLayer" class="h" aria-label="PixelRoyale OG game mode">
   <iframe id="ogModeFrame" title="PixelRoyale OG" src="about:blank" allow="autoplay; fullscreen; gamepad; pointer-lock" loading="eager"></iframe>
   <button type="button" id="ogReturnButton" onclick="exitOGMode()" aria-label="Return to the main PixelRoyale menu"><span aria-hidden="true">←</span> MAIN GAME</button>
 </div>
 <div id="pulseTrailer" aria-hidden="true" role="dialog" aria-label="PixelRoyale Season 1 Pulse cinematic trailer"><canvas id="pulseTrailerCanvas" aria-label="Animated PixelRoyale Season 1 trailer"></canvas><div id="pulseTrailerMeta">PIXELFORGE STUDIOS PRESENTS&nbsp; / &nbsp;SEASON 01</div><button id="pulseTrailerExit" type="button" onclick="closePulseTrailer()" aria-label="Exit trailer"><span>×</span><b>EXIT TRAILER</b></button><div id="pulseTrailerProgress" aria-hidden="true"><i></i></div></div>
-<script src="pulse-trailer.js"></script>
-<script src="game-upgrade.js"></script>
-<script src="quality-overhaul.js"></script>
-<script src="accessibility-input.js"></script>
+<script src="pulse-trailer.js?v=20261225-1"></script>
+<script src="game-upgrade.js?v=20261225-1"></script>
+<script src="quality-overhaul.js?v=20261225-1"></script>
+<script src="accessibility-input.js?v=20261225-1"></script>
 </body></html>
