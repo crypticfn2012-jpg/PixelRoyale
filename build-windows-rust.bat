@@ -54,9 +54,17 @@ echo Checking and repairing the Rust MSVC toolchain...
 echo This ensures Cargo, rustc and the Windows standard library are installed.
 set "RUSTUP_TOOLCHAIN=%RUST_TOOLCHAIN%"
 set "PATH=%USERPROFILE%\.cargo\bin;%PATH%"
+rem The existing toolchain may have a broken rustup component manifest.
+rem Remove this one toolchain cleanly, then install a fresh minimal MSVC toolchain.
+rustup toolchain uninstall "%RUST_TOOLCHAIN%"
+if errorlevel 1 (
+  echo Rustup could not uninstall the damaged toolchain normally.
+  echo Removing only its broken toolchain directory before reinstalling...
+  if not defined RUSTUP_HOME set "RUSTUP_HOME=%USERPROFILE%\.rustup"
+  if exist "%RUSTUP_HOME%\toolchains\%RUST_TOOLCHAIN%" rmdir /s /q "%RUSTUP_HOME%\toolchains\%RUST_TOOLCHAIN%"
+  if exist "%RUSTUP_HOME%\toolchains\%RUST_TOOLCHAIN%" goto :rust_failed
+)
 rustup toolchain install "%RUST_TOOLCHAIN%" --profile minimal
-if errorlevel 1 goto :rust_failed
-rustup component add cargo rustc rust-std --toolchain "%RUST_TOOLCHAIN%"
 if errorlevel 1 goto :rust_failed
 cargo --version
 if errorlevel 1 goto :rust_failed
@@ -99,9 +107,11 @@ goto :failed
 :rust_failed
 echo.
 echo Rust toolchain setup failed. Check your internet connection and Rust installation.
-echo You can repair it manually with:
+echo This script attempts to remove and reinstall the dedicated MSVC toolchain.
+echo If it still fails, run this in Command Prompt:
+echo rustup toolchain uninstall stable-x86_64-pc-windows-msvc
+echo rmdir /s /q "%%USERPROFILE%%\.rustup\toolchains\stable-x86_64-pc-windows-msvc"
 echo rustup toolchain install stable-x86_64-pc-windows-msvc --profile minimal
-echo rustup component add cargo rustc rust-std --toolchain stable-x86_64-pc-windows-msvc
 goto :failed
 :invalid_repo
 echo The downloaded folder does not look like the official PixelRoyale repository.
