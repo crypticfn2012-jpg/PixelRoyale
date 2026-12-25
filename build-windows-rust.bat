@@ -4,6 +4,7 @@ set "REPO_URL=https://github.com/crypticfn2012-jpg/PixelRoyale.git"
 set "BUILD_DIR=%LOCALAPPDATA%\PixelRoyale-Rust-Build"
 set "DESKTOP_DIR=%BUILD_DIR%\desktop"
 set "OUTPUT_DIR=%DESKTOP_DIR%\src-tauri\target\release\bundle\nsis"
+set "RUST_TOOLCHAIN=stable-x86_64-pc-windows-msvc"
 echo ==========================================
 echo PixelRoyale - Rust Windows build
 echo ==========================================
@@ -12,7 +13,7 @@ where git >nul 2>nul
 if errorlevel 1 goto :no_git
 where node >nul 2>nul
 if errorlevel 1 goto :no_node
-where cargo >nul 2>nul
+where rustup >nul 2>nul
 if errorlevel 1 goto :no_rust
 echo Using a dedicated clean PixelRoyale build folder:
 echo %BUILD_DIR%
@@ -49,6 +50,18 @@ echo.
 echo Latest PixelRoyale source:
 git -C "%BUILD_DIR%" log -1 --oneline
 echo.
+echo Checking and repairing the Rust MSVC toolchain...
+echo This ensures Cargo, rustc and the Windows standard library are installed.
+set "RUSTUP_TOOLCHAIN=%RUST_TOOLCHAIN%"
+rustup toolchain install "%RUST_TOOLCHAIN%" --profile minimal
+if errorlevel 1 goto :rust_failed
+rustup component add cargo rustc rust-std --toolchain "%RUST_TOOLCHAIN%"
+if errorlevel 1 goto :rust_failed
+cargo --version
+if errorlevel 1 goto :rust_failed
+rustc --version
+if errorlevel 1 goto :rust_failed
+echo.
 echo Installing desktop build dependencies...
 cd /d "%DESKTOP_DIR%"
 if errorlevel 1 goto :build_failed
@@ -78,8 +91,16 @@ goto :failed
 echo Node.js LTS is required. Install it from https://nodejs.org/
 goto :failed
 :no_rust
-echo Rust is required. Install rustup from https://rustup.rs/
+echo Rustup is required. Install Rust from https://rustup.rs/
+echo The installer must include rustup so this script can repair the toolchain.
 echo Also install Microsoft C++ Build Tools with the Desktop development with C++ workload.
+goto :failed
+:rust_failed
+echo.
+echo Rust toolchain setup failed. Check your internet connection and Rust installation.
+echo You can repair it manually with:
+echo rustup toolchain install stable-x86_64-pc-windows-msvc --profile minimal
+echo rustup component add cargo rustc rust-std --toolchain stable-x86_64-pc-windows-msvc
 goto :failed
 :invalid_repo
 echo The downloaded folder does not look like the official PixelRoyale repository.
