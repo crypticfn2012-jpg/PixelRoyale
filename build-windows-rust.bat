@@ -1,132 +1,105 @@
 @echo off
-setlocal EnableExtensions EnableDelayedExpansion
-cd /d "%~dp0"
-
+setlocal EnableExtensions
 set "REPO_URL=https://github.com/crypticfn2012-jpg/PixelRoyale.git"
-
+set "BUILD_DIR=%LOCALAPPDATA%\PixelRoyale-Rust-Build"
+set "DESKTOP_DIR=%BUILD_DIR%\desktop"
+set "OUTPUT_DIR=%DESKTOP_DIR%\src-tauri\target\release\bundle\nsis"
 echo ==========================================
 echo PixelRoyale - Rust Windows build
 echo ==========================================
 echo.
-
 where git >nul 2>nul
-if errorlevel 1 (
-  echo Git is required. Install Git for Windows first.
-  pause
-  exit /b 1
-)
+if errorlevel 1 goto :no_git
 where node >nul 2>nul
-if errorlevel 1 (
-  echo Node.js LTS is required. Install it from https://nodejs.org/
-  pause
-  exit /b 1
-)
+if errorlevel 1 goto :no_node
 where cargo >nul 2>nul
-if errorlevel 1 (
-  echo Rust is required. Install rustup from https://rustup.rs/
-  pause
-  exit /b 1
-)
-
-for /f "delims=" %%i in ('git branch --show-current 2^>nul') do set "CURRENT_BRANCH=%%i"
-if not "%CURRENT_BRANCH%"=="main" (
-  echo This build must be run from the main branch.
-  echo Current branch: %CURRENT_BRANCH%
-  pause
-  exit /b 1
-)
-
-echo Checking for local source changes...
-git diff --quiet
-if errorlevel 1 goto :dirty_tree
-git diff --cached --quiet
-if errorlevel 1 goto :dirty_tree
-
-set "HAS_UNTRACKED="
-for /f "delims=" %%i in ('git ls-files --others --exclude-standard') do (
-  set "UNTRACKED_PATH=%%i"
-  echo(!UNTRACKED_PATH!| findstr /I /B /C:"node_modules/" /C:"desktop/node_modules/" /C:"desktop/package-lock.json" /C:"desktop/dist/" /C:"desktop/build/" /C:"desktop/src-tauri/target/" /C:"desktop/src-tauri/resources/game/" /C:"desktop/src-tauri/gen/" /C:"desktop/src-tauri/Cargo.lock" /C:"desktop/src-tauri/icons/icon.ico" >nul
-  if errorlevel 1 (
-    echo Untracked source file: !UNTRACKED_PATH!
-    set "HAS_UNTRACKED=1"
-  )
-)
-if defined HAS_UNTRACKED goto :dirty_tree
-
-echo Setting origin to the official PixelRoyale repository...
-git remote get-url origin >nul 2>nul
-if errorlevel 1 (
-  git remote add origin "%REPO_URL%"
-  if errorlevel 1 goto :update_failed
-) else (
-  git remote set-url origin "%REPO_URL%"
-  if errorlevel 1 goto :update_failed
-)
-
-echo Fetching the latest PixelRoyale main branch...
-git fetch --prune origin main
-if errorlevel 1 goto :update_failed
-
-echo Updating local main...
-git merge-base --is-ancestor HEAD origin/main
-if not errorlevel 1 goto :fast_forward
-
-echo Local main has commits that do not fast-forward to the official main branch.
-echo Saving the current commit on a backup branch before updating...
-set "BACKUP_BRANCH=backup/pre-rust-build-%RANDOM%-%RANDOM%"
-git branch "!BACKUP_BRANCH!" HEAD
-if errorlevel 1 goto :update_failed
-git reset --hard origin/main
-if errorlevel 1 goto :update_failed
-echo Your previous local commit is preserved on: !BACKUP_BRANCH!
-goto :updated
-
-:fast_forward
-git merge --ff-only origin/main
-if errorlevel 1 goto :update_failed
-
-:updated
+if errorlevel 1 goto :no_rust
+echo Using a dedicated clean PixelRoyale build folder:
+echo %BUILD_DIR%
+echo This works even if this BAT file was launched from another project folder.
 echo.
-echo Updated to:
-git log -1 --oneline
+if not exist "%BUILD_DIR%\.git\" goto :clone_repo
+echo Checking the saved PixelRoyale build checkout...
+git -C "%BUILD_DIR%" remote set-url origin "%REPO_URL%"
+if errorlevel 1 goto :git_failed
+goto :update_repo
+:clone_repo
+if exist "%BUILD_DIR%" (
+  echo The build folder exists but is not a Git checkout.
+  echo Move or rename this folder, then run this file again.
+  goto :failed
+)
+echo Downloading the official PixelRoyale source...
+git clone --branch main --single-branch "%REPO_URL%" "%BUILD_DIR%"
+if errorlevel 1 goto :git_failed
+:update_repo
+echo Fetching the latest official main branch...
+git -C "%BUILD_DIR%" fetch --prune origin main
+if errorlevel 1 goto :git_failed
+git -C "%BUILD_DIR%" checkout -B main origin/main
+if errorlevel 1 goto :git_failed
+git -C "%BUILD_DIR%" reset --hard origin/main
+if errorlevel 1 goto :git_failed
+git -C "%BUILD_DIR%" clean -fd
+if errorlevel 1 goto :git_failed
+if not exist "%BUILD_DIR%\index.html" goto :invalid_repo
+if not exist "%DESKTOP_DIR%\package.json" goto :invalid_repo
+if not exist "%BUILD_DIR%\scripts\prepare-tauri-game.mjs" goto :invalid_repo
 echo.
-
-echo Installing desktop build tools...
-cd /d "%~dp0desktop"
-if errorlevel 1 goto :failed
-call npm install
-if errorlevel 1 goto :failed
-
+echo Latest PixelRoyale source:
+git -C "%BUILD_DIR%" log -1 --oneline
 echo.
-echo Preparing the latest game files and compiling the Rust installer...
+echo Installing desktop build dependencies...
+cd /d "%DESKTOP_DIR%"
+if errorlevel 1 goto :build_failed
+call npm install --no-audit --no-fund
+if errorlevel 1 goto :build_failed
+echo.
+echo Copying the exact current browser game files into the Rust app...
 call npm run build:rust
-if errorlevel 1 goto :failed
-
+if errorlevel 1 goto :build_failed
+if not exist "%OUTPUT_DIR%\" goto :missing_output
 echo.
+echo ==========================================
 echo BUILD COMPLETE
-echo Installer output: desktop\src-tauri\target\release\bundle\nsis\
+echo ==========================================
+echo Rust Windows installer:
+echo %OUTPUT_DIR%
 echo.
-explorer "%~dp0desktop\src-tauri\target\release\bundle\nsis"
+echo The EXE contains the game files from the PixelRoyale main branch shown above.
+echo Browser and EXE clients use the same online multiplayer Worker.
+explorer "%OUTPUT_DIR%"
 pause
 exit /b 0
-
-:dirty_tree
+:no_git
+echo Git for Windows is required. Install it from https://git-scm.com/download/win
+goto :failed
+:no_node
+echo Node.js LTS is required. Install it from https://nodejs.org/
+goto :failed
+:no_rust
+echo Rust is required. Install rustup from https://rustup.rs/
+echo Also install Microsoft C++ Build Tools with the Desktop development with C++ workload.
+goto :failed
+:invalid_repo
+echo The downloaded folder does not look like the official PixelRoyale repository.
+goto :failed
+:missing_output
+echo Build completed but the expected NSIS installer folder is missing.
+goto :failed
+:git_failed
 echo.
-echo Your checkout contains edited source files or unrelated untracked files.
-echo Commit or move those files before building. Generated desktop build folders are ignored.
-pause
-exit /b 1
-
-:update_failed
-echo.
-echo Could not update from the official PixelRoyale repository.
-echo Check your internet connection and GitHub access. Your previous local commit was not deleted.
-pause
-exit /b 1
-
-:failed
+echo Could not download or update the official PixelRoyale repository.
+echo Check your internet connection and GitHub access.
+goto :failed
+:build_failed
 cd /d "%~dp0"
 echo.
-echo BUILD FAILED. Read the error above and check desktop\README.md.
+echo BUILD FAILED. Read the error above.
+echo Build source: %BUILD_DIR%
+echo See %BUILD_DIR%\desktop\README.md for requirements.
+goto :failed
+:failed
+echo.
 pause
 exit /b 1
