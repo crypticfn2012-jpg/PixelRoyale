@@ -53,6 +53,7 @@ echo.
 echo Checking and repairing the Rust MSVC toolchain...
 echo This ensures Cargo, rustc and the Windows standard library are installed.
 set "RUSTUP_TOOLCHAIN=%RUST_TOOLCHAIN%"
+set "PATH=%USERPROFILE%\.cargo\bin;%PATH%"
 rustup toolchain install "%RUST_TOOLCHAIN%" --profile minimal
 if errorlevel 1 goto :rust_failed
 rustup component add cargo rustc rust-std --toolchain "%RUST_TOOLCHAIN%"
