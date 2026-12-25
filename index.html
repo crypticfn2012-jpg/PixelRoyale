@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta name="google-site-verification" content="_H6FSXMggnwpgegV-NmCtGOS8_shBZCAJb4DrAzL11U" /><meta charset="UTF-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="pixelroyale-build" content="2026.12.25.2"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>PixelRoyale</title>
+<!DOCTYPE html><html lang="en"><head><meta name="google-site-verification" content="_H6FSXMggnwpgegV-NmCtGOS8_shBZCAJb4DrAzL11U" /><meta charset="UTF-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="pixelroyale-build" content="2026.12.25.3"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>PixelRoyale</title>
 <script>
 (function () {
   var host = location.hostname.toLowerCase();
@@ -945,8 +945,8 @@ h1 span{color:#edf3fc;text-shadow:none;letter-spacing:.13em;font-size:.72em;marg
   #mn .pulse-news-toggle:hover{transform:translateY(calc(-50% - 2px))}
 }
 </style>
-<link rel="stylesheet" href="pixelpass.css?v=20261225-2">
-<link rel="stylesheet" href="ui-polish.css?v=20261225-2"><link rel="stylesheet" href="quality-overhaul.css?v=20261225-2">
+<link rel="stylesheet" href="pixelpass.css?v=20261225-3">
+<link rel="stylesheet" href="ui-polish.css?v=20261225-3"><link rel="stylesheet" href="quality-overhaul.css?v=20261225-3">
 </head><body>
 <canvas id="g"></canvas>
 <div id="boot" aria-label="Loading PixelRoyale"><div class="boot-inner">
@@ -1000,9 +1000,9 @@ h1 span{color:#edf3fc;text-shadow:none;letter-spacing:.13em;font-size:.72em;marg
 <div id="rotateNotice" role="status" aria-live="polite"><div class="rotate-card"><div class="rotate-symbol">↻</div><strong>ROTATE YOUR DEVICE</strong><p>PixelRoyale is designed for landscape play.</p><span>Turn your phone sideways to continue.</span></div></div><div id="pz" class="s h" style="background:#000b"><h1>PAUSED</h1><button class="b" onclick="rs()">RESUME</button><button class="b g" onclick="qt()">QUIT TO MENU</button></div>
 <div id="en" class="s h" style="background:#000c"><h1 id="et"></h1><div class="p" id="ec" style="text-align:center;line-height:1.8"></div>
 <button class="b g" id="x2">WATCH AD: DOUBLE COINS</button><button class="b g" id="lg2" onclick="login()">LOG IN TO SAVE PROGRESS</button><button class="b" onclick="play(G&amp;&amp;G.mode||'br')">PLAY AGAIN</button><button class="b g" onclick="menu()">MENU</button></div>
-<script src="weapons.js?v=20261225-2"></script>
-<script src="cosmetics.js?v=20261225-2"></script>
-<script src="items.js?v=20261225-2"></script><!-- modular item registry loaded before the game runtime -->
+<script src="weapons.js?v=20261225-3"></script>
+<script src="cosmetics.js?v=20261225-3"></script>
+<script src="items.js?v=20261225-3"></script><!-- modular item registry loaded before the game runtime -->
 <script>
 const $=i=>document.getElementById(i),R=Math.random,CG=window.CrazyGames&&window.CrazyGames.SDK;
 let sdkReady=false;
@@ -1301,7 +1301,39 @@ for(let n=0;n<26;n++){const[px,py]=rp(IR-90);if(POI.some(p=>Math.hypot(p[1]-px,p
 x.restore();
 }
 
-const hit=(x,y,r,ex)=>{for(const o of (G&&G.mode==='box'?BOX_OB:OB))if(x>o.x-r&&x<o.x+o.w+r&&y>o.y-r&&y<o.y+o.h+r)return 1;if(G&&G.W)for(const o of G.W)if(x>o.x-r&&x<o.x+o.w+r&&y>o.y-r&&y<o.y+o.h+r)return 1;return 0};
+// Static island collision broad-phase: index the hundreds of map obstacles into
+// 128px cells instead of scanning the entire obstacle array for every bot step.
+let obstacleGrid=null,obstacleGridCount=-1;
+const OBSTACLE_CELL=128;
+function ensureObstacleGrid(){
+ if(obstacleGrid&&obstacleGridCount===OB.length)return;
+ obstacleGrid=new Map();obstacleGridCount=OB.length;
+ for(const o of OB){
+  const minX=Math.floor(o.x/OBSTACLE_CELL),maxX=Math.floor((o.x+o.w)/OBSTACLE_CELL);
+  const minY=Math.floor(o.y/OBSTACLE_CELL),maxY=Math.floor((o.y+o.h)/OBSTACLE_CELL);
+  for(let gx=minX;gx<=maxX;gx++)for(let gy=minY;gy<=maxY;gy++){
+   const key=gx+','+gy;let bucket=obstacleGrid.get(key);
+   if(!bucket){bucket=[];obstacleGrid.set(key,bucket)}
+   bucket.push(o);
+  }
+ }
+}
+const hit=(x,y,r,ex)=>{
+ const staticObstacles=G&&G.mode==='box'?BOX_OB:OB;
+ if(staticObstacles===BOX_OB){
+  for(const o of BOX_OB)if(x>o.x-r&&x<o.x+o.w+r&&y>o.y-r&&y<o.y+o.h+r)return 1;
+ }else{
+  ensureObstacleGrid();
+  const minX=Math.floor((x-r)/OBSTACLE_CELL),maxX=Math.floor((x+r)/OBSTACLE_CELL);
+  const minY=Math.floor((y-r)/OBSTACLE_CELL),maxY=Math.floor((y+r)/OBSTACLE_CELL);
+  for(let gx=minX;gx<=maxX;gx++)for(let gy=minY;gy<=maxY;gy++){
+   const bucket=obstacleGrid.get(gx+','+gy);if(!bucket)continue;
+   for(const o of bucket)if(x>o.x-r&&x<o.x+o.w+r&&y>o.y-r&&y<o.y+o.h+r)return 1;
+  }
+ }
+ if(G&&G.W)for(const o of G.W)if(x>o.x-r&&x<o.x+o.w+r&&y>o.y-r&&y<o.y+o.h+r)return 1;
+ return 0;
+};
 function los(a,b){const n=Math.hypot(b.x-a.x,b.y-a.y)/22|0;for(let i=1;i<n;i++)if(hit(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n,0,a))return 0;return 1}
 // ---------- GAME ----------
 let G,cv=$('g'),cx=cv.getContext('2d'),mmx=$('mm').getContext('2d'),Z=1,cam={x:0,y:0},keys={},ms={x:0,y:0,d:0,b:0},editReleasePending=false,tc={},touchFire=0,MOB=matchMedia('(pointer:coarse)').matches||matchMedia('(hover:none)').matches||navigator.maxTouchPoints>0,selectedMode='';
@@ -1520,21 +1552,26 @@ function mv(p,dx,dy){
 }
 function mvBot(p,dx,dy){
   const speed=Math.hypot(dx,dy);if(speed<.001){mv(p,dx,dy);return}
-  const base=Math.atan2(dy,dx),radius=13;
-  const blocked=()=>{for(let d=18;d<=78;d+=12)if(hit(p.x+Math.cos(base)*d,p.y+Math.sin(base)*d,radius))return true;return false};
-  if(!blocked()){p.navBlockedSince=0;mv(p,dx,dy);return}
-  const offsets=[-.45,.45,-.9,.9,-1.35,1.35,-1.8,1.8,-2.35,2.35,Math.PI];
-  let bestAngle=base,bestScore=-Infinity,bestSide=p.navSide||1;
-  for(const offset of offsets){
-    const a=base+offset;let clear=0;
-    for(let d=18;d<=132;d+=12){if(hit(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d,radius))break;clear=d}
-    const side=Math.sign(offset)||bestSide;
-    const score=clear+Math.cos(offset)*30+(side===bestSide?5:0);
-    if(score>bestScore){bestScore=score;bestAngle=a;bestSide=side}
+  const base=Math.atan2(dy,dx),radius=13,now=G?G.T:0;
+  // Re-run the expensive obstacle fan only a few times per second per bot.
+  // Between checks, keep following the last safe heading.
+  if(!Number.isFinite(p.navAngle)||now>=(p.navNextCheckAt||0)){
+    const blocked=()=>{for(let d=18;d<=78;d+=12)if(hit(p.x+Math.cos(base)*d,p.y+Math.sin(base)*d,radius))return true;return false};
+    if(!blocked()){
+      p.navAngle=base;p.navNextCheckAt=now+.14;p.navBlockedSince=0;
+    }else{
+      const offsets=[-.45,.45,-.9,.9,-1.35,1.35,-1.8,1.8,-2.35,2.35,Math.PI];
+      let bestAngle=base,bestScore=-Infinity,bestSide=p.navSide||1;
+      for(const offset of offsets){
+        const a=base+offset;let clear=0;
+        for(let d=18;d<=132;d+=12){if(hit(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d,radius))break;clear=d}
+        const side=Math.sign(offset)||bestSide,score=clear+Math.cos(offset)*30+(side===bestSide?5:0);
+        if(score>bestScore){bestScore=score;bestAngle=a;bestSide=side}
+      }
+      p.navSide=bestSide;p.navAngle=bestAngle;p.navNextCheckAt=now+.18;p.navBlockedSince=(p.navBlockedSince||0)+1;
+    }
   }
-  p.navSide=bestSide;p.navBlockedSince=(p.navBlockedSince||0)+1;
-  const scale=Math.min(1,speed/Math.max(1,speed));
-  mv(p,Math.cos(bestAngle)*speed*scale,Math.sin(bestAngle)*speed*scale);
+  mv(p,Math.cos(p.navAngle)*speed,Math.sin(p.navAngle)*speed);
 }
 function ai(b,dt){if(!b||!b.alive||!G)return;if(G.mode==='box'){aiBox(b,dt);return}if(!Array.isArray(b.guns)||!b.guns.length){const fallback=GUNS[0];b.guns=[{t:0,a:fallback.m,r:0}];b.cur=0}b.cur=Math.max(0,Math.min(b.guns.length-1,Number.isInteger(b.cur)?b.cur:0));if(!b.guns[b.cur]||!GUNS[b.guns[b.cur].t]){b.guns[b.cur]={t:0,a:GUNS[0].m,r:0}}if(b.tg&&(!b.tg.alive||(!G.P.includes(b.tg)&&!(G.B||[]).includes(b.tg)))){b.tg=null;b.td=1e9;b.bf=false;b.bt=0}const Zn=G.z;
 const splashSlot=b.guns.findIndex(g=>GUNS[g.t]&&GUNS[g.t].pulseSplash);if(splashSlot>=0&&b.hp<b.mh*.72&&G.T>(b.splashUseAt||0)&&!b.use&&b.cd<=0&&b.rl<=0){b.splashUseAt=G.T+5;const prev=b.cur;swap(b,splashSlot);b.pulseSplashSelfUse=true;fire(b);b.pulseSplashSelfUse=false;if(b.guns.length)swap(b,Math.min(prev,b.guns.length-1))}
@@ -1667,7 +1704,7 @@ function drawWorldLabel(ctx,text,x,y,font,color='#fff',background='rgba(7,14,25,
 function draw(){const w=innerWidth,h=innerHeight,r=getRenderSize(),rw=r.w,rh=r.h;if(cv.width!==rw||cv.height!==rh){cv.width=rw;cv.height=rh}Z=G.mode==='box'?Math.min(1,Math.min(w/1320,h/820)):w<750?.7:1;const renderZ=Z*(rw/w);cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=(S.settings.textureQuality||'high')!=='low';cx.imageSmoothingQuality=S.settings.textureQuality==='high'?'high':'low';const u=G.u,T=G.T,sh=S.settings.screenShake&&G.hurt>0&&G.mode!=='box'?(R()-.5)*7:0;$('bpd').classList.toggle('h',!(u.pulseDashes>0));G.camShake=sh;cam.x=u.x-w/2/Z+sh;cam.y=u.y-h/2/Z+sh;
 cx.fillStyle=G.mode==='box'?'#101724':'#14407a';cx.fillRect(0,0,rw,rh);cx.setTransform(renderZ,0,0,renderZ,-cam.x*renderZ,-cam.y*renderZ);if(G.mode==='box'&&BOX_MAP)cx.drawImage(BOX_MAP,C-638,C-398);else cx.drawImage(MAP,0,0);const vw=w/Z/2+40,vh=h/Z/2+40,viewX=u.x,viewY=u.y,vis=o=>Math.abs(o.x-viewX)<vw&&Math.abs(o.y-viewY)<vh;
 for(const l of G.L)if(vis(l))lootD(l,T,u);
-for(const o of G.W)drawWall(o);
+for(const o of G.W)if(vis(o))drawWall(o);
 if(G.B&&G.mode!=='box')for(const b of G.B){if(!b.alive||!vis(b))continue;cx.save();cx.translate(b.x,b.y);cx.rotate(b.face||0);cx.fillStyle='#09101e';cx.strokeStyle=b.hitFlash>0?'#fff':b.color;cx.lineWidth=4;cx.beginPath();cx.roundRect(-24,-21,48,42,10);cx.fill();cx.stroke();cx.fillStyle=b.color;cx.fillRect(-15,-13,30,5);cx.fillRect(4,-4,11,5);cx.fillStyle='#dffaff';cx.beginPath();cx.arc(9,0,4,0,Math.PI*2);cx.fill();cx.restore();cx.fillStyle='#07101d';cx.fillRect(b.x-43,b.y-42,86,8);cx.fillStyle=b.phase===2?'#ff4bc8':b.color;cx.fillRect(b.x-41,b.y-40,82*Math.max(0,b.hp/b.mh),4);drawWorldLabel(cx,b.name,b.x,b.y-51,'900 11px Segoe UI,Arial',b.color,'rgba(7,16,29,.9)',7,18);if(b.telegraph>0){cx.globalAlpha=.3+.2*Math.sin(G.T*18);cx.fillStyle=b.color;cx.beginPath();if(b.attack==='ring')cx.arc(b.x,b.y,118,0,Math.PI*2);else{cx.moveTo(b.x,b.y);cx.arc(b.x,b.y,Math.min(390,Math.hypot(G.u.x-b.x,G.u.y-b.y)+80),b.attackAngle-.32,b.attackAngle+.32);cx.closePath()}cx.fill();cx.globalAlpha=1;cx.strokeStyle=b.color;cx.lineWidth=3;cx.setLineDash([8,7]);cx.beginPath();if(b.attack==='ring')cx.arc(b.x,b.y,118,0,Math.PI*2);else{cx.moveTo(b.x,b.y);cx.arc(b.x,b.y,Math.min(390,Math.hypot(G.u.x-b.x,G.u.y-b.y)+80),b.attackAngle-.32,b.attackAngle+.32);cx.closePath()}cx.stroke();cx.setLineDash([])}}
 for(const e of G.eb||[]){cx.globalAlpha=.9;cx.fillStyle=e.c;cx.beginPath();cx.arc(e.x,e.y,e.r||6,0,Math.PI*2);cx.fill();cx.globalAlpha=1}
 if(u.alive&&G.buildMode&&u.wc<=0){const pose=wallPose(u,u.ang),valid=wallValid(u,pose);drawWall({...pose,hp:250,maxHp:250,o:u},true,valid)}
@@ -1810,7 +1847,7 @@ function settingsMarkup(){
  const keys=[['pickup','Pick up item'],['build','Build wall'],['edit','Edit wall'],['reload','Reload'],['med','Use medkit'],['shield','Use shield'],['chug','Use Chug Jug'],['pause','Pause']];
  const binds=keys.map(([id,label])=>'<div class="bind-row"><span>'+label+'</span><button class="b g" id="bind-'+id+'" data-key="'+id+'" onclick="beginRebind(this.dataset.key)">'+String(c[id]||DEFAULT_GAME_SETTINGS.controls[id]).toUpperCase()+'</button></div>').join('');
  return '<h2>SETTINGS</h2>'+
- '<div class="settings-section"><h3>Update history · v1.1</h3><p class="settings-note">See what changed in the latest PixelRoyale updates.</p><p class="settings-note">Published build: 2026.12.25.2</p><button class="b" style="width:100%;margin-top:5px" type="button" onclick="pn(\'changelog\')">VIEW CHANGELOG</button></div>'+
+ '<div class="settings-section"><h3>Update history · v1.1</h3><p class="settings-note">See what changed in the latest PixelRoyale updates.</p><p class="settings-note">Published build: 2026.12.25.3</p><button class="b" style="width:100%;margin-top:5px" type="button" onclick="pn(\'changelog\')">VIEW CHANGELOG</button></div>'+
  '<div class="settings-section"><h3>Graphics</h3>'+
 
  '<label class="setting-line"><span>Graphics quality<small>Applies immediately. Low reduces effects for slower PCs; High enables all effects.</small></span><select class="graphics-select" name="graphicsQuality" onchange="setGraphicsQuality(this.value)"><option value="low" '+(q.graphicsQuality==='low'?'selected':'')+'>Low</option><option value="medium" '+(q.graphicsQuality==='medium'?'selected':'')+'>Medium</option><option value="high" '+(q.graphicsQuality==='high'?'selected':'')+'>High</option></select></label></div>'+
@@ -2325,14 +2362,14 @@ function mpSendState() {
 }
 setInterval(mpSendState, 125);
 
-</script><script src="pixelpass.js?v=20261225-2"></script>
+</script><script src="pixelpass.js?v=20261225-3"></script>
 <div id="ogModeLayer" class="h" aria-label="PixelRoyale OG game mode">
   <iframe id="ogModeFrame" title="PixelRoyale OG" src="about:blank" allow="autoplay; fullscreen; gamepad; pointer-lock" loading="eager"></iframe>
   <button type="button" id="ogReturnButton" onclick="exitOGMode()" aria-label="Return to the main PixelRoyale menu"><span aria-hidden="true">←</span> MAIN GAME</button>
 </div>
 <div id="pulseTrailer" aria-hidden="true" role="dialog" aria-label="PixelRoyale Season 1 Pulse cinematic trailer"><canvas id="pulseTrailerCanvas" aria-label="Animated PixelRoyale Season 1 trailer"></canvas><div id="pulseTrailerMeta">PIXELFORGE STUDIOS PRESENTS&nbsp; / &nbsp;SEASON 01</div><button id="pulseTrailerExit" type="button" onclick="closePulseTrailer()" aria-label="Exit trailer"><span>×</span><b>EXIT TRAILER</b></button><div id="pulseTrailerProgress" aria-hidden="true"><i></i></div></div>
-<script src="pulse-trailer.js?v=20261225-2"></script>
-<script src="game-upgrade.js?v=20261225-2"></script>
-<script src="quality-overhaul.js?v=20261225-2"></script>
-<script src="accessibility-input.js?v=20261225-2"></script>
+<script src="pulse-trailer.js?v=20261225-3"></script>
+<script src="game-upgrade.js?v=20261225-3"></script>
+<script src="quality-overhaul.js?v=20261225-3"></script>
+<script src="accessibility-input.js?v=20261225-3"></script>
 </body></html>
