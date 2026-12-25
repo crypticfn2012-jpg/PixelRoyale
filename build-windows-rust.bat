@@ -70,6 +70,23 @@ cargo --version
 if errorlevel 1 goto :rust_failed
 rustc --version
 if errorlevel 1 goto :rust_failed
+
+echo.
+echo Detecting a supported Visual Studio C++ build environment...
+set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
+if not exist "%VSWHERE%" (
+  echo Visual Studio Installer vswhere.exe was not found.
+  goto :msvc_missing
+)
+for /f "usebackq tokens=*" %%V in (`"%VSWHERE%" -version "[17.0,18.0)" -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VS2022_DIR=%%V"
+if not defined VS2022_DIR goto :msvc_missing
+if not exist "%VS2022_DIR%\Common7\Tools\VsDevCmd.bat" goto :msvc_missing
+echo Using Visual Studio 2022 C++ tools:
+echo %VS2022_DIR%
+call "%VS2022_DIR%\Common7\Tools\VsDevCmd.bat" -no_logo -arch=x64 -host_arch=x64
+if errorlevel 1 goto :msvc_missing
+where cl
+if errorlevel 1 goto :msvc_missing
 echo.
 echo Installing desktop build dependencies...
 cd /d "%DESKTOP_DIR%"
@@ -112,6 +129,17 @@ echo If it still fails, run this in Command Prompt:
 echo rustup toolchain uninstall stable-x86_64-pc-windows-msvc
 echo rmdir /s /q "%%USERPROFILE%%\.rustup\toolchains\stable-x86_64-pc-windows-msvc"
 echo rustup toolchain install stable-x86_64-pc-windows-msvc --profile minimal
+goto :failed
+:msvc_missing
+echo.
+echo A compatible Visual Studio 2022 C++ toolchain was not found or could not be loaded.
+echo The log shows Visual Studio 18 / MSVC 14.51, which is failing while compiling
+echo the vswhom-sys dependency used by the Tauri Windows bundler.
+echo Install Visual Studio 2022 Community or Build Tools with:
+echo - Desktop development with C++
+echo - MSVC v143 x64/x86 build tools
+echo - Windows 10 or Windows 11 SDK
+echo Then run this BAT file again.
 goto :failed
 :invalid_repo
 echo The downloaded folder does not look like the official PixelRoyale repository.
