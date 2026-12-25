@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node make-icon.js && node prepare-game.js && electron .",
     "build:portable": "node make-icon.js && node prepare-game.js && electron-builder --win portable --x64",
-    "build:rust": "node ../scripts/prepare-tauri-game.mjs && tauri build"
+    "build:rust": "node make-icon.js && node ../scripts/prepare-tauri-game.mjs && tauri build"
   },
   "devDependencies": {
     "electron": "^35.0.0",

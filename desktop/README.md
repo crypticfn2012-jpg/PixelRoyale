@@ -10,7 +10,7 @@ The Rust desktop version uses Tauri as its Windows application shell. The game i
 2. Clone the complete repository and switch to the `main` branch.
 3. Double-click `build-windows-rust.bat` in the repository root.
 
-The script updates the clean checkout from `origin/main`, installs desktop dependencies, stages the current game files, and builds the Rust/Tauri installer.
+The script corrects the Git remote to the official PixelRoyale repository, safely backs up diverged local commits, updates from `main`, installs desktop dependencies, creates the Windows icon for Tauri, stages the current game files, and builds the Rust/Tauri installer.
 
 **Output:** `desktop\src-tauri\target\release\bundle\nsis\`
 

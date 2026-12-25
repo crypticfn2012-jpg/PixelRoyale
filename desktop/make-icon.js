@@ -9,6 +9,8 @@ async function main() {
   const buildDir = path.join(__dirname, "build");
   const pngPath = path.join(buildDir, "icon.png");
   const icoPath = path.join(buildDir, "icon.ico");
+  const tauriIconDir = path.join(__dirname, "src-tauri", "icons");
+  const tauriIcoPath = path.join(tauriIconDir, "icon.ico");
 
   await fs.mkdir(buildDir, { recursive: true });
   const svg = await fs.readFile(svgPath);
@@ -19,7 +21,9 @@ async function main() {
 
   await fs.writeFile(pngPath, png);
   await fs.writeFile(icoPath, await pngToIco(png));
-  console.log("Created Windows icon from PixelRoyale.svg");
+  await fs.mkdir(tauriIconDir, { recursive: true });
+  await fs.copyFile(icoPath, tauriIcoPath);
+  console.log("Created Electron and Tauri Windows icons from PixelRoyale.svg");
 }
 
 main().catch(error => {
