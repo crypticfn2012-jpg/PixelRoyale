@@ -45,7 +45,7 @@ if errorlevel 1 goto :dirty_tree
 set "HAS_UNTRACKED="
 for /f "delims=" %%i in ('git ls-files --others --exclude-standard') do (
   set "UNTRACKED_PATH=%%i"
-  echo(!UNTRACKED_PATH!| findstr /I /B /C:"node_modules/" /C:"desktop/node_modules/" /C:"desktop/package-lock.json" /C:"desktop/dist/" /C:"desktop/build/" /C:"desktop/src-tauri/target/" /C:"desktop/src-tauri/resources/game/" /C:"desktop/src-tauri/gen/" /C:"desktop/src-tauri/Cargo.lock" >nul
+  echo(!UNTRACKED_PATH!| findstr /I /B /C:"node_modules/" /C:"desktop/node_modules/" /C:"desktop/package-lock.json" /C:"desktop/dist/" /C:"desktop/build/" /C:"desktop/src-tauri/target/" /C:"desktop/src-tauri/resources/game/" /C:"desktop/src-tauri/gen/" /C:"desktop/src-tauri/Cargo.lock" /C:"desktop/src-tauri/icons/icon.ico" >nul
   if errorlevel 1 (
     echo Untracked source file: !UNTRACKED_PATH!
     set "HAS_UNTRACKED=1"

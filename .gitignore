@@ -9,3 +9,4 @@ desktop/src-tauri/target/
 desktop/src-tauri/resources/game/
 desktop/src-tauri/gen/
 desktop/src-tauri/Cargo.lock
+desktop/src-tauri/icons/icon.ico
