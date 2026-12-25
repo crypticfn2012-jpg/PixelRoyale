@@ -52,7 +52,6 @@ git -C "%BUILD_DIR%" log -1 --oneline
 echo.
 echo Checking and repairing the Rust MSVC toolchain...
 echo This ensures Cargo, rustc and the Windows standard library are installed.
-set "RUSTUP_TOOLCHAIN=%RUST_TOOLCHAIN%"
 set "PATH=%USERPROFILE%\.cargo\bin;%PATH%"
 rem The existing toolchain may have a broken rustup component manifest.
 rem Remove this one toolchain cleanly, then install a fresh minimal MSVC toolchain.
@@ -66,6 +65,7 @@ if errorlevel 1 (
 )
 rustup toolchain install "%RUST_TOOLCHAIN%" --profile minimal
 if errorlevel 1 goto :rust_failed
+set "RUSTUP_TOOLCHAIN=%RUST_TOOLCHAIN%"
 cargo --version
 if errorlevel 1 goto :rust_failed
 rustc --version
