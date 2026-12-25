@@ -449,3 +449,45 @@ canvas#g{
 .bar i{border-radius:4px;}
 #tip{background:rgba(19,39,57,.92);border:2px solid #e7bd6c;color:#fff4d4;padding:7px 12px;text-shadow:1px 2px #142333;}
 #mb .b,#pa{border-radius:10px!important;border:2px solid rgba(255,255,255,.24)!important;box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.28)!important;}
+
+
+/* PULSE NEWS SIDE DOCK
+   Keep the news card in the unused left rail below the logo. It no longer
+   blocks the central fighter or the right-side navigation and mode controls. */
+#mn #pulseNewsPanel{
+  position:fixed;
+  z-index:10000;
+  left:clamp(12px,2.3vw,34px);
+  right:auto;
+  top:clamp(276px,30vh,330px);
+  bottom:auto;
+  transform:none;
+  width:min(420px,calc(100vw - 32px));
+  max-height:calc(100dvh - clamp(276px,30vh,330px) - 18px);
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+}
+#mn #pulseNewsPanel.h{display:none!important}
+
+@media(max-width:760px){
+  #mn #pulseNewsPanel{
+    left:12px;
+    right:auto;
+    top:calc(190px + var(--pr-safe-top,0px));
+    width:min(420px,calc(100vw - 24px));
+    max-height:min(38dvh,calc(100dvh - 300px - var(--pr-safe-top,0px) - var(--pr-safe-bottom,0px)));
+    padding:18px 16px 16px;
+  }
+}
+
+@media(max-height:520px) and (min-width:761px){
+  #mn #pulseNewsPanel{
+    left:12px;
+    top:calc(112px + var(--pr-safe-top,0px));
+    width:min(420px,calc(48vw - 18px));
+    max-height:calc(100dvh - 128px - var(--pr-safe-top,0px) - var(--pr-safe-bottom,0px));
+    padding:16px;
+  }
+}
