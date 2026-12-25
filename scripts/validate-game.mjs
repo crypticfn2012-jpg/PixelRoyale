@@ -37,9 +37,9 @@ try {
   if (!/\$\('hud'\)\.classList\.add\('h'\)/.test(mainHtml)) throw new Error("Menu must hide the gameplay HUD.");
   if (/while\(performance\.now\(\)-t0<2400\)/.test(mainHtml)) throw new Error("The forced 2.4-second startup delay must stay removed.");
   if (!/function scheduleMenuFrame\(delay\)/.test(mainHtml)) throw new Error("The menu renderer must remain throttled.");
-  if (!/function togglePulseNews\\(open\\)\\{[\\s\\S]*?panel\\.setAttribute\\('aria-hidden'/.test(mainHtml)) throw new Error("Pulse news must keep its accessibility state in sync when opened or closed.");
-  if (!/btn\\.focus\\(\\{preventScroll:true\\}\\)/.test(mainHtml)) throw new Error("Closing Pulse news must return focus to its launcher.");
-  if (/news&&!news\\.classList\\.contains\\('h'\\)/.test(mainHtml)) throw new Error("Pulse news must not stop the animated lobby background.");
+  if (!/function togglePulseNews\(open\)\{[\s\S]*?panel\.setAttribute\('aria-hidden'/.test(mainHtml)) throw new Error("Pulse news must keep its accessibility state in sync when opened or closed.");
+  if (!/btn\.focus\(\{preventScroll:true\}\)/.test(mainHtml)) throw new Error("Closing Pulse news must return focus to its launcher.");
+  if (/news&&!news\.classList\.contains\('h'\)/.test(mainHtml)) throw new Error("Pulse news must not stop the animated lobby background.");
   if (!qualityCss.includes("PULSE NEWS SIDE DOCK") || !qualityCss.includes("#mn #pulseNewsPanel")) throw new Error("Pulse news must use the non-centred menu side dock.");
   if (!/paths\[i&3\]\.rect/.test(mainHtml)) throw new Error("Map ground texture must use batched drawing paths.");
   if (!/BOX_MAP\.width=w\+pad\*2/.test(mainHtml)) throw new Error("Box Fights must keep its compact arena canvas.");
