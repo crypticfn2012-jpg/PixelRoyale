@@ -1,18 +1,4 @@
-/* PixelRoyale — single source of truth for every weapon.
- *
- * ADDING / EDITING WEAPONS
- * Add one complete object to the appropriate array below. Every entry owns its ID,
- * display name, icon filename, combat stats, allowed modes and loot weight.
- * modes: 'br', 'box', 'roulette', 'og'. spawnWeight:0 disables random loot.
- * rouletteOrder sets a Roulette stage. guaranteedSpawn enables BR floor placement.
- *
- * Standard gun stats: d=damage, r=spread, s=projectile speed, m=magazine,
- * rl=reload seconds, sp=spread growth, p=pellets/burst, rg=AI range,
- * c=projectile colour, v=weapon strength score.
- * Melee entries additionally use type:'melee', reach, cooldown and cone.
- * Keep existing numeric order stable: matches and snapshots refer to weapon indices.
- * OG weapons retain g/bu for their original OG rendering geometry.
- */
+
 (function(root){'use strict';
 const mainBase=[
   {
