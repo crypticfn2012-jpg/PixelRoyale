@@ -234,8 +234,8 @@
       if (!clearPath(angle, distance)) continue;
       const nx = p.x + Math.cos(angle) * distance, ny = p.y + Math.sin(angle) * distance;
       const progress = goal ? Math.hypot(goal.x - nx, goal.y - ny) - before : 0;
-      const turnCost = Math.abs(offset) * 13;
-      const continuity = p.navAngle == null ? 0 : Math.abs(Math.atan2(Math.sin(angle-p.navAngle),Math.cos(angle-p.navAngle))) * 4;
+      const turnCost = Math.abs(offset) * 16;
+      const continuity = p.navAngle == null ? 0 : Math.abs(Math.atan2(Math.sin(angle-p.navAngle),Math.cos(angle-p.navAngle))) * 24;
       const score = progress + turnCost + continuity;
       if (score < bestScore) { bestScore = score; best = {angle,nx,ny}; }
     }
@@ -285,14 +285,14 @@
       if (b.stuckFor > 1.05 && G.T >= (b.stuckRecoverAt || 0)) {
         const target = b.tg, base = Math.atan2(target.y - b.y, target.x - b.x);
         let best = null, bestDistance = Math.hypot(target.x - b.x, target.y - b.y);
-        for (const offset of [-1.25, 1.25, -1.8, 1.8, -2.5, 2.5, Math.PI]) {
-          const a = base + offset, x = b.x + Math.cos(a) * 34, y = b.y + Math.sin(a) * 34;
+        for (const radius of [30, 44, 60]) for (const offset of [-1.1, 1.1, -1.7, 1.7, -2.35, 2.35, Math.PI]) {
+          const a = base + offset, x = b.x + Math.cos(a) * radius, y = b.y + Math.sin(a) * radius;
           const d = Math.hypot(target.x - x, target.y - y);
           if (d < bestDistance && !hit(x, y, 13)) { best = { x, y }; bestDistance = d; }
         }
-        if (best) { mv(b, best.x - b.x, best.y - b.y); b.stuckFor = .2; }
-        else { b.sd = -(b.sd || 1); b.sdt = 0; b.wp = null; b.th = 0; b.tg = null; b.td = 1e9; b.stuckFor = 0; }
-        b.stuckRecoverAt = G.T + .45;
+        if (best) { b.navAngle=Math.atan2(best.y-b.y,best.x-b.x); b.navNextCheckAt=G.T+.3; mv(b, best.x - b.x, best.y - b.y); b.stuckFor = .15; }
+        else { b.sd = -(b.sd || 1); b.sdt = .9; b.navNextCheckAt=0; b.wp = null; b.stuckFor = .25; }
+        b.stuckRecoverAt = G.T + .7;
       }
     } else if (b) b.stuckFor = 0;
     if (b.alive && G && G.mode !== 'box' && G.T > 12) {
