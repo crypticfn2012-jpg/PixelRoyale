@@ -27,7 +27,7 @@ function hash(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.cha
 function dailyPlaytimeRewards(date){
  const key=dayKey(date);let seed=hash('pixelroyale-playtime-'+key)||1;
  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
- const pool=[];[['skin',SK],['tr',TR],['wl',WL]].forEach(([kind,list])=>list.forEach((item,index)=>{if(index>0&&item[0]!=='Windows 11'&&!(kind==='skin'&&index>=32&&index<=41)&&!(kind==='tr'&&index>=25&&index<=34)&&!(kind==='wl'&&index>=18&&index<=27))pool.push({kind,index,name:item[0],color:item[1]})}));
+ const pool=[];[['skin',SK],['tr',TR],['wl',WL]].forEach(([kind,list])=>list.forEach((item,index)=>{if(index>0&&item[0]!=='Windows 11'&&!(kind==='skin'&&(index>=32&&index<=41||item[0]==='Signal Vanguard'))&&!(kind==='tr'&&index>=25&&index<=34)&&!(kind==='wl'&&index>=18&&index<=27))pool.push({kind,index,name:item[0],color:item[1]})}));
  for(let i=pool.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
  return pool.slice(0,8).map((item,i)=>({...item,minutes:PLAYTIME_MINUTES[i],id:key+'-'+item.kind+'-'+item.index}));
 }
