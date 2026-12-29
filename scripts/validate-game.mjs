@@ -46,7 +46,7 @@ try {
   if (!/else if\(offset===1\)item=\{kind:"build",index:18\+section/.test(pixelPassSource) || !/else if\(offset===6\)item=\{kind:"trail",index:25\+section/.test(pixelPassSource)) throw new Error("Headwear replacement rewards must use the fixed pass build and trail catalogues.");
   if (!mainHtml.includes("Signal Vanguard") || !mainHtml.includes("i>=32&&i<=41")) throw new Error("Pixel Pass skins must remain unavailable in the shop.");
   if (!/S\.own=SK\.map\(\(\)=>1\);S\.ot=TR\.map\(\(\)=>1\);S\.ow=WL\.map\(\(\)=>1\)/.test(mainHtml)) throw new Error("Developer accounts must automatically receive every current skin, trail and build cosmetic.");
-  if (!mainHtml.includes("Desktop Royal")) throw new Error("Desktop exclusive ownership must not depend on the last cosmetic index.");
+  if (!upgrade.includes("Desktop Royal") || !mainHtml.includes("item[0]===")) throw new Error("Desktop exclusive ownership must not depend on the last cosmetic index.");
   if (!mainHtml.includes("pchar(ctx,SK[32][1],0,large?4.5:1,0)")) throw new Error("Emote preview character arguments are invalid.");
   if (!/b\.separationCheckAt=G\.T\+\.12/.test(mainHtml)) throw new Error("Bot separation work must be throttled.");
   if (!/enabled:false,bossesPerMatch:0/.test(mainHtml)) throw new Error("Pulse bosses must remain disabled.");
