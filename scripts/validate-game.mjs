@@ -36,6 +36,9 @@ try {
   if (!accountModule.includes('signInWithPopup') || !accountModule.includes('getFirestore')) throw new Error("Google authentication and cloud saves must both be configured.");
   if (!accountModule.includes('window.PIXELROYALE_DESKTOP')) throw new Error("Google sign-in must be disabled in the desktop build.");
   if (!readFileSync(join(root, "firestore.rules"), "utf8").includes("request.auth.uid == userId")) throw new Error("Cloud saves must be restricted to their owner.");
+  const cosmeticsSource = readFileSync(join(root, "cosmetics.js"), "utf8");
+  if (/\bHT\b|\bhatd\s*\(|kind\s*:\s*["']hat["']/.test(mainHtml + upgrade + cosmeticsSource)) throw new Error("Removed headwear system must not be present.");
+  if (!mainHtml.includes("Signal Vanguard") || !cosmeticsSource.includes("Circuit Breaker") || !cosmeticsSource.includes("Ion Wake")) throw new Error("New cosmetic catalog entries are missing.");
   if (!/enabled:false,bossesPerMatch:0/.test(mainHtml)) throw new Error("Pulse bosses must remain disabled.");
   if (!/G\.B=\[\];G\.eb=\[\]/.test(mainHtml)) throw new Error("Boss and boss-projectile state must start empty.");
   if (!/Collision-aware stuck recovery/.test(upgrade) || !/b\.stuckRecoverAt/.test(upgrade)) throw new Error("Bot stuck recovery is missing.");
