@@ -42,6 +42,10 @@ try {
   if (/news&&!news\.classList\.contains\('h'\)/.test(mainHtml)) throw new Error("Pulse news must not stop the animated lobby background.");
   if (!qualityCss.includes("PULSE NEWS SIDE DOCK") || !qualityCss.includes("#mn #pulseNewsPanel")) throw new Error("Pulse news must use the non-centred menu side dock.");
   if (!/paths\[i&3\]\.rect/.test(mainHtml)) throw new Error("Map ground texture must use batched drawing paths.");
+  if (!/MAP_BITMAP_SCALE=MAP_LOW_END \? 0\.62 : 0\.74/.test(mainHtml)) throw new Error("Island map must use a reduced backing resolution on lower-end devices.");
+  if (!/MAP_GRASS_COUNT=MAP_LOW_END \? 4600 : 7600/.test(mainHtml)) throw new Error("Island grass density must be capped for lower-end devices.");
+  if (!/drawImage\(MAP,0,0,W,W\)/.test(mainHtml)) throw new Error("The scaled island map must be drawn at world dimensions.");
+  if (!/scheduleMenuFrame\(1000\/24\)/.test(mainHtml)) throw new Error("The lobby renderer must remain capped to reduce idle CPU usage.");
   if (!/BOX_MAP\.width=w\+pad\*2/.test(mainHtml)) throw new Error("Box Fights must keep its compact arena canvas.");
   if (!/function schedulePadPoll\(delay\)/.test(accessibility)) throw new Error("Gamepad polling must remain throttled.");
   if (desktopPackage.version !== "1.0.6") throw new Error("Desktop version and portable artifact must be bumped together.");
