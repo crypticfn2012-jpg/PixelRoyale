@@ -11,7 +11,7 @@ The browser client uses Firebase Authentication (Google provider) and Cloud Fire
 
 ## How it behaves
 - Google login is available on the normal browser site only; it is hidden in CrazyGames and the desktop build.
-- Existing local progress is merged into the signed-in account on first login. For numeric progress, the higher value is retained; owned-item arrays are combined. Existing equipped choices and settings remain local when merging.
+- Existing local progress is merged into the signed-in account on first login. For numeric progress, the higher value is retained; owned-item arrays are combined. Existing equipped choices remain local when merging; cloud account settings are restored on other browsers.
 - Subsequent game saves are written locally immediately and queued to Firestore.
 - The top-left account card opens profile settings when signed in. The display name can be changed there.
 - Signing out leaves the local save on the current browser/device.
