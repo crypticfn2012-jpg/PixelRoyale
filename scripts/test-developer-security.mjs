@@ -35,6 +35,11 @@ assert.equal(context.normal, true);
 
 assert.match(worker, /verifyFirebaseIdToken\(match\[1\]\)/, "Worker must verify the bearer Firebase ID token");
 assert.match(worker, /claims\.aud !== FIREBASE_PROJECT_ID/, "Firebase project audience must be checked");
+assert.match(worker, /crypto\.subtle\.verify/, "Worker must verify the JWT signature cryptographically");
+assert.match(worker, /claims\.exp <= now/, "Expired Firebase tokens must be rejected");
+assert.match(worker, /typeof claims\.sub !== "string"/, "Firebase token subject must be a UID string");
+assert.match(worker, /if \(!env\.PR_DEVELOPER_UIDS\)[\s\S]*?503/, "Missing server allowlist must fail closed");
+assert.ok(worker.indexOf("if (isDeveloperCommand(data))") < worker.indexOf('if (!a.roomCode || a.status !== "room")'), "Developer packets must be rejected even before a WebSocket joins a room");
 assert.match(worker, /claims\.iss !== "https:\/\/securetoken\.google\.com\/" \+ FIREBASE_PROJECT_ID/, "Firebase token issuer must be checked");
 assert.match(worker, /developerUidAllowed\(uid, env\.PR_DEVELOPER_UIDS\)/, "Worker must use its server-side UID allowlist");
 assert.match(worker, /if \(isDeveloperCommand\(data\)\)[\s\S]*?return;/, "Worker must reject developer WebSocket packets");
