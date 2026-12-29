@@ -456,15 +456,18 @@
   }
   function rouletteHud() {
     if (!rouletteActive || !G || !G.u || G.mode !== 'roulette') return;
+    cx.save(); const hudScale=Number.isFinite(renderScale)&&renderScale>0?renderScale:1;
+    // Draw in CSS-pixel coordinates even when the game canvas backing store is scaled.
     const w = Math.max(1, Math.min(innerWidth, 420)), x = innerWidth / 2, y = 18;
-    cx.save(); const hudScale=Number.isFinite(renderScale)?renderScale:1; cx.setTransform(hudScale,0,0,hudScale,0,0);
+    cx.setTransform(hudScale,0,0,hudScale,0,0);
+    const hx=x/hudScale, hy=y/hudScale, hw=w/hudScale;
     cx.fillStyle = 'rgba(7,15,30,.88)'; cx.strokeStyle = '#53e7e7'; cx.lineWidth = 2;
-    cx.beginPath(); cx.roundRect(x-w/2,y,w,70,12); cx.fill(); cx.stroke();
-    cx.textAlign='center'; cx.textBaseline='middle'; cx.fillStyle='#66f4f0'; cx.font='900 11px Segoe UI,Arial'; cx.fillText('WEAPON ROULETTE',x,y+14);
+    cx.beginPath(); cx.roundRect(hx-hw/2,hy,hw,70/hudScale,12/hudScale); cx.fill(); cx.stroke();
+    cx.textAlign='center'; cx.textBaseline='middle'; cx.fillStyle='#66f4f0'; cx.font='900 11px Segoe UI,Arial'; cx.fillText('WEAPON ROULETTE',hx,hy+14/hudScale);
     cx.fillStyle='#fff'; cx.font='900 17px Segoe UI,Arial';
-    cx.fillText('WEAPON '+(G.u.rouletteStage+1)+' / '+ROULETTE_GUN_ORDER.length,x,y+36);
+    cx.fillText('WEAPON '+(G.u.rouletteStage+1)+' / '+ROULETTE_GUN_ORDER.length,hx,hy+36/hudScale);
     cx.fillStyle='#c7d7e8'; cx.font='700 11px Segoe UI,Arial';
-    cx.fillText(rouletteWeaponName(G.u.rouletteStage),x,y+55);
+    cx.fillText(rouletteWeaponName(G.u.rouletteStage),hx,hy+55/hudScale);
     cx.restore();
   }
   function addRouletteMenuOption() {
