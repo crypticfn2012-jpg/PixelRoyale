@@ -1592,13 +1592,20 @@ function mvBot(p,dx,dy){
     }else{
       const offsets=[-.45,.45,-.9,.9,-1.35,1.35,-1.8,1.8,-2.35,2.35,Math.PI];
       let bestAngle=base,bestScore=-Infinity,bestSide=p.navSide||1;
+      const previousAngle=Number.isFinite(p.navAngle)?p.navAngle:null;
+      let previousClear=0;
+      if(previousAngle!=null)for(let d=18;d<=132;d+=12){if(hit(p.x+Math.cos(previousAngle)*d,p.y+Math.sin(previousAngle)*d,radius))break;previousClear=d}
       for(const offset of offsets){
         const a=base+offset;let clear=0;
         for(let d=18;d<=132;d+=12){if(hit(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d,radius))break;clear=d}
-        const side=Math.sign(offset)||bestSide,score=clear+Math.cos(offset)*30+(side===bestSide?5:0);
+        const side=Math.sign(offset)||bestSide;
+        const continuity=previousAngle==null?0:Math.max(0,1-Math.abs(Math.atan2(Math.sin(a-previousAngle),Math.cos(a-previousAngle)))/Math.PI)*22;
+        const score=clear+Math.cos(offset)*30+(side===bestSide?14:0)+continuity;
         if(score>bestScore){bestScore=score;bestAngle=a;bestSide=side}
       }
-      p.navSide=bestSide;p.navAngle=bestAngle;p.navNextCheckAt=now+.18;p.navBlockedSince=(p.navBlockedSince||0)+1;
+      // Keep the existing escape lane unless a new route is clearly better.
+      if(previousAngle!=null&&previousClear>=36&&bestScore<previousClear+44)bestAngle=previousAngle;
+      p.navSide=bestSide;p.navAngle=bestAngle;p.navNextCheckAt=now+.28;p.navBlockedSince=(p.navBlockedSince||0)+1;
     }
   }
   mv(p,Math.cos(p.navAngle)*speed,Math.sin(p.navAngle)*speed);
