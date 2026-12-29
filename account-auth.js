@@ -22,6 +22,8 @@ const provider = new GoogleAuthProvider();
 provider.setCustomParameters({ prompt: "select_account" });
 let currentUser = null;
 let username = "";
+let isDeveloper = false;
+const DEVELOPER_EMAIL = "crypticfn2012@gmail.com";
 let saveTimer = 0;
 let lastSave = Promise.resolve();
 
@@ -145,15 +147,22 @@ function openPanel() {
   overlay.hidden = false;
   input && input.focus();
 }
+function hasVerifiedGoogleDeveloperAccess(user) {
+  return !!(user && user.emailVerified && String(user.email || "").trim().toLowerCase() === DEVELOPER_EMAIL &&
+    Array.isArray(user.providerData) && user.providerData.some(provider => provider.providerId === "google.com"));
+}
 onAuthStateChanged(auth, async user => {
   currentUser = user || null;
   username = "";
+  isDeveloper = hasVerifiedGoogleDeveloperAccess(currentUser);
   if (currentUser) {
     try { await fetchAndMerge(currentUser); }
     catch (error) { console.error("PixelRoyale account sync failed:", error); window.alert("Signed in, but cloud save could not load. Check your Firestore setup and security rules."); }
   }
+  // Re-apply after cloud merge so a previous cloud snapshot cannot remove developer entitlements.
+  if (isDeveloper && typeof window.pixelAccountApplyDeveloper === "function") window.pixelAccountApplyDeveloper();
   updateLobby();
   if (typeof window.ui === "function") window.ui();
 });
-window.PRAccount = { get currentUser(){ return currentUser; }, get username(){ return username; }, signIn, openPanel, queueSave, async flush(){ clearTimeout(saveTimer); await lastSave; } };
+window.PRAccount = { get currentUser(){ return currentUser; }, get username(){ return username; }, get isDeveloper(){ return isDeveloper; }, signIn, openPanel, queueSave, async flush(){ clearTimeout(saveTimer); await lastSave; } };
 }
