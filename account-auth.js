@@ -11,6 +11,10 @@ const firebaseConfig = {
   appId: "1:562753226206:web:ea261c17abeaa46310094f"
 };
 
+const restrictedBuild = !!window.PIXELROYALE_DESKTOP || !!(window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.environment !== "disabled");
+if (restrictedBuild) {
+  window.PRAccount = { currentUser: null, username: "", signIn(){}, openPanel(){} };
+} else {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -152,3 +156,4 @@ onAuthStateChanged(auth, async user => {
   if (typeof window.ui === "function") window.ui();
 });
 window.PRAccount = { get currentUser(){ return currentUser; }, get username(){ return username; }, signIn, openPanel, queueSave, async flush(){ clearTimeout(saveTimer); await lastSave; } };
+}
