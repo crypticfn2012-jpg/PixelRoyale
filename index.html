@@ -1129,7 +1129,7 @@ function body(col,ang,gt,fl,rarity=0,rouletteKnife=false,overlordStage=1){
  // Keep the original simple face eyes; pass skins may tint them without adding protruding hair.
  cx.fillStyle=passLook?passLook.eyes:"#20252b";cx.fillRect(9.1,-2.6,2.1,1.9);cx.fillRect(9.1,.8,2.1,1.9);
  cx.fillStyle='rgba(255,255,255,.65)';cx.fillRect(7,-3,1.5,1.4);
- /* Player headwear intentionally disabled to prevent the old pass hat glitch. */
+ 
 
 }
 function pchar(c2,col,ang,sc,gt,stage=1){const o=cx;cx=c2;cx.save();cx.translate(c2.canvas.width/2-4*sc,c2.canvas.height/2);cx.scale(sc,sc);body(col,ang,gt,0,0,false,stage);cx.restore();cx=o}
