@@ -14,7 +14,7 @@ const mainBase=[
     "c": "#c4cbd6",
     "v": 1,
     "id": "pistol",
-    "icon": "Pistol.png",
+    "icon": "assets/Pistol.png",
     "modes": [
       "br",
       "box",
@@ -38,7 +38,7 @@ const mainBase=[
     "c": "#62c8f2",
     "v": 2,
     "id": "smg",
-    "icon": "SMG.png",
+    "icon": "assets/SMG.png",
     "modes": [
       "br",
       "box",
@@ -62,7 +62,7 @@ const mainBase=[
     "c": "#ffb451",
     "v": 2.5,
     "id": "shotgun",
-    "icon": "Shotgun.png",
+    "icon": "assets/Shotgun.png",
     "modes": [
       "br",
       "box",
@@ -86,7 +86,7 @@ const mainBase=[
     "c": "#79df8a",
     "v": 3,
     "id": "assault-rifle",
-    "icon": "AR.png",
+    "icon": "assets/AR.png",
     "modes": [
       "br",
       "box",
@@ -110,7 +110,7 @@ const mainBase=[
     "c": "#b68cff",
     "v": 2.8,
     "id": "sniper",
-    "icon": "Sniper.png",
+    "icon": "assets/Sniper.png",
     "modes": [
       "br",
       "box",
@@ -134,7 +134,7 @@ const mainBase=[
     "c": "#4de3d0",
     "v": 3.1,
     "id": "pulse-rifle",
-    "icon": "PulseRifle.png",
+    "icon": "assets/PulseRifle.png",
     "modes": [
       "br",
       "box",
@@ -160,7 +160,7 @@ const mainBase=[
     "knock": 105,
     "selfKnock": 66,
     "id": "flint-knock",
-    "icon": "Flint-Knock.png",
+    "icon": "assets/Flint-Knock.png",
     "modes": [
       "br",
       "box",
@@ -184,7 +184,7 @@ const mainBase=[
     "c": "#cf9c69",
     "v": 3.15,
     "id": "the-outlaw",
-    "icon": "TheOutlaw.png",
+    "icon": "assets/TheOutlaw.png",
     "modes": [
       "br",
       "box",
@@ -208,7 +208,7 @@ const mainBase=[
     "c": "#8fb9db",
     "v": 3.35,
     "id": "scout-dmr",
-    "icon": "Scout DMR.png",
+    "icon": "assets/Scout DMR.png",
     "modes": [
       "br",
       "box",
@@ -233,7 +233,7 @@ const mainBase=[
     "v": 3.05,
     "knock": 26,
     "id": "pulse-blaster",
-    "icon": "Pulse Blaster.png",
+    "icon": "assets/Pulse Blaster.png",
     "modes": [
       "br",
       "box",
@@ -257,7 +257,7 @@ const mainBase=[
     "c": "#e5b86f",
     "v": 3.25,
     "id": "hand-cannon",
-    "icon": "Hand Cannon.png",
+    "icon": "assets/Hand Cannon.png",
     "modes": [
       "br",
       "box",
@@ -281,7 +281,7 @@ const mainBase=[
     "c": "#62c8f2",
     "v": 2.4,
     "id": "buzz-smg",
-    "icon": "Buzz SMG.png",
+    "icon": "assets/Buzz assets/SMG.png",
     "modes": [
       "br",
       "box",
@@ -305,7 +305,7 @@ const mainBase=[
     "c": "#ffb451",
     "v": 2.85,
     "id": "double-tap",
-    "icon": "DoubleTap.png",
+    "icon": "assets/DoubleTap.png",
     "modes": [
       "br",
       "box",
@@ -329,7 +329,7 @@ const mainBase=[
     "c": "#8fb9db",
     "v": 3.25,
     "id": "burst-ar",
-    "icon": "BurstAR.png",
+    "icon": "Burstassets/AR.png",
     "modes": [
       "br",
       "box",
@@ -357,7 +357,7 @@ const mainPulse=[
     "pulse": true,
     "perk": "shieldSiphon",
     "id": "pulse-pistol",
-    "icon": "Pistol.png",
+    "icon": "assets/Pistol.png",
     "modes": [
       "br",
       "box",
@@ -382,7 +382,7 @@ const mainPulse=[
     "pulse": true,
     "perk": "ramp",
     "id": "pulse-smg",
-    "icon": "SMG.png",
+    "icon": "assets/SMG.png",
     "modes": [
       "br",
       "box",
@@ -407,7 +407,7 @@ const mainPulse=[
     "pulse": true,
     "perk": "closeBurst",
     "id": "pulse-scattergun",
-    "icon": "Shotgun.png",
+    "icon": "assets/Shotgun.png",
     "modes": [
       "br",
       "box",
@@ -432,7 +432,7 @@ const mainPulse=[
     "pulse": true,
     "perk": "overcharge",
     "id": "pulse-assault-rifle",
-    "icon": "AR.png",
+    "icon": "assets/AR.png",
     "modes": [
       "br",
       "box",
@@ -458,7 +458,7 @@ const mainPulse=[
     "perk": "pierce",
     "knock": 12,
     "id": "pulse-longshot",
-    "icon": "Sniper.png",
+    "icon": "assets/Sniper.png",
     "modes": [
       "br",
       "box",
@@ -483,7 +483,7 @@ const mainPulse=[
     "pulse": true,
     "perk": "chain",
     "id": "pulsewave-rifle",
-    "icon": "PulseRifle.png",
+    "icon": "assets/PulseRifle.png",
     "modes": [
       "br",
       "box",
@@ -510,7 +510,7 @@ const mainPulse=[
     "pulse": true,
     "perk": "backblast",
     "id": "pulse-flint",
-    "icon": "Flint-Knock.png",
+    "icon": "assets/Flint-Knock.png",
     "modes": [
       "br",
       "box",
@@ -535,7 +535,7 @@ const mainPulse=[
     "pulse": true,
     "perk": "mark",
     "id": "pulse-outlaw",
-    "icon": "PulseOutlaw.png",
+    "icon": "assets/PulseOutlaw.png",
     "modes": [
       "br",
       "box"
@@ -558,7 +558,7 @@ const mainPulse=[
     "pulse": true,
     "perk": "steady",
     "id": "pulse-scout",
-    "icon": "PulseScout.png",
+    "icon": "assets/PulseScout.png",
     "modes": [
       "br",
       "box"
@@ -582,7 +582,7 @@ const mainPulse=[
     "pulse": true,
     "perk": "repulse",
     "id": "pulse-blaster",
-    "icon": "PulseBlaster.png",
+    "icon": "assets/PulseBlaster.png",
     "modes": [
       "br",
       "box"
@@ -605,7 +605,7 @@ const mainPulse=[
     "pulse": true,
     "perk": "shieldbreak",
     "id": "pulse-hand-cannon",
-    "icon": "PulseHandCannon.png",
+    "icon": "assets/PulseHandCannon.png",
     "modes": [
       "br",
       "box"
@@ -628,7 +628,7 @@ const mainPulse=[
     "pulse": true,
     "perk": "heat",
     "id": "pulse-buzz-smg",
-    "icon": "PulseBuzzSMG.png",
+    "icon": "assets/PulseBuzzassets/SMG.png",
     "modes": [
       "br",
       "box"
@@ -651,7 +651,7 @@ const mainPulse=[
     "pulse": true,
     "perk": "echo",
     "id": "pulse-double-tap",
-    "icon": "PulseDoubleTap.png",
+    "icon": "Pulseassets/DoubleTap.png",
     "modes": [
       "br",
       "box"
@@ -674,7 +674,7 @@ const mainPulse=[
     "pulse": true,
     "perk": "ion",
     "id": "pulse-burst-ar",
-    "icon": "PulseBurstAR.png",
+    "icon": "PulseBurstassets/AR.png",
     "modes": [
       "br",
       "box"
@@ -700,7 +700,7 @@ const mainBoss=[
     "bossOnly": true,
     "perk": "bossArc",
     "id": "warden-core",
-    "icon": "WardenCore.png",
+    "icon": "assets/WardenCore.png",
     "modes": [
       "br"
     ],
@@ -723,7 +723,7 @@ const mainBoss=[
     "bossOnly": true,
     "perk": "bossRift",
     "id": "ravager-driver",
-    "icon": "PulseBlaster.png",
+    "icon": "assets/PulseBlaster.png",
     "modes": [
       "br"
     ],
@@ -746,7 +746,7 @@ const mainBoss=[
     "bossOnly": true,
     "perk": "bossPierce",
     "id": "oracle-lance",
-    "icon": "WardenCore.png",
+    "icon": "assets/WardenCore.png",
     "modes": [
       "br"
     ],
@@ -770,7 +770,7 @@ const mainSpecial=[
     "pulse": true,
     "pulseSplash": true,
     "id": "pulse-splash",
-    "icon": "PulseSplash.png",
+    "icon": "assets/PulseSplash.png",
     "modes": [
       "br"
     ],
@@ -780,7 +780,7 @@ const mainSpecial=[
   {
     "id": "roulette-knife",
     "n": "Combat Knife",
-    "icon": "Knife.svg",
+    "icon": "assets/Knife.svg",
     "type": "melee",
     "d": 52,
     "r": 0,
@@ -805,7 +805,7 @@ const mainSpecial=[
   {
     "id": "pixel-rifle",
     "n": "Pixel Rifle",
-    "icon": "PixelRifle.svg",
+    "icon": "assets/PixelRifle.svg",
     "type": "gun",
     "d": 24,
     "r": 0.12,
@@ -824,7 +824,7 @@ const mainSpecial=[
   {
     "id": "pixel-smg",
     "n": "Pixel SMG",
-    "icon": "PixelSMG.svg",
+    "icon": "assets/PixelSMG.svg",
     "type": "gun",
     "d": 8.5,
     "r": 0.075,
@@ -842,7 +842,7 @@ const mainSpecial=[
   {
     "id": "pixel-shotgun",
     "n": "Pixel Shotgun",
-    "icon": "PixelShotgun.svg",
+    "icon": "assets/PixelShotgun.svg",
     "type": "gun",
     "d": 9,
     "r": 0.78,
@@ -860,7 +860,7 @@ const mainSpecial=[
   {
     "id": "pixel-dmr",
     "n": "Pixel DMR",
-    "icon": "PixelDMR.svg",
+    "icon": "assets/PixelDMR.svg",
     "type": "gun",
     "d": 30,
     "r": 0.28,
@@ -898,7 +898,7 @@ const ogWeapons=[
       0
     ],
     "id": "og-pistol",
-    "icon": "Pistol.png",
+    "icon": "assets/Pistol.png",
     "modes": [
       "og"
     ],
@@ -925,7 +925,7 @@ const ogWeapons=[
       0
     ],
     "id": "og-smg",
-    "icon": "SMG.png",
+    "icon": "assets/SMG.png",
     "modes": [
       "og"
     ],
@@ -952,7 +952,7 @@ const ogWeapons=[
       0
     ],
     "id": "og-shotgun",
-    "icon": "Shotgun.png",
+    "icon": "assets/Shotgun.png",
     "modes": [
       "og"
     ],
@@ -979,7 +979,7 @@ const ogWeapons=[
       0
     ],
     "id": "og-rifle",
-    "icon": "AR.png",
+    "icon": "assets/AR.png",
     "modes": [
       "og"
     ],
@@ -1006,7 +1006,7 @@ const ogWeapons=[
       0
     ],
     "id": "og-sniper",
-    "icon": "Sniper.png",
+    "icon": "assets/Sniper.png",
     "modes": [
       "og"
     ],
@@ -1033,7 +1033,7 @@ const ogWeapons=[
       1
     ],
     "id": "og-hammerhead",
-    "icon": "Hand Cannon.png",
+    "icon": "assets/Hand Cannon.png",
     "modes": [
       "og"
     ],
@@ -1060,7 +1060,7 @@ const ogWeapons=[
       0
     ],
     "id": "og-stinger",
-    "icon": "Buzz SMG.png",
+    "icon": "assets/Buzz assets/SMG.png",
     "modes": [
       "og"
     ],
@@ -1087,7 +1087,7 @@ const ogWeapons=[
       2
     ],
     "id": "og-boomstick",
-    "icon": "Shotgun.png",
+    "icon": "assets/Shotgun.png",
     "modes": [
       "og"
     ],
@@ -1114,7 +1114,7 @@ const ogWeapons=[
       0
     ],
     "id": "og-slugger",
-    "icon": "Sniper.png",
+    "icon": "assets/Sniper.png",
     "modes": [
       "og"
     ],
@@ -1142,7 +1142,7 @@ const ogWeapons=[
     ],
     "bu": 3,
     "id": "og-pulse-carbine",
-    "icon": "PulseRifle.png",
+    "icon": "assets/PulseRifle.png",
     "modes": [
       "og"
     ],
@@ -1169,7 +1169,7 @@ const ogWeapons=[
       0
     ],
     "id": "og-marksman",
-    "icon": "Scout DMR.png",
+    "icon": "assets/Scout DMR.png",
     "modes": [
       "og"
     ],
@@ -1196,7 +1196,7 @@ const ogWeapons=[
       0
     ],
     "id": "og-frontier",
-    "icon": "TheOutlaw.png",
+    "icon": "assets/TheOutlaw.png",
     "modes": [
       "og"
     ],
@@ -1223,7 +1223,7 @@ const ogWeapons=[
       3
     ],
     "id": "og-rattler",
-    "icon": "Buzz SMG.png",
+    "icon": "assets/Buzz assets/SMG.png",
     "modes": [
       "og"
     ],
@@ -1250,7 +1250,7 @@ const ogWeapons=[
       0
     ],
     "id": "og-arc-rifle",
-    "icon": "PulseBlaster.png",
+    "icon": "assets/PulseBlaster.png",
     "modes": [
       "og"
     ],
@@ -1277,7 +1277,7 @@ const ogWeapons=[
       0
     ],
     "id": "og-splitter",
-    "icon": "BurstAR.png",
+    "icon": "Burstassets/AR.png",
     "modes": [
       "og"
     ],

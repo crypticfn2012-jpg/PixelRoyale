@@ -6,9 +6,9 @@
  */
 (function(root){'use strict';
 const consumables=[
- {id:'medkit',name:'Medkit',kind:'consumable',category:'healing',lootKey:'h',icon:'Medkit.png',color:'#ff5a5a',particleColor:'#5be35b',maxStack:3,lootWeight:12,useKey:'med',useTime:2.2,heal:60,shield:0,tip:'Medkit (H to use)'},
- {id:'shield-potion',name:'Shield Potion',kind:'consumable',category:'shield',lootKey:'s',icon:'ShieldPotion.png',color:'#4dc9ff',particleColor:'#4dc9ff',maxStack:3,lootWeight:13,useKey:'shield',useTime:1.6,heal:0,shield:50,tip:'Shield potion (J to use)'},
- {id:'chug-jug',name:'Chug Jug',kind:'consumable',category:'healing',lootKey:'j',icon:'Chug Jug.png',color:'#54d6a8',particleColor:'#54d6a8',maxStack:1,lootWeight:12,useKey:'chug',useTime:12.5,heal:100,shield:100,tip:'Chug Jug (K to use)',fullRestore:true}
+ {id:'medkit',name:'Medkit',kind:'consumable',category:'healing',lootKey:'h',icon:'assets/Medkit.png',color:'#ff5a5a',particleColor:'#5be35b',maxStack:3,lootWeight:12,useKey:'med',useTime:2.2,heal:60,shield:0,tip:'Medkit (H to use)'},
+ {id:'shield-potion',name:'Shield Potion',kind:'consumable',category:'shield',lootKey:'s',icon:'assets/ShieldPotion.png',color:'#4dc9ff',particleColor:'#4dc9ff',maxStack:3,lootWeight:13,useKey:'shield',useTime:1.6,heal:0,shield:50,tip:'Shield potion (J to use)'},
+ {id:'chug-jug',name:'Chug Jug',kind:'consumable',category:'healing',lootKey:'j',icon:'assets/Chug Jug.png',color:'#54d6a8',particleColor:'#54d6a8',maxStack:1,lootWeight:12,useKey:'chug',useTime:12.5,heal:100,shield:100,tip:'Chug Jug (K to use)',fullRestore:true}
 ];
 const shards=[
  {id:'overdrive',name:'Overdrive Shard',color:'#42efff',duration:6,cooldown:18,damageMult:1.18,incomingDamageMult:1.1,tradeoff:'Deal 18% more damage, but take 10% more damage'},

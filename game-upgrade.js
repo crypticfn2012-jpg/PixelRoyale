@@ -472,7 +472,7 @@
     if (!picker || $('optionRoulette')) return;
     const b = document.createElement('button');
     b.className='mode-option'; b.id='optionRoulette';
-    b.innerHTML='<img src="PulseSplash.png" alt=""><b>WEAPON ROULETTE</b><small>Strongest to weakest · First to finish wins</small><span>SELECT</span>';
+    b.innerHTML='<img src="assets/weaponroulette.jpg" alt="Weapon Roulette"><b>WEAPON ROULETTE</b><small>Strongest to weakest · First to finish wins</small><span>SELECT</span>';
     b.addEventListener('click',()=>selectMode('roulette'));
     picker.appendChild(b);
     picker.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';

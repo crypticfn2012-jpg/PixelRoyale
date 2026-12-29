@@ -5,7 +5,7 @@ const pngToIco = require("png-to-ico");
 
 async function main() {
   const root = path.resolve(__dirname, "..");
-  const svgPath = path.join(root, "PixelRoyale.svg");
+  const svgPath = path.join(root, "assets", "PixelRoyale.svg");
   const buildDir = path.join(__dirname, "build");
   const pngPath = path.join(buildDir, "icon.png");
   const icoPath = path.join(buildDir, "icon.ico");
