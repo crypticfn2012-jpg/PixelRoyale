@@ -14,7 +14,6 @@ const files = [
   "multiplayer/src/index.js",
   "scripts/test-multiplayer-rounds.mjs",
   "account-auth.js",
-  "developer-panel.js",
   "cosmetics.js"
 ];
 let checked = 0;
@@ -28,7 +27,7 @@ try {
   const accessibility = readFileSync(join(root, "accessibility-input.js"), "utf8");
   const qualityCss = readFileSync(join(root, "quality-overhaul.css"), "utf8");
   const accountModule = readFileSync(join(root, "account-auth.js"), "utf8");
-  if (!mainHtml.includes('src="account-auth.js?v=2"')) throw new Error("Browser account module must be loaded.");
+  if (!mainHtml.includes('src="account-auth.js?v=1"')) throw new Error("Browser account module must be loaded.");
   if (!accountModule.includes('signInWithPopup') || !accountModule.includes('getFirestore')) throw new Error("Google authentication and cloud saves must both be configured.");
   if (accountModule.includes("PIXELROYALE_DESKTOP")) throw new Error("Removed desktop build flags must not return.");
   if (!readFileSync(join(root, "firestore.rules"), "utf8").includes("request.auth.uid == userId")) throw new Error("Cloud saves must be restricted to their owner.");
@@ -83,7 +82,6 @@ try {
     }
   }
   execFileSync(process.execPath, [join(root, "scripts/test-multiplayer-rounds.mjs")], { stdio: "inherit" });
-  execFileSync(process.execPath, [join(root, "scripts/test-developer-security.mjs")], { stdio: "inherit" });
   console.log("PixelRoyale syntax and multiplayer regression checks passed: " + checked + " JavaScript files/blocks.");
 } finally {
   rmSync(temp, { recursive: true, force: true });

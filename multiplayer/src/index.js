@@ -5,64 +5,6 @@ const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const MAX_MESSAGE = 16384;
 const MAX_ROOM_PLAYERS = 16;
 
-const FIREBASE_PROJECT_ID = "pixelroyale-4c994";
-let firebaseJwkCache = null;
-let firebaseJwkCacheUntil = 0;
-
-function base64UrlBytes(value) {
-  const padded = value.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - value.length % 4) % 4);
-  const binary = atob(padded);
-  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
-}
-function developerUidAllowed(uid, allowlist) {
-  if (typeof uid !== "string" || !uid || typeof allowlist !== "string") return false;
-  return allowlist.split(",").map((entry) => entry.trim()).filter(Boolean).includes(uid);
-}
-function isDeveloperCommand(data) {
-  return !!(data && typeof data.type === "string" && data.type.startsWith("dev_"));
-}
-async function verifyFirebaseIdToken(token) {
-  if (typeof token !== "string" || token.length > 8192) return null;
-  const parts = token.split(".");
-  if (parts.length !== 3) return null;
-  let header, claims;
-  try {
-    header = JSON.parse(new TextDecoder().decode(base64UrlBytes(parts[0])));
-    claims = JSON.parse(new TextDecoder().decode(base64UrlBytes(parts[1])));
-  } catch (_) { return null; }
-  const now = Math.floor(Date.now() / 1000);
-  if (header.alg !== "RS256" || typeof header.kid !== "string" ||
-      claims.aud !== FIREBASE_PROJECT_ID ||
-      claims.iss !== "https://securetoken.google.com/" + FIREBASE_PROJECT_ID ||
-      typeof claims.sub !== "string" || !claims.sub || claims.sub.length > 128 ||
-      !Number.isFinite(claims.exp) || claims.exp <= now ||
-      !Number.isFinite(claims.iat) || claims.iat > now + 60 ||
-      !Number.isFinite(claims.auth_time) || claims.auth_time > now + 60) return null;
-  try {
-    if (!firebaseJwkCache || Date.now() >= firebaseJwkCacheUntil) {
-      const response = await fetch("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com", {
-        headers: { "cache-control": "no-cache" }
-      });
-      if (!response.ok) return null;
-      const body = await response.json();
-      if (!Array.isArray(body.keys)) return null;
-      firebaseJwkCache = body.keys;
-      firebaseJwkCacheUntil = Date.now() + 60 * 60 * 1000;
-    }
-    const jwk = firebaseJwkCache.find((key) => key.kid === header.kid && key.kty === "RSA");
-    if (!jwk) { firebaseJwkCache = null; firebaseJwkCacheUntil = 0; return null; }
-    const key = await crypto.subtle.importKey("jwk", jwk, {
-      name: "RSASSA-PKCS1-v1_5", hash: "SHA-256"
-    }, false, ["verify"]);
-    const valid = await crypto.subtle.verify(
-      { name: "RSASSA-PKCS1-v1_5" }, key, base64UrlBytes(parts[2]),
-      new TextEncoder().encode(parts[0] + "." + parts[1])
-    );
-    return valid ? claims.sub : null;
-  } catch (_) { return null; }
-}
-
-
 function json(data, status = 200, extra = {}) {
   return new Response(JSON.stringify(data), {
     status,
@@ -70,7 +12,7 @@ function json(data, status = 200, extra = {}) {
       "content-type": "application/json; charset=utf-8",
       "access-control-allow-origin": "*",
       "access-control-allow-methods": "GET,POST,OPTIONS",
-      "access-control-allow-headers": "Content-Type, Authorization",
+      "access-control-allow-headers": "Content-Type",
       "cache-control": "no-store",
       ...extra,
     },
@@ -138,31 +80,6 @@ function sanitizeShots(value) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-
-    if (url.pathname === "/api/developer/verify") {
-      const origin = request.headers.get("Origin") || "";
-      const originAllowed = origin === "https://crypticfn2012-jpg.github.io" ||
-        origin === "https://ron-dev.itch.io" || origin.endsWith(".itch.zone");
-      const cors = originAllowed ? {
-        "access-control-allow-origin": origin,
-        "access-control-allow-methods": "POST,OPTIONS",
-        "access-control-allow-headers": "Authorization,Content-Type",
-        "access-control-max-age": "600",
-        "vary": "Origin"
-      } : {};
-      if (request.method === "OPTIONS") return json({ ok: true }, 200, cors);
-      if (!originAllowed) return json({ error: "Origin not allowed." }, 403);
-      if (request.method !== "POST") return json({ error: "POST required." }, 405, cors);
-      if (!env.PR_DEVELOPER_UIDS) return json({ error: "Developer allowlist is not configured." }, 503, cors);
-      const authorization = request.headers.get("Authorization") || "";
-      const match = authorization.match(/^Bearer\s+(.+)$/i);
-      if (!match) return json({ authorized: false }, 401, cors);
-      const uid = await verifyFirebaseIdToken(match[1]);
-      if (!uid) return json({ authorized: false }, 401, cors);
-      if (!developerUidAllowed(uid, env.PR_DEVELOPER_UIDS)) return json({ authorized: false }, 403, cors);
-      return json({ authorized: true }, 200, cors);
-    }
-
     if (request.method === "OPTIONS") return json({ ok: true });
     if (url.pathname === "/health") {
       return json({ ok: true, service: "pixelroyal-multiplayer", timestamp: new Date().toISOString() });
@@ -303,7 +220,6 @@ export class MyDurableObject extends DurableObject {
     let data;
     try { data = JSON.parse(message); } catch (_) { send(ws, { type: "error", message: "Invalid message JSON." }); return; }
     const a = attachment(ws);
-    if (isDeveloperCommand(data)) { send(ws, { type: "error", message: "Developer commands are disabled in multiplayer sessions." }); return; }
     if (data?.type === "ping") { send(ws, { type: "pong", at: Date.now() }); return; }
     if (!a.roomCode || a.status !== "room") return;
     if (data?.type === "set_mode") {

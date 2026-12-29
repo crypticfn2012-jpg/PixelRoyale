@@ -2,11 +2,15 @@
 (function(){
 "use strict";
 
-/* Append compatible skins, trails and build styles without reintroducing the removed headwear system. */
+/* New cosmetics are appended so every previously saved cosmetic index stays valid. */
 SK.push(
   ["Arctic Recon","#a9e9f5",5200],["Rustline","#c56b45",5600],["Signal Runner","#50e5e0",6100],
   ["Deep Current","#287f9e",6600],["Solar Flare","#ffb45b",7100],["Night Circuit","#6378bd",7600],
   ["Rift Walker","#a16cff",8200],["Containment Gold","#d8bd78",8800]
+);
+HT.push(
+  ["Arctic Comms","❄",5000],["Signal Antenna","⌁",5600],["Rift Crown","✦",6200],
+  ["Recon Goggles","◉",6800],["Containment Crest","⬟",7400]
 );
 TR.push(
   ["Arctic Wake","#b8f3ff",5200],["Signal Trace","#50e5e0",5700],["Rift Spark","#a16cff",6200],
@@ -17,9 +21,41 @@ WL.push(
   ["Riftstone","#8762d8",6700],["Containment Gold","#d4b66e",7300]
 );
 S.own=SK.map((_,i)=>i===0||!!(S.own&&S.own[i])?1:0);
+S.oh=HT.map((_,i)=>i===0||!!(S.oh&&S.oh[i])?1:0);
 S.ot=TR.map((_,i)=>i===0||!!(S.ot&&S.ot[i])?1:0);
 S.ow=WL.map((_,i)=>i===0||!!(S.ow&&S.ow[i])?1:0);
 /* Existing progress is left untouched; the expanded arrays are included on the next normal save. */
+
+/* Give the five new hats their own readable silhouettes at the actual player scale. */
+const originalHatd=hatd;
+hatd=function(h){
+  if(h<18){originalHatd(h);return}
+  cx.save();
+  if(h===18){
+    cx.fillStyle="#bcefff";cx.strokeStyle="#456b83";cx.lineWidth=1.8;
+    cx.beginPath();cx.roundRect(-10,-7,20,12,4);cx.fill();cx.stroke();
+    cx.fillStyle="#eaffff";cx.fillRect(-7,-4,14,3);
+    cx.strokeStyle="#8bdfff";cx.lineWidth=2;cx.beginPath();cx.arc(0,-5,7,Math.PI,Math.PI*2);cx.stroke();
+  }else if(h===19){
+    cx.strokeStyle="#4deaff";cx.lineWidth=2.5;cx.beginPath();cx.moveTo(0,-5);cx.lineTo(0,-15);cx.stroke();
+    cx.fillStyle="#ff5bd2";cx.beginPath();cx.arc(0,-16,3,0,Math.PI*2);cx.fill();
+    cx.fillStyle="#253d55";cx.beginPath();cx.roundRect(-9,-6,18,12,3);cx.fill();cx.stroke();
+  }else if(h===20){
+    cx.fillStyle="#382552";cx.strokeStyle="#d6a0ff";cx.lineWidth=2;
+    cx.beginPath();cx.moveTo(-11,3);cx.lineTo(-9,-10);cx.lineTo(-3,-5);cx.lineTo(0,-17);cx.lineTo(4,-5);cx.lineTo(10,-10);cx.lineTo(11,3);cx.closePath();cx.fill();cx.stroke();
+    cx.fillStyle="#56efff";cx.fillRect(-2,-5,4,5);
+  }else if(h===21){
+    cx.fillStyle="#26394c";cx.strokeStyle="#8bdcff";cx.lineWidth=2;
+    cx.beginPath();cx.roundRect(-12,-5,24,10,4);cx.fill();cx.stroke();
+    cx.fillStyle="#8cecff";cx.fillRect(-9,-3,7,5);cx.fillRect(2,-3,7,5);
+    cx.strokeStyle="#d7f8ff";cx.lineWidth=1;cx.beginPath();cx.moveTo(-2,0);cx.lineTo(2,0);cx.stroke();
+  }else{
+    cx.fillStyle="#29223c";cx.strokeStyle="#e3c78a";cx.lineWidth=2;
+    cx.beginPath();cx.moveTo(-11,6);cx.lineTo(-10,-7);cx.lineTo(-5,-4);cx.lineTo(0,-15);cx.lineTo(5,-4);cx.lineTo(10,-7);cx.lineTo(11,6);cx.closePath();cx.fill();cx.stroke();
+    cx.fillStyle="#f1d58e";cx.fillRect(-7,1,14,2);
+  }
+  cx.restore();
+};
 
 /* Add contrast to collision footprints and natural ground detail without changing collision data. */
 function polishMap(){
