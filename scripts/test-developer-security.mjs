@@ -33,7 +33,8 @@ assert.equal(context.bad, false);
 assert.equal(context.command, true);
 assert.equal(context.normal, true);
 
-assert.match(worker, /verifyFirebaseIdToken\(match\[1\]\)/, "Worker must verify the bearer Firebase ID token");
+assert.match(worker, /verifyFirebaseIdToken\\(match\\[1\\]\\)/, "Worker must verify the bearer Firebase ID token");
+assert.match(worker, /access-control-allow-headers": "Content-Type, Authorization"/, "Developer verification CORS must allow the Firebase Authorization header");
 assert.match(worker, /claims\.aud !== FIREBASE_PROJECT_ID/, "Firebase project audience must be checked");
 assert.match(worker, /crypto\.subtle\.verify/, "Worker must verify the JWT signature cryptographically");
 assert.match(worker, /claims\.exp <= now/, "Expired Firebase tokens must be rejected");
