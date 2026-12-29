@@ -680,8 +680,8 @@
   // body() is the shared top-down fighter renderer, so this appears in actual matches.
   if (isDesktopBuild) {
     const originalBody = body;
-    body = function (col, hat, ang, gt, fl, rarity) {
-      originalBody(col, hat, ang, gt, fl, rarity);
+    body = function (col, ang, gt, fl, rarity) {
+      originalBody(col, ang, gt, fl, rarity);
       if (S.skin !== desktopSkinIndex) return;
       cx.save();
       // Four blue panes with a slight perspective, like the Windows mark.
