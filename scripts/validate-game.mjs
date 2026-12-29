@@ -50,6 +50,9 @@ try {
   if (!/BOX_MAP\.width=w\+pad\*2/.test(mainHtml)) throw new Error("Box Fights must keep its compact arena canvas.");
   if (!/function schedulePadPoll\(delay\)/.test(accessibility)) throw new Error("Gamepad polling must remain throttled.");
   if (desktopPackage.version !== "1.0.6") throw new Error("Desktop version and portable artifact must be bumped together.");
+  if (!mainHtml.includes("assets/weaponroulette.jpg")) throw new Error("Weapon Roulette must use its dedicated mode icon.");
+  if (!readFileSync(join(root, "assets/weaponroulette.jpg")).byteLength) throw new Error("Weapon Roulette icon asset is missing or empty.");
+  if (!mainHtml.includes("assets/BattleRoyal.jpg") || !mainHtml.includes("assets/BoxFights.jpg")) throw new Error("Mode selection image paths must use the assets directory.");
   for (const page of ["index.html", "og/index.html"]) {
     const html = readFileSync(join(root, page), "utf8");
     const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)]
