@@ -73,7 +73,7 @@ try {
   if (!/menuScale=MAP_LOW_END \? 0\.62 : 0\.78/.test(mainHtml)) throw new Error("The idle lobby must render below native resolution to limit browser GPU load.");
   if (!/BOX_MAP\.width=w\+pad\*2/.test(mainHtml)) throw new Error("Box Fights must keep its compact arena canvas.");
   if (!/function schedulePadPoll\(delay\)/.test(accessibility)) throw new Error("Gamepad polling must remain throttled.");
-  if (desktopPackage.version !== "1.0.8") throw new Error("Desktop version and portable artifact must be bumped together.");
+  if (desktopPackage.version !== "1.0.9") throw new Error("Desktop version and portable artifact must be bumped together.");
   const upgradeSource = readFileSync(join(root, "game-upgrade.js"), "utf8");
   if (!upgradeSource.includes('src="assets/weaponroulette.jpg"')) throw new Error("Weapon Roulette must use its dedicated mode icon.");
   if (!readFileSync(join(root, "assets/weaponroulette.jpg")).byteLength) throw new Error("Weapon Roulette icon asset is missing or empty.");
