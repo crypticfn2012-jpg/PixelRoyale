@@ -329,7 +329,7 @@ const mainBase=[
     "c": "#8fb9db",
     "v": 3.25,
     "id": "burst-ar",
-    "icon": "Burstassets/AR.png",
+    "icon": "assets/BurstAR.png",
     "modes": [
       "br",
       "box",
@@ -651,7 +651,7 @@ const mainPulse=[
     "pulse": true,
     "perk": "echo",
     "id": "pulse-double-tap",
-    "icon": "Pulseassets/DoubleTap.png",
+    "icon": "assets/PulseDoubleTap.png",
     "modes": [
       "br",
       "box"
@@ -674,7 +674,7 @@ const mainPulse=[
     "pulse": true,
     "perk": "ion",
     "id": "pulse-burst-ar",
-    "icon": "PulseBurstassets/AR.png",
+    "icon": "Pulseassets/BurstAR.png",
     "modes": [
       "br",
       "box"
@@ -1277,7 +1277,7 @@ const ogWeapons=[
       0
     ],
     "id": "og-splitter",
-    "icon": "Burstassets/AR.png",
+    "icon": "assets/BurstAR.png",
     "modes": [
       "og"
     ],
