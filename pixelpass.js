@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 const LEVELS=100,PREMIUM_PRICE=8000,tierXP=n=>250+(n-1)*18;
-const {SK,HT,TR,WL,TITLES,BANNERS,EMOTES}=window.PR_COSMETICS;
+const {SK,TR,WL,TITLES,BANNERS,EMOTES}=window.PR_COSMETICS;
 const DAILY=[
 {type:"elims",title:"First Contact",desc:"Eliminate 2 opponents",goal:2,xp:150,coins:120},
 {type:"elims",title:"Clear the Area",desc:"Get 4 eliminations",goal:4,xp:230,coins:180},
@@ -132,20 +132,21 @@ const PASS_REWARDS=Array.from({length:100},(_,i)=>{
  let item;
  if(offset===10)item={kind:"skin",index:32+section,exclusive:true,premium:true};
  else if(offset===3||offset===7){const special=PASS_SPECIAL[section*2+(offset===3?0:1)];item={...special,exclusive:true,premium:true};}
- else if(offset===1)item={kind:"hat",index:HT.length-20+section,premium:false};
- else if(offset===6)item={kind:"hat",index:HT.length-10+section,premium:false};
- else if(offset===4)item={kind:"build",index:10+section,premium:false};
+ else if(offset===1)item={kind:"build",index:18+section,premium:false};
+ else if(offset===6&&level===16)item={kind:"skin",index:SK.findIndex(x=>x[0]==="Signal Vanguard"),exclusive:true,premium:true};
+ else if(offset===6)item={kind:"trail",index:25+section,premium:false};
+ else if(offset===4)item={kind:"coins",amount:150+section*35,premium:false};
  else item={kind:"coins",amount:(offset===2?90:offset===5?130:offset===8?180:240)+section*45,premium:false};
  return Object.freeze({tier:level,section:section+1,...item});
 });
 function passReward(level){return PASS_REWARDS[Math.max(0,Math.min(99,Number(level)-1))]}
 function premiumTier(level){return !!passReward(level).premium}
 function reward(level,track){const item=passReward(level);return track==="premium"&&!item.premium?{kind:"none",name:"No Premium reward"}:track==="free"&&item.premium?{kind:"none",name:"Premium reward"}:{...item}}
-function rewardName(r){if(r.kind==="none")return"Standard reward tier";if(r.kind==="coins")return r.amount+" Coins";if(r.kind==="boost")return"XP Boost · +50% match XP";if(r.kind==="skin")return"Skin · "+((SK[r.index]&&SK[r.index][0])||"Special Skin");if(r.kind==="hat")return"Headwear · "+((HT[r.index]&&HT[r.index][0])||"Special Headwear");if(r.kind==="trail")return"Trail · "+((TR[r.index]&&TR[r.index][0])||"Special Trail");if(r.kind==="build")return"Build style · "+((WL[r.index]&&WL[r.index][0])||"Special Build");if(r.kind==="title")return"Title · "+(TITLES[r.index]||"Royal Title");if(r.kind==="banner")return"Profile banner · "+((BANNERS[r.index]&&BANNERS[r.index].name)||"Special Banner");if(r.kind==="emote")return"Quick emote · "+((EMOTES[r.index]&&EMOTES[r.index].name)||"Special Emote");return"PixelPass reward"}
+function rewardName(r){if(r.kind==="none")return"Standard reward tier";if(r.kind==="coins")return r.amount+" Coins";if(r.kind==="boost")return"XP Boost · +50% match XP";if(r.kind==="skin")return"Skin · "+((SK[r.index]&&SK[r.index][0])||"Special Skin");if(r.kind==="trail")return"Trail · "+((TR[r.index]&&TR[r.index][0])||"Special Trail");if(r.kind==="build")return"Build style · "+((WL[r.index]&&WL[r.index][0])||"Special Build");if(r.kind==="title")return"Title · "+(TITLES[r.index]||"Royal Title");if(r.kind==="banner")return"Profile banner · "+((BANNERS[r.index]&&BANNERS[r.index].name)||"Special Banner");if(r.kind==="emote")return"Quick emote · "+((EMOTES[r.index]&&EMOTES[r.index].name)||"Special Emote");return"PixelPass reward"}
 function applyReward(r,level){const p=state();if(r.kind==="none")return"No Premium reward on this tier";if(r.kind==="coins"){S.coins+=r.amount;return r.amount+" coins added"}if(r.kind==="boost"){p.xpBoosts+=r.amount||1;return"XP Boost added to your inventory"}
 if(r.kind==="skin"){if(S.own[r.index]){const n=100+level*3;S.coins+=n;return"Already owned — converted to "+n+" coins"}S.own[r.index]=1;return(SK[r.index]&&SK[r.index][0]||"Skin")+" unlocked"}
 if(r.kind==="build"){if(S.ow[r.index]){S.coins+=100+level*2;return"Already owned — converted to coins"}S.ow[r.index]=1;return(WL[r.index]&&WL[r.index][0]||"Build style")+" unlocked"}
-if(r.kind==="hat"){if(S.oh[r.index]){const n=90+level*2;S.coins+=n;return"Already owned — converted to "+n+" coins"}S.oh[r.index]=1;return(HT[r.index]&&HT[r.index][0]||"Headwear")+" unlocked"}
+
 if(r.kind==="trail"){if(S.ot[r.index]){const n=80+level*2;S.coins+=n;return"Already owned — converted to "+n+" coins"}S.ot[r.index]=1;return(TR[r.index]&&TR[r.index][0]||"Trail")+" unlocked"}
 if(r.kind==="title"){const v=TITLES[r.index];if(!v)return"Reward delivered";if(p.ownedTitles.includes(v)){S.coins+=120;return"Title duplicate — 120 coins added"}p.ownedTitles.push(v);return"Title unlocked: "+v}
 if(r.kind==="banner"){const v=BANNERS[r.index];if(!v)return"Reward delivered";if(p.ownedBanners.includes(v.id)){S.coins+=100;return"Banner duplicate — 100 coins added"}p.ownedBanners.push(v.id);return"Banner unlocked: "+v.name}
@@ -162,7 +163,7 @@ function bar(pct){return'<div class="pp-meter"><i style="width:'+Math.max(0,Math
 function cooldownLabel(ms){const seconds=Math.max(0,Math.ceil(ms/1000));return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0")}
 function nav(){return'<div class="pp-tabs"><button class="b '+(activePage==="pass"?"":"g")+'" data-pp-action="page" data-page="pass">PIXELPASS</button><button class="b '+(activePage==="challenges"?"":"g")+'" data-pp-action="page" data-page="challenges">DAILY &amp; WEEKLY</button></div>'}
 function selector(kind,owned,current,label){const opts=owned.map(id=>{let name=id;if(kind==="banner"){const b=BANNERS.find(v=>v.id===id);name=b?b.name:id}if(kind==="emote"){const e=EMOTES.find(v=>v.id===id);name=e?e.name:id}return'<option value="'+esc(id)+'" '+(id===current?"selected":"")+'>'+esc(name)+'</option>'}).join("");return'<label class="pp-equip"><span>'+label+'</span><select data-pp-equip="'+kind+'">'+opts+'</select></label>'}
-function icon(r){return{coins:"◉",boost:"XP",skin:"●",hat:"♛",trail:"〰",title:"T",banner:"▰",emote:"☺"}[r.kind]||"★"}
+function icon(r){return{coins:"◉",boost:"XP",skin:"●",trail:"〰",title:"T",banner:"▰",emote:"☺"}[r.kind]||"★"}
 function renderPass(){
  const p=state(),a=accountInfo(p.xp),pass=passInfo(p.passXP);
  activeTrack="free";activeSection=Math.max(0,Math.min(9,activeSection));
@@ -171,7 +172,7 @@ function renderPass(){
  const selected=passReward(selectedTier)||passReward(1),claimed=(selected.premium?p.premiumClaims:p.freeClaims).includes(selectedTier),unlocked=pass.unlocked>=selectedTier;
  const canClaim=unlocked&&!claimed&&(!selected.premium||p.premium);
  const nextSkin=(activeSection+1)*10,skinReward=passReward(nextSkin);
- const previewDesc=selected.kind==="skin"?(selected.index===41?"THE OVERLORD · Evolves through four stages as you eliminate opponents.":"Exclusive Pixel Pass character with a unique outfit and animated details."):selected.kind==="coins"?"Currency added to your account when claimed.":selected.kind==="build"?"A new material style for your builds.":selected.kind==="hat"?"Exclusive headwear. Equip it from your locker after claiming.":selected.kind==="title"?"A profile title shown beside your player identity.":selected.kind==="banner"?"An exclusive profile banner for your account.":"An emote you can use in matches.";
+ const previewDesc=selected.kind==="skin"?(selected.index===41?"THE OVERLORD · Evolves through four stages as you eliminate opponents.":"Exclusive Pixel Pass character with a unique outfit and animated details."):selected.kind==="coins"?"Currency added to your account when claimed.":selected.kind==="build"?"A new material style for your builds.":selected.kind==="title"?"A profile title shown beside your player identity.":selected.kind==="banner"?"An exclusive profile banner for your account.":"An emote you can use in matches.";
  const premiumAction=p.premium?'<div class="pp-premium-state">PREMIUM UNLOCKED</div>':'<button class="pp-premium-cta" data-pp-action="premium-coins">GET PREMIUM · '+PREMIUM_PRICE.toLocaleString()+' COINS</button><button class="pp-ad-link" data-pp-action="watch-ad" '+(adBusy||Date.now()<p.adBonusReadyAt?'disabled':'')+'>EARN PREMIUM WITH ADS · '+p.premiumAds+'/20</button>';
  const tierCards=Array.from({length:10},(_,i)=>{
   const n=first+i,r=passReward(n),isSelected=n===selectedTier,done=(r.premium?p.premiumClaims:p.freeClaims).includes(n),tierOpen=pass.unlocked>=n,ready=tierOpen&&!done&&(!r.premium||p.premium);
