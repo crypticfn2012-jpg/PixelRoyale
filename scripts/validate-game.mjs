@@ -13,11 +13,6 @@ const files = [
   "pulse-trailer.js",
   "multiplayer/src/index.js",
   "scripts/test-multiplayer-rounds.mjs",
-  "desktop/main.js",
-  "desktop/preload.js",
-  "desktop/prepare-game.js",
-  "desktop/make-icon.js",
-  "scripts/prepare-tauri-game.mjs",
   "account-auth.js",
   "cosmetics.js"
 ];
@@ -30,12 +25,11 @@ try {
   const mainHtml = readFileSync(join(root, "index.html"), "utf8");
   const upgrade = readFileSync(join(root, "game-upgrade.js"), "utf8");
   const accessibility = readFileSync(join(root, "accessibility-input.js"), "utf8");
-  const desktopPackage = JSON.parse(readFileSync(join(root, "desktop/package.json"), "utf8"));
   const qualityCss = readFileSync(join(root, "quality-overhaul.css"), "utf8");
   const accountModule = readFileSync(join(root, "account-auth.js"), "utf8");
   if (!mainHtml.includes('src="account-auth.js?v=1"')) throw new Error("Browser account module must be loaded.");
   if (!accountModule.includes('signInWithPopup') || !accountModule.includes('getFirestore')) throw new Error("Google authentication and cloud saves must both be configured.");
-  if (!accountModule.includes('window.PIXELROYALE_DESKTOP')) throw new Error("Google sign-in must be disabled in the desktop build.");
+  if (accountModule.includes("PIXELROYALE_DESKTOP")) throw new Error("Removed desktop build flags must not return.");
   if (!readFileSync(join(root, "firestore.rules"), "utf8").includes("request.auth.uid == userId")) throw new Error("Cloud saves must be restricted to their owner.");
   const cosmeticsSource = readFileSync(join(root, "cosmetics.js"), "utf8");
   if (/\bHT\b|\bhatd\s*\(|kind\s*:\s*["']hat["']/.test(mainHtml + upgrade + cosmeticsSource)) throw new Error("Removed headwear system must not be present.");
@@ -46,7 +40,6 @@ try {
   if (!/else if\(offset===1\)item=\{kind:"build",index:18\+section/.test(pixelPassSource) || !/else if\(offset===6\)item=\{kind:"trail",index:25\+section/.test(pixelPassSource)) throw new Error("Headwear replacement rewards must use the fixed pass build and trail catalogues.");
   if (!mainHtml.includes("Signal Vanguard") || !mainHtml.includes("i>=32&&i<=41")) throw new Error("Pixel Pass skins must remain unavailable in the shop.");
   if (!/S\.own=SK\.map\(\(\)=>1\);S\.ot=TR\.map\(\(\)=>1\);S\.ow=WL\.map\(\(\)=>1\)/.test(mainHtml)) throw new Error("Developer accounts must automatically receive every current skin, trail and build cosmetic.");
-  if (!upgrade.includes("Desktop Royal") || !mainHtml.includes("item[0]===")) throw new Error("Desktop exclusive ownership must not depend on the last cosmetic index.");
   if (!mainHtml.includes("pchar(ctx,SK[32][1],0,large?4.5:1,0)")) throw new Error("Emote preview character arguments are invalid.");
   if (!/b\.separationCheckAt=G\.T\+\.12/.test(mainHtml)) throw new Error("Bot separation work must be throttled.");
   if (!/enabled:false,bossesPerMatch:0/.test(mainHtml)) throw new Error("Pulse bosses must remain disabled.");
@@ -73,7 +66,6 @@ try {
   if (!/menuScale=MAP_LOW_END \? 0\.62 : 0\.78/.test(mainHtml)) throw new Error("The idle lobby must render below native resolution to limit browser GPU load.");
   if (!/BOX_MAP\.width=w\+pad\*2/.test(mainHtml)) throw new Error("Box Fights must keep its compact arena canvas.");
   if (!/function schedulePadPoll\(delay\)/.test(accessibility)) throw new Error("Gamepad polling must remain throttled.");
-  if (desktopPackage.version !== "1.0.9") throw new Error("Desktop version and portable artifact must be bumped together.");
   const upgradeSource = readFileSync(join(root, "game-upgrade.js"), "utf8");
   if (!upgradeSource.includes('src="assets/weaponroulette.jpg"')) throw new Error("Weapon Roulette must use its dedicated mode icon.");
   if (!readFileSync(join(root, "assets/weaponroulette.jpg")).byteLength) throw new Error("Weapon Roulette icon asset is missing or empty.");

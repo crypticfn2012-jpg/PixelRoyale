@@ -11,7 +11,7 @@ const firebaseConfig = {
   appId: "1:562753226206:web:ea261c17abeaa46310094f"
 };
 
-const restrictedBuild = !!window.PIXELROYALE_DESKTOP || !!(window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.environment !== "disabled");
+const restrictedBuild = !!(window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.environment !== "disabled");
 if (restrictedBuild) {
   window.PRAccount = { currentUser: null, username: "", signIn(){}, openPanel(){} };
 } else {
@@ -61,7 +61,7 @@ function updateLobby() {
   const prompt = document.getElementById("googleSignInPrompt");
   const lobby = document.getElementById("mn");
   const crazy = isCrazyGames();
-  if (prompt) prompt.classList.toggle("h", !!(currentUser || crazy || window.PIXELROYALE_DESKTOP || !lobby || lobby.classList.contains("h")));
+  if (prompt) prompt.classList.toggle("h", !!(currentUser || crazy || !lobby || lobby.classList.contains("h")));
   const name = document.getElementById("un");
   const sub = document.getElementById("us");
   const badge = document.getElementById("loginBadge");
@@ -116,7 +116,7 @@ async function updateUsername() {
   } catch (error) { setStatus("Could not save username: " + error.message); }
 }
 async function signIn() {
-  if (isCrazyGames() || window.PIXELROYALE_DESKTOP) return;
+  if (isCrazyGames()) return;
   try {
     const result = await signInWithPopup(auth, provider);
     currentUser = result.user;
