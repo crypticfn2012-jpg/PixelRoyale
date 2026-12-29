@@ -17,7 +17,8 @@ const files = [
   "desktop/preload.js",
   "desktop/prepare-game.js",
   "desktop/make-icon.js",
-  "scripts/prepare-tauri-game.mjs"
+  "scripts/prepare-tauri-game.mjs",
+  "account-auth.js"
 ];
 let checked = 0;
 try {
@@ -30,6 +31,11 @@ try {
   const accessibility = readFileSync(join(root, "accessibility-input.js"), "utf8");
   const desktopPackage = JSON.parse(readFileSync(join(root, "desktop/package.json"), "utf8"));
   const qualityCss = readFileSync(join(root, "quality-overhaul.css"), "utf8");
+  const accountModule = readFileSync(join(root, "account-auth.js"), "utf8");
+  if (!mainHtml.includes('src="account-auth.js?v=1"')) throw new Error("Browser account module must be loaded.");
+  if (!accountModule.includes('signInWithPopup') || !accountModule.includes('getFirestore')) throw new Error("Google authentication and cloud saves must both be configured.");
+  if (!accountModule.includes('window.PIXELROYALE_DESKTOP')) throw new Error("Google sign-in must be disabled in the desktop build.");
+  if (!readFileSync(join(root, "firestore.rules"), "utf8").includes("request.auth.uid == userId")) throw new Error("Cloud saves must be restricted to their owner.");
   if (!/enabled:false,bossesPerMatch:0/.test(mainHtml)) throw new Error("Pulse bosses must remain disabled.");
   if (!/G\.B=\[\];G\.eb=\[\]/.test(mainHtml)) throw new Error("Boss and boss-projectile state must start empty.");
   if (!/Collision-aware stuck recovery/.test(upgrade) || !/b\.stuckRecoverAt/.test(upgrade)) throw new Error("Bot stuck recovery is missing.");
