@@ -285,7 +285,7 @@
       if (b.stuckFor > 1.05 && G.T >= (b.stuckRecoverAt || 0)) {
         const target = b.tg, base = Math.atan2(target.y - b.y, target.x - b.x);
         let best = null, bestDistance = Math.hypot(target.x - b.x, target.y - b.y);
-        for (const radius of [30, 44, 60]) for (const offset of [-1.1, 1.1, -1.7, 1.7, -2.35, 2.35, Math.PI]) {
+        for (const radius of [34, 52]) for (const offset of [-1.15, 1.15, -1.9, 1.9, Math.PI]) {
           const a = base + offset, x = b.x + Math.cos(a) * radius, y = b.y + Math.sin(a) * radius;
           const d = Math.hypot(target.x - x, target.y - y);
           if (d < bestDistance && !hit(x, y, 13)) { best = { x, y }; bestDistance = d; }
