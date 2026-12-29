@@ -18,7 +18,8 @@ const files = [
   "desktop/prepare-game.js",
   "desktop/make-icon.js",
   "scripts/prepare-tauri-game.mjs",
-  "account-auth.js"
+  "account-auth.js",
+  "cosmetics.js"
 ];
 let checked = 0;
 try {
@@ -38,7 +39,11 @@ try {
   if (!readFileSync(join(root, "firestore.rules"), "utf8").includes("request.auth.uid == userId")) throw new Error("Cloud saves must be restricted to their owner.");
   const cosmeticsSource = readFileSync(join(root, "cosmetics.js"), "utf8");
   if (/\bHT\b|\bhatd\s*\(|kind\s*:\s*["']hat["']/.test(mainHtml + upgrade + cosmeticsSource)) throw new Error("Removed headwear system must not be present.");
-  if (!mainHtml.includes("Signal Vanguard") || !cosmeticsSource.includes("Circuit Breaker") || !cosmeticsSource.includes("Ion Wake")) throw new Error("New cosmetic catalog entries are missing.");
+  const pixelPassSource = readFileSync(join(root, "pixelpass.js"), "utf8");
+  if (!cosmeticsSource.includes("Signal Vanguard") || !cosmeticsSource.includes("Circuit Breaker") || !cosmeticsSource.includes("Ion Wake")) throw new Error("New cosmetic catalog entries are missing.");
+  if (!/level===16\)item=\{kind:"skin",index:SK\.findIndex\(x=>x\[0\]==="Signal Vanguard"/.test(pixelPassSource)) throw new Error("Tier 16 must grant the new exclusive Signal Vanguard skin.");
+  if (/kind\s*:\s*["']hat["']|\bHT\b/.test(pixelPassSource)) throw new Error("Pixel Pass must not contain headwear rewards.");
+  if (!/b\.separationCheckAt=G\.T\+\.12/.test(mainHtml)) throw new Error("Bot separation work must be throttled.");
   if (!/enabled:false,bossesPerMatch:0/.test(mainHtml)) throw new Error("Pulse bosses must remain disabled.");
   if (!/G\.B=\[\];G\.eb=\[\]/.test(mainHtml)) throw new Error("Boss and boss-projectile state must start empty.");
   if (!/Collision-aware stuck recovery/.test(upgrade) || !/b\.stuckRecoverAt/.test(upgrade)) throw new Error("Bot stuck recovery is missing.");
@@ -58,7 +63,7 @@ try {
   if (!/menuScale=MAP_LOW_END \? 0\.62 : 0\.78/.test(mainHtml)) throw new Error("The idle lobby must render below native resolution to limit browser GPU load.");
   if (!/BOX_MAP\.width=w\+pad\*2/.test(mainHtml)) throw new Error("Box Fights must keep its compact arena canvas.");
   if (!/function schedulePadPoll\(delay\)/.test(accessibility)) throw new Error("Gamepad polling must remain throttled.");
-  if (desktopPackage.version !== "1.0.7") throw new Error("Desktop version and portable artifact must be bumped together.");
+  if (desktopPackage.version !== "1.0.8") throw new Error("Desktop version and portable artifact must be bumped together.");
   const upgradeSource = readFileSync(join(root, "game-upgrade.js"), "utf8");
   if (!upgradeSource.includes('src="assets/weaponroulette.jpg"')) throw new Error("Weapon Roulette must use its dedicated mode icon.");
   if (!readFileSync(join(root, "assets/weaponroulette.jpg")).byteLength) throw new Error("Weapon Roulette icon asset is missing or empty.");
