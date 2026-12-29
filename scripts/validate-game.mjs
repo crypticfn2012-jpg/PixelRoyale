@@ -14,6 +14,7 @@ const files = [
   "multiplayer/src/index.js",
   "scripts/test-multiplayer-rounds.mjs",
   "account-auth.js",
+  "developer-panel.js",
   "cosmetics.js"
 ];
 let checked = 0;
@@ -82,6 +83,7 @@ try {
     }
   }
   execFileSync(process.execPath, [join(root, "scripts/test-multiplayer-rounds.mjs")], { stdio: "inherit" });
+  execFileSync(process.execPath, [join(root, "scripts/test-developer-security.mjs")], { stdio: "inherit" });
   console.log("PixelRoyale syntax and multiplayer regression checks passed: " + checked + " JavaScript files/blocks.");
 } finally {
   rmSync(temp, { recursive: true, force: true });

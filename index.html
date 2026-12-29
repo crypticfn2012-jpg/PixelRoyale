@@ -1011,8 +1011,9 @@ const IS_DESKTOP_BUILD=new URLSearchParams(location.search).get('desktop')==='1'
 const WINDOWS_SKIN_COLOR='#0078d4';
 const {SK,TR,WL}=window.PR_COSMETICS;
 const CO={skin:['Skins',SK,'own','skin',k=>`<i class="sw" style="background:${k[1]}"></i>`],tr:['Trails',TR,'ot','tr',k=>`<i class="sw" style="background:${k[1]}"></i>`],wl:['Builds',WL,'ow','wl',k=>`<i class="sw" style="background:${k[1]}"></i>`]};
-window.pixelAccountApplyDeveloper=function(){
-  // This is a cosmetic/progression entitlement for the verified owner account only.
+window.pixelAccountApplyDeveloper=async function(){
+  // Progression entitlements are also gated by the Worker-verified Firebase UID.
+  if(!window.PRAccount || typeof window.PRAccount.verifyDeveloperAccess!=='function' || !await window.PRAccount.verifyDeveloperAccess()) return false;
   S.own=SK.map(()=>1);S.ot=TR.map(()=>1);S.ow=WL.map(()=>1);
   S.coins=Math.max(Number(S.coins)||0,1000000);
   S.up=[5,5,5];
@@ -2408,5 +2409,6 @@ setInterval(mpSendState, 125);
 <script src="game-upgrade.js?v=20261225-3"></script>
 <script src="quality-overhaul.js?v=20261225-3"></script>
 <script src="accessibility-input.js?v=20261225-3"></script>
-<script type="module" src="account-auth.js?v=1"></script>
+<script src="developer-panel.js?v=20261229-1"></script>
+<script type="module" src="account-auth.js?v=2"></script>
 </body></html>

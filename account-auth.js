@@ -23,7 +23,6 @@ provider.setCustomParameters({ prompt: "select_account" });
 let currentUser = null;
 let username = "";
 let isDeveloper = false;
-const DEVELOPER_EMAIL = "crypticfn2012@gmail.com";
 let saveTimer = 0;
 let lastSave = Promise.resolve();
 
@@ -147,22 +146,43 @@ function openPanel() {
   overlay.hidden = false;
   input && input.focus();
 }
-function hasVerifiedGoogleDeveloperAccess(user) {
-  return !!(user && user.emailVerified && String(user.email || "").trim().toLowerCase() === DEVELOPER_EMAIL &&
-    Array.isArray(user.providerData) && user.providerData.some(provider => provider.providerId === "google.com"));
+async function verifyDeveloperAccess(forceRefresh = false) {
+  if (!currentUser || typeof currentUser.getIdToken !== "function") { isDeveloper = false; return false; }
+  try {
+    const token = await currentUser.getIdToken(!!forceRefresh);
+    const response = await fetch("https://pixelroyal-multiplayer.pixelroyal-21513.workers.dev/api/developer/verify", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + token }
+    });
+    const result = response.ok ? await response.json() : null;
+    const wasDeveloper = isDeveloper;
+    isDeveloper = !!(result && result.authorized === true);
+    if (isDeveloper && !wasDeveloper && typeof window.pixelAccountApplyDeveloper === "function") {
+      await window.pixelAccountApplyDeveloper();
+    }
+    window.dispatchEvent(new CustomEvent("pr-developer-auth-changed", { detail: { authorized: isDeveloper } }));
+    if (typeof window.ui === "function") window.ui();
+    return isDeveloper;
+  } catch (error) {
+    isDeveloper = false;
+    console.warn("PixelRoyale developer verification unavailable:", error);
+    window.dispatchEvent(new CustomEvent("pr-developer-auth-changed", { detail: { authorized: false } }));
+    return false;
+  }
 }
 onAuthStateChanged(auth, async user => {
   currentUser = user || null;
   username = "";
-  isDeveloper = hasVerifiedGoogleDeveloperAccess(currentUser);
+  isDeveloper = false;
   if (currentUser) {
     try { await fetchAndMerge(currentUser); }
     catch (error) { console.error("PixelRoyale account sync failed:", error); window.alert("Signed in, but cloud save could not load. Check your Firestore setup and security rules."); }
+    await verifyDeveloperAccess();
+  } else {
+    window.dispatchEvent(new CustomEvent("pr-developer-auth-changed", { detail: { authorized: false } }));
   }
-  // Re-apply after cloud merge so a previous cloud snapshot cannot remove developer entitlements.
-  if (isDeveloper && typeof window.pixelAccountApplyDeveloper === "function") window.pixelAccountApplyDeveloper();
   updateLobby();
   if (typeof window.ui === "function") window.ui();
 });
-window.PRAccount = { get currentUser(){ return currentUser; }, get username(){ return username; }, get isDeveloper(){ return isDeveloper; }, signIn, openPanel, queueSave, async flush(){ clearTimeout(saveTimer); await lastSave; } };
+window.PRAccount = { get currentUser(){ return currentUser; }, get username(){ return username; }, get isDeveloper(){ return isDeveloper; }, signIn, openPanel, verifyDeveloperAccess, queueSave, async flush(){ clearTimeout(saveTimer); await lastSave; } };
 }
