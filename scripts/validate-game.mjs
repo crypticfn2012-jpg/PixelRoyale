@@ -56,6 +56,11 @@ try {
   if (!/\$\('hud'\)\.classList\.add\('h'\)/.test(mainHtml)) throw new Error("Menu must hide the gameplay HUD.");
   if (/while\(performance\.now\(\)-t0<2400\)/.test(mainHtml)) throw new Error("The forced 2.4-second startup delay must stay removed.");
   if (!/function scheduleMenuFrame\(delay\)/.test(mainHtml)) throw new Error("The menu renderer must remain throttled.");
+  if (mainHtml.includes("pc.ellipse(pw*.48,ph*.76")) throw new Error("Lobby preview must not draw the disconnected extra shadow.");
+  if (!mainHtml.includes("lootRenderRadius=720") || !mainHtml.includes("dx*dx+dy*dy>lootRenderRadiusSq")) throw new Error("Ground weapons must be distance-culled before drawing.");
+  if (!mainHtml.includes("l.k==='g'&&G.T-(l.droppedAt??G.T)>=28")) throw new Error("Player-dropped weapons must expire after 28 seconds.");
+  if (!mainHtml.includes("l.k!=='g'&&G.T-(l.droppedAt??G.T)>=60")) throw new Error("Other dropped loot must retain its existing lifetime.");
+
   if (!/function togglePulseNews\(open\)\{[\s\S]*?panel\.setAttribute\('aria-hidden'/.test(mainHtml)) throw new Error("Pulse news must keep its accessibility state in sync when opened or closed.");
   if (!/btn\.focus\(\{preventScroll:true\}\)/.test(mainHtml)) throw new Error("Closing Pulse news must return focus to its launcher.");
   if (/news&&!news\.classList\.contains\('h'\)/.test(mainHtml)) throw new Error("Pulse news must not stop the animated lobby background.");
