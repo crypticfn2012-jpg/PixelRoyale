@@ -281,7 +281,7 @@ const mainBase=[
     "c": "#62c8f2",
     "v": 2.4,
     "id": "buzz-smg",
-    "icon": "assets/Buzz assets/SMG.png",
+    "icon": "assets/Buzz%20SMG.png",
     "modes": [
       "br",
       "box",
@@ -628,7 +628,7 @@ const mainPulse=[
     "pulse": true,
     "perk": "heat",
     "id": "pulse-buzz-smg",
-    "icon": "assets/PulseBuzzassets/SMG.png",
+    "icon": "assets/PulseBuzzSMG.png",
     "modes": [
       "br",
       "box"
@@ -674,7 +674,7 @@ const mainPulse=[
     "pulse": true,
     "perk": "ion",
     "id": "pulse-burst-ar",
-    "icon": "Pulseassets/BurstAR.png",
+    "icon": "assets/PulseBurstAR.png",
     "modes": [
       "br",
       "box"
@@ -1060,7 +1060,7 @@ const ogWeapons=[
       0
     ],
     "id": "og-stinger",
-    "icon": "assets/Buzz assets/SMG.png",
+    "icon": "assets/Buzz%20SMG.png",
     "modes": [
       "og"
     ],
@@ -1223,7 +1223,7 @@ const ogWeapons=[
       3
     ],
     "id": "og-rattler",
-    "icon": "assets/Buzz assets/SMG.png",
+    "icon": "assets/Buzz%20SMG.png",
     "modes": [
       "og"
     ],
