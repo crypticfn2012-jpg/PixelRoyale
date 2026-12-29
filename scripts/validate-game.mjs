@@ -46,6 +46,7 @@ try {
   if (!/MAP_GRASS_COUNT=MAP_LOW_END \? 4600 : 7600/.test(mainHtml)) throw new Error("Island grass density must be capped for lower-end devices.");
   if (!/drawImage\(MAP,0,0,W,W\)/.test(mainHtml)) throw new Error("The scaled island map must be drawn at world dimensions.");
   if (!/scheduleMenuFrame\(1000\/24\)/.test(mainHtml)) throw new Error("The lobby renderer must remain capped to reduce idle CPU usage.");
+  if (!/menuScale=MAP_LOW_END \? 0\.62 : 0\.78/.test(mainHtml)) throw new Error("The idle lobby must render below native resolution to limit browser GPU load.");
   if (!/BOX_MAP\.width=w\+pad\*2/.test(mainHtml)) throw new Error("Box Fights must keep its compact arena canvas.");
   if (!/function schedulePadPoll\(delay\)/.test(accessibility)) throw new Error("Gamepad polling must remain throttled.");
   if (desktopPackage.version !== "1.0.6") throw new Error("Desktop version and portable artifact must be bumped together.");
