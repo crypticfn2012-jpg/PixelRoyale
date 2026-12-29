@@ -1983,7 +1983,7 @@ const eq=i=>{S[CO[cs][3]]=i;save();pn('shop')},by=i=>{const c=CO[cs],p=c[1][i][2
 dl=()=>{const td=Date.now()/864e5|0;if(S.dd==td)return;S.streak=S.dd==td-1?S.streak+1:1;S.dd=td;S.coins+=100+50*Math.min(S.streak-1,6);save();ui();pn('rw');snd(880,.2,'triangle')},
 cr=i=>{const r=RW[i];if(S.play>=r[0]*60&&i==S.claimed){S.coins+=r[1];if(r[2])S[CO[r[2]][2]][r[3]]=1;S.claimed++;save();ui();pn('rw');snd(880,.2,'triangle')}},ra=()=>ad('rewarded').then(ok=>{if(ok){S.coins+=100;save();ui();pn('shop')}else if(window.PixelProgress)window.PixelProgress.notify('No reward was granted. Ads may be unavailable or on cooldown.',false)});
 
-$('pf').onclick=()=>{if(window.PRAccount){window.PRAccount.openPanel();return}login()};$('pf').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('pf').click()}});
+$('pf').onclick=()=>{if(window.PRAccount&&window.PRAccount.currentUser){window.PRAccount.openPanel();return}if(sdkReady&&CG&&CG.user&&CG.user.isUserAccountAvailable){login();return}if(window.PRAccount)window.PRAccount.openPanel()};$('pf').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('pf').click()}});
 // ---------- BOOT ----------
 (async()=>{const bar=$('bootBar'),caption=$('bootCaption');let phase=0;const setPhase=(value,label)=>{phase=Math.max(phase,value);caption.textContent=label};
 try{setPhase(0,'Connecting to game services');if(CG&&typeof CG.init==='function'){sdkReady=await Promise.race([CG.init().then(()=>true),new Promise(resolve=>setTimeout(()=>resolve(false),5000))])}}catch(e){sdkReady=false}
