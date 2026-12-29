@@ -1,6 +1,6 @@
 {
   "name": "pixelroyale-desktop",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "PixelRoyale portable Windows desktop client",
   "main": "main.js",
   "private": true,
